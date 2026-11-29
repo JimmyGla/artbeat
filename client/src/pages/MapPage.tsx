@@ -15,7 +15,7 @@ import { useToast } from '../context/ToastContext'
 import CitySelector from '../components/CitySelector'
 import { useTitle } from '../hooks/useTitle'
 import { API_BASE, connectionError } from '../lib/api'
-import { isWaiting, loadList, readSavedList, statusMessage, type ListStatus } from '../lib/coldStart'
+import { dropEnded, isWaiting, loadList, readSavedList, statusMessage, type ListStatus } from '../lib/coldStart'
 import {
   accentColor, admissionLabel, dateLabel, formatLabel,
   type Admission, type RunKind,
@@ -145,7 +145,8 @@ const MapPage = () => {
       { fetch: (url) => fetch(url), readSaved: readSavedList },
       ({ status, data }) => {
         setListStatus(status)
-        if (data) setEvents(data)
+        // A saved copy may predate some closings; don't pin shows that ended.
+        if (data) setEvents(status === 'fresh' ? data : dropEnded(data))
         if (status === 'failed') showToast(connectionError('map data'), 'error')
       },
     )

@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8'))
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
-import { API_LIST_CACHE, isCacheableListRequest, markFromCache } from './src/lib/swRules'
+import { API_LIST_CACHE, isCacheableListRequest, markFromCache, stampSavedAt } from './src/lib/swRules'
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -45,7 +45,7 @@ export default defineConfig({
             cacheableResponse: { statuses: [200] },
             expiration:        { maxEntries: 30, maxAgeSeconds: 14 * 24 * 60 * 60 },
             matchOptions:      { ignoreVary: true },
-            plugins:           [{ cachedResponseWillBeUsed: markFromCache }],
+            plugins:           [{ cacheWillUpdate: stampSavedAt, cachedResponseWillBeUsed: markFromCache }],
           },
         }],
       },

@@ -1,4 +1,4 @@
-import { API_LIST_CACHE, FROM_CACHE_HEADER } from './swRules'
+import { API_LIST_CACHE, FROM_CACHE_HEADER, SAVED_AT_HEADER, SAVED_MAX_AGE_MS } from './swRules'
 
 /**
  * Loading a public list when the API may be asleep.
@@ -119,13 +119,44 @@ export function statusMessage(status: ListStatus): string | null {
  * Null when there is none, when Cache Storage is unavailable (old browsers,
  * the native apps, which register no service worker) or on any error.
  */
-export async function readSavedList(url: string): Promise<unknown> {
+export async function readSavedList(url: string, now: number = Date.now()): Promise<unknown> {
   try {
     if (typeof caches === 'undefined') return null
     // ignoreVary: the API varies on Origin, and a bare URL has none.
     const res = await caches.match(url, { cacheName: API_LIST_CACHE, ignoreVary: true })
-    return res ? await res.json() : null
+    // Reading Cache Storage directly skips the worker's expiration check,
+    // so the age rule is applied here too.
+    if (!res || !isSavedFresh(res.headers, now)) return null
+    return await res.json()
   } catch {
     return null
   }
+}
+
+/**
+ * Was this copy saved within SAVED_MAX_AGE_MS? Uses the worker's own stamp,
+ * falling back to the server's Date header. No date at all counts as stale:
+ * an undated list could be from any time.
+ */
+export function isSavedFresh(headers: { get(name: string): string | null }, now: number = Date.now()): boolean {
+  const stamped = Number(headers.get(SAVED_AT_HEADER))
+  const savedAt = stamped > 0 ? stamped : Date.parse(headers.get('date') ?? '')
+  if (!Number.isFinite(savedAt)) return false
+  return now - savedAt <= SAVED_MAX_AGE_MS
+}
+
+/** Today's date in Milan as YYYY-MM-DD. */
+export function romeToday(now: Date = new Date()): string {
+  // en-CA formats as YYYY-MM-DD.
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(now)
+}
+
+/**
+ * A saved list can be days old; leave out shows that have closed since.
+ * A show is still on through its end date, judged by the calendar in Milan.
+ * No end date (permanent, or unknown) is kept.
+ */
+export function dropEnded<T extends { endsOn: string | null }>(items: T[], now: Date = new Date()): T[] {
+  const today = romeToday(now)
+  return items.filter((e) => !e.endsOn || e.endsOn.slice(0, 10) >= today)
 }

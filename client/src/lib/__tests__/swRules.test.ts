@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isCacheableListRequest, markFromCache, FROM_CACHE_HEADER } from '../swRules'
+import { isCacheableListRequest, markFromCache, stampSavedAt, FROM_CACHE_HEADER, SAVED_AT_HEADER } from '../swRules'
 import { shouldRegisterServiceWorker } from '../serviceWorker'
 
 /**
@@ -91,6 +91,24 @@ describe('markFromCache', () => {
     const rebuilt = new Function(`return (${markFromCache.toString()})`)() as typeof markFromCache
     const out = (await rebuilt({ cachedResponse: new Response('[]') }))!
     expect(out.headers.get(FROM_CACHE_HEADER)).toBe('1')
+  })
+})
+
+describe('stampSavedAt', () => {
+  it('stamps the save time and exposes it to a cross-origin page', async () => {
+    const before = Date.now()
+    const out = (await stampSavedAt({ response: new Response('[]', { headers: { 'access-control-allow-origin': '*' } }) }))!
+    expect(Number(out.headers.get(SAVED_AT_HEADER))).toBeGreaterThanOrEqual(before)
+    expect(out.headers.get('access-control-expose-headers')).toContain(SAVED_AT_HEADER)
+    expect(out.headers.get('access-control-allow-origin')).toBe('*')
+    expect(await out.json()).toEqual([])
+  })
+
+  it('passes "not cacheable" through, and survives being rebuilt from text', async () => {
+    expect(await stampSavedAt({ response: null })).toBeNull()
+    const rebuilt = new Function(`return (${stampSavedAt.toString()})`)() as typeof stampSavedAt
+    const out = (await rebuilt({ response: new Response('[]') }))!
+    expect(out.headers.get(SAVED_AT_HEADER)).toMatch(/^\d+$/)
   })
 })
 

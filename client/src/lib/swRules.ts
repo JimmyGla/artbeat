@@ -2,7 +2,7 @@
  * What the web service worker may keep on the device, and how it marks a
  * saved answer. Used by vite.config.ts (built into sw.js) and by the page.
  *
- * The two functions are copied into sw.js as source text by workbox-build
+ * The functions are copied into sw.js as source text by workbox-build
  * (`fn.toString()`), so they must be self-contained: no imports, no reference
  * to anything outside their own body — not even the constants below, which is
  * why their values are repeated inside. swRules.test.ts checks both that the
@@ -30,6 +30,30 @@ export function isCacheableListRequest({ url, request }: MatchArgs): boolean {
   if (request.method !== 'GET') return false
   if (request.headers.has('authorization')) return false
   return /^\/api\/(cities|art-forms|cities\/[^/]+\/(exhibitions|venues))$/.test(url.pathname)
+}
+
+/** Set when the service worker saves an answer: milliseconds since the epoch. */
+export const SAVED_AT_HEADER = 'x-artbeat-saved-at'
+
+/** A saved list older than this is not shown (matches the worker's expiration). */
+export const SAVED_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000
+
+/**
+ * Workbox plugin hook: stamp the time a list is saved, so the page can refuse
+ * an old copy. The server's Date header would do, but on a cross-origin
+ * answer the page is not allowed to read it; this one is exposed.
+ */
+export async function stampSavedAt({ response }: { response?: Response | null }): Promise<Response | null | undefined> {
+  if (!response) return response
+  const headers = new Headers(response.headers)
+  headers.set('x-artbeat-saved-at', String(Date.now()))
+  const exposed = headers.get('access-control-expose-headers')
+  headers.set('access-control-expose-headers', exposed ? `${exposed}, x-artbeat-saved-at` : 'x-artbeat-saved-at')
+  return new Response(await response.blob(), {
+    status:     response.status,
+    statusText: response.statusText,
+    headers,
+  })
 }
 
 /**

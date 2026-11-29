@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { loadList, statusMessage, isWaiting, SLOW_AFTER_MS, type ListLoad, type ResponseLike } from '../coldStart'
-import { FROM_CACHE_HEADER } from '../swRules'
+import {
+  loadList, statusMessage, isWaiting, readSavedList, dropEnded, romeToday,
+  SLOW_AFTER_MS, type ListLoad, type ResponseLike,
+} from '../coldStart'
+import { FROM_CACHE_HEADER, SAVED_AT_HEADER } from '../swRules'
 
 /**
  * R4's promise is "the map is never blank on a cold API". The API sleeps on
@@ -183,5 +186,62 @@ describe('statusMessage', () => {
   it('says the list is updating while the server wakes', () => {
     expect(statusMessage('saved-updating')).toMatch(/saved list.*updating/i)
     expect(isWaiting('saved-updating')).toBe(false) // the map shows pins
+  })
+})
+
+describe('readSavedList — age', () => {
+  const NOW = Date.parse('2026-12-20T10:00:00Z')
+  const DAY = 24 * 60 * 60 * 1000
+
+  function stubCache(headers: Record<string, string>) {
+    vi.stubGlobal('caches', {
+      match: async () => new Response(JSON.stringify(SAVED), { headers }),
+    })
+  }
+  afterEach(() => { vi.unstubAllGlobals() })
+
+  it('returns a copy saved within 14 days', async () => {
+    stubCache({ [SAVED_AT_HEADER]: String(NOW - 13 * DAY) })
+    expect(await readSavedList(URL_, NOW)).toEqual(SAVED)
+  })
+
+  it('refuses a copy older than 14 days, as the worker\'s expiration would', async () => {
+    stubCache({ [SAVED_AT_HEADER]: String(NOW - 15 * DAY) })
+    expect(await readSavedList(URL_, NOW)).toBeNull()
+  })
+
+  it('falls back to the Date header, and refuses an undated copy', async () => {
+    stubCache({ date: new Date(NOW - 15 * DAY).toUTCString() })
+    expect(await readSavedList(URL_, NOW)).toBeNull()
+    stubCache({ date: new Date(NOW - 1 * DAY).toUTCString() })
+    expect(await readSavedList(URL_, NOW)).toEqual(SAVED)
+    stubCache({})
+    expect(await readSavedList(URL_, NOW)).toBeNull()
+  })
+
+  it('is null without Cache Storage (native apps, old browsers)', async () => {
+    vi.stubGlobal('caches', undefined)
+    expect(await readSavedList(URL_, NOW)).toBeNull()
+  })
+})
+
+describe('dropEnded — saved lists', () => {
+  const shows = [
+    { id: 'ended-yesterday', endsOn: '2026-12-19T00:00:00.000Z' },
+    { id: 'ends-today',      endsOn: '2026-12-20T00:00:00.000Z' },
+    { id: 'later',           endsOn: '2027-01-31' },
+    { id: 'permanent',       endsOn: null },
+  ]
+
+  it('drops shows that closed before today and keeps the rest', () => {
+    const ids = dropEnded(shows, new Date('2026-12-20T10:00:00Z')).map((s) => s.id)
+    expect(ids).toEqual(['ends-today', 'later', 'permanent'])
+  })
+
+  it('uses the calendar day in Milan, not UTC', () => {
+    // 23:30 UTC on the 19th is already 00:30 on the 20th in Rome.
+    expect(romeToday(new Date('2026-12-19T23:30:00Z'))).toBe('2026-12-20')
+    const ids = dropEnded(shows, new Date('2026-12-19T23:30:00Z')).map((s) => s.id)
+    expect(ids).not.toContain('ended-yesterday')
   })
 })
