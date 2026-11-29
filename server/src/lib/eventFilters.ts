@@ -52,3 +52,34 @@ export function stillOn(now: Date = new Date()): Prisma.ExhibitionWhereInput {
 export function hasClosed(endsOn: Date | null, now: Date = new Date()): boolean {
   return Boolean(endsOn && endsOn < now)
 }
+
+/**
+ * "On at some point between `from` and `to`" — what Discover's Today / This
+ * week / This month chips mean.
+ *
+ * Not "starts in the range": that is the `stillOn` bug again in miniature. A
+ * show that opened last month and closes in January is on this weekend, and
+ * so is one listed by its closing date alone ("Fino al 17 gennaio").
+ *
+ *   • has an end date → started by `to` (or start unknown) and ends on/after `from`
+ *   • no end date     → a one-off, so its single date falls in the range
+ *
+ * Permanent collections are left out on purpose: they are on every day, so
+ * a date chip would only push them above the shows the chip is for. The
+ * unfiltered list still has them.
+ *
+ * Returns an empty fragment when neither bound is given.
+ */
+export function onDuring(from?: Date, to?: Date): Prisma.ExhibitionWhereInput {
+  if (!from && !to) return {}
+  return {
+    run: 'TEMPORARY',
+    OR: [
+      {
+        endsOn: from ? { gte: from } : { not: null },
+        ...(to && { OR: [{ startsOn: null }, { startsOn: { lte: to } }] }),
+      },
+      { endsOn: null, startsOn: { ...(from && { gte: from }), ...(to && { lte: to }) } },
+    ],
+  }
+}
