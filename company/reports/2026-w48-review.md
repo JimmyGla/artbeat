@@ -29,3 +29,17 @@ expired. API `/health` and `/ready` both 200.
 2. R9 privacy page (legal drafts, engineer builds).
 3. R11 coverage list (data-editor) to get a T4 baseline.
 Max 3 open agent code PRs at once.
+
+## Update, Sunday 29 Nov
+
+- Merged since the Friday review (PRs #13 to #18): launch config for the desktop
+  preview; fix for the show detail page crashing on every show; "free entry" label
+  no longer claimed when a show merely has no ticket link; Triennale scraped again,
+  MUDEC and Prada dropped (they block us); a temporary show may have an end date
+  without a start; Discover's date chips now show what is on, not only what opens.
+- R1 and R2 are done: scheduled refresh runs #66, #68, #70 green on 27, 28, 29 Nov;
+  `/health` commit equals `main` HEAD (`cdbe6c8`). Source: GitHub Actions run list and
+  `curl /health`.
+- Live: `/ready` up; 82 Milan shows, 0 with an end date before today (was 78/79).
+- No agent PRs open. Not reachable here: telemetry (T2, T3). T4 still has no baseline.
+- Still not started: R3 (web host), R4, R6, R8, R9. The 14 Dec launch is tight; R3 is next.

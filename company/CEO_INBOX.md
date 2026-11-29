@@ -6,7 +6,7 @@ CEO, in one place, so a week's decisions take one sitting.
 Each item: what's asked · the team's recommendation · **what happens if you
 don't answer** · time it takes you.
 
-_Last rewritten: 2026-11-28 (week 48)._
+_Last rewritten: 2026-11-28 (week 48); watch list refreshed 2026-11-29._
 
 ## Open
 
@@ -40,12 +40,10 @@ _Last rewritten: 2026-11-28 (week 48)._
 
 ## Being watched (no action yet)
 
-- **Nightly data refresh (R1):** a scheduled run fired and succeeded on
-  27 Nov (run #66), the first since 26 Oct. Needs 3 in a row; the standup
-  checks it daily.
-- **Auto-deploy (R2):** `/health` showed `c24b099` (PR #10) on 28 Nov while
-  `main` is `6498d27` (PR #11), which had merged minutes earlier; checking
-  again at the next standup.
+- **Nightly data refresh (R1):** done. Scheduled runs #66, #68 and #70
+  succeeded on 27, 28 and 29 Nov (3 in a row). The standup keeps watching.
+- **Auto-deploy (R2):** done. `/health` reported `cdbe6c8`, the same as
+  `main` HEAD, on 29 Nov.
 - **Can routines open PRs themselves?** This run has GitHub tools, so yes.
 
 ## Answered
