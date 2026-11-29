@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express'
 import { z } from 'zod'
 import { prisma }      from '../lib/prisma'
+import { ART_FORMS }   from '../lib/artForms'
 import { apiError }    from '../lib/errors'
 import { requireAuth } from '../middleware/requireAuth'
 import { stillOn, hasClosed } from '../lib/eventFilters'
@@ -32,7 +33,7 @@ const exhibitionSelect = {
   priceCents: true,
   imageUrl:   true,
   venue:      { select: { id: true, name: true, kind: true, lat: true, lng: true, isPlaceholder: true } },
-  artForms:   { select: { artForm: { select: { name: true, slug: true, color: true } } } },
+  artForms:   ART_FORMS,
 } as const
 
 const flatten = <T extends { artForms: { artForm: unknown }[] }>(e: T) => ({

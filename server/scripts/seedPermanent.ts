@@ -19,6 +19,7 @@ import * as path from 'path'
 import * as fs from 'fs'
 import { MILAN_VENUES, normalizeForMatch } from './venues'
 import { geocode } from './geocode'
+import { setArtForms } from './artFormTags'
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') })
 
@@ -127,17 +128,10 @@ async function main() {
     existing ? updated++ : created++
 
     // Tag media from the curated list rather than inferring them: a permanent
-    // collection's media are known facts, not a guess from prose.
-    const ids = c.artForms
-      .map((slug) => { const id = artFormId.get(slug); if (!id) unknownForms.add(slug); return id })
-      .filter((id): id is string => Boolean(id))
-
-    if (ids.length) {
-      await prisma.exhibitionArtForm.createMany({
-        data: ids.map((id) => ({ exhibitionId: row.id, artFormId: id })),
-        skipDuplicates: true,
-      })
-    }
+    // collection's media are known facts, not a guess from prose. The list's
+    // order is the rank, so its first entry colours the pin.
+    for (const slug of c.artForms) if (!artFormId.has(slug)) unknownForms.add(slug)
+    await setArtForms(prisma, row.id, c.artForms, artFormId)
 
     console.log(`  ${existing ? '~' : '+'} ${c.venue.padEnd(34)} ${c.title.slice(0, 42)}`)
   }

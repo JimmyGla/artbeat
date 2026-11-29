@@ -7,7 +7,59 @@ import {
   isUsefulDescription,
   splitListingTitle,
   joinTitleLines,
+  excerpt,
+  EXCERPT_MAX,
+  saysNothing,
 } from '../extractors'
+
+describe('excerpt', () => {
+  const sentence = 'La mostra ripercorre cinquant’anni di lavoro tra pittura e grafica. '
+
+  it('returns short text unchanged', () => {
+    expect(excerpt('Una mostra breve.')).toBe('Una mostra breve.')
+  })
+
+  it('cuts a long text at a sentence end, within the limit', () => {
+    const out = excerpt(sentence.repeat(20))
+    expect(out.length).toBeLessThanOrEqual(EXCERPT_MAX)
+    expect(out.endsWith('grafica.')).toBe(true)
+  })
+
+  it('cuts at a word with an ellipsis when no sentence ends in reach', () => {
+    const out = excerpt('parola '.repeat(100))
+    expect(out.length).toBeLessThanOrEqual(EXCERPT_MAX)
+    expect(out).toMatch(/parola…$/)
+  })
+
+  it('ignores a stray early full stop', () => {
+    // "Ca." in the first few characters must not leave a ten-character excerpt.
+    const out = excerpt('Ca. 1950. ' + 'parola '.repeat(100))
+    expect(out.length).toBeGreaterThan(100)
+  })
+})
+
+describe('saysNothing', () => {
+  it("clears arte.it's legal footer and opening hours", () => {
+    expect(saysNothing('ARTE.it è una testata giornalistica online iscritta al Registro della Stampa', 'Show')).toBe(true)
+    expect(saysNothing('Orari: da martedì a domenica ore 10-19:30. Lunedì chiuso', 'Show')).toBe(true)
+  })
+
+  it('clears a restated title', () => {
+    expect(saysNothing('Cleopatra: The Truth', 'Cleopatra: The Truth')).toBe(true)
+    expect(saysNothing('Cleopatra: The Truth - Mostra - Milano - Arte.it', 'Cleopatra: The Truth')).toBe(true)
+  })
+
+  it('keeps a real text that opens with the show’s name', () => {
+    // The old rule blanked these every night, right after the scrape stored them.
+    const text = 'Cleopatra: The Truth è una mostra immersiva che racconta la regina d’Egitto attraverso reperti, installazioni e ricostruzioni.'
+    expect(saysNothing(text, 'Cleopatra: The Truth')).toBe(false)
+  })
+
+  it('keeps an ordinary description, and an empty one is left alone', () => {
+    expect(saysNothing('Il percorso espositivo racconta il lavoro dell’artigiano e modellista.', 'Collezione Giovanni Sacchi')).toBe(false)
+    expect(saysNothing('', 'Show')).toBe(false)
+  })
+})
 
 describe('splitListingTitle', () => {
   // Every arte.it row was stored with this whole string as its title.

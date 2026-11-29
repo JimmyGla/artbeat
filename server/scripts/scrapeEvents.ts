@@ -10,8 +10,9 @@ import * as fs from 'fs'
 import { parseDate, parseDateRange, parseUntil } from './dateParser'
 import { resolveVenue, inferVenueKind, parseLabelledVenue, ResolvedVenue } from './venues'
 import { geocodeVenue } from './geocode'
-import { parsePrice, matchFormat, looksFree, isValidEventTitle, isUsefulDescription, splitListingTitle, joinTitleLines } from './extractors'
+import { parsePrice, matchFormat, looksFree, isValidEventTitle, isUsefulDescription, splitListingTitle, joinTitleLines, excerpt } from './extractors'
 import { matchArtForms } from './artFormMatcher'
+import { setArtForms } from './artFormTags'
 import { SOURCES, type SourceDetailHints } from './sources'
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') })
@@ -38,7 +39,14 @@ const MILAN_LNG = 9.1859
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface ScrapedEvent {
   title: string
+  /** What the app shows: a short excerpt, never a whole press release. */
   description: string
+  /**
+   * The source's full text about the show, when longer than `description`.
+   * Read for classification only and never stored: it is the source's
+   * writing, and republishing it is not ours to do.
+   */
+  evidence?: string
   /** Undefined when the source gives only a closing date ("Fino al …"). */
   startDate?: Date
   endDate?: Date
@@ -223,14 +231,20 @@ async function scrapeDetailPage(
     // said nothing for 92% of events; an empty string is more honest, and the
     // UI hides the section entirely.
     let description = ''
+    let evidence: string | undefined
     for (const candidate of [jsonLd?.['description'] as string, meta.ogDescription]) {
       if (candidate && isUsefulDescription(candidate, title)) { description = candidate.trim(); break }
     }
     if (!description) {
       // Site-specific containers before the generic prose scan: arte.it keeps
-      // its blurb in a div, which the paragraph scan cannot see at all.
+      // its text in a div, which the paragraph scan cannot see at all. That
+      // text is a whole press release (median ~4,800 characters): keep it to
+      // classify the show, store only an excerpt.
       const hinted = await firstMatch(page, hints?.description)
-      if (hinted && isUsefulDescription(hinted, title)) description = hinted
+      if (hinted && isUsefulDescription(hinted, title)) {
+        description = excerpt(hinted)
+        if (description.length < hinted.length) evidence = hinted
+      }
     }
     if (!description) {
       const para = await extractBodyParagraph(page)
@@ -311,6 +325,7 @@ async function scrapeDetailPage(
     return {
       title,
       description,
+      evidence,
       startDate,
       endDate,
       price,
@@ -433,18 +448,14 @@ async function getArtFormIds(): Promise<Map<string, string>> {
   return artFormIds
 }
 
-/** Add any missing medium tags. Never removes one — a human may have fixed it. */
-async function tagArtForms(exhibitionId: string, title: string, description: string) {
-  const slugs = matchArtForms(title, description)
-  if (slugs.length === 0) return
-
-  const ids = await getArtFormIds()
-  const data = slugs
-    .map((s) => ids.get(s))
-    .filter((id): id is string => Boolean(id))
-    .map((artFormId) => ({ exhibitionId, artFormId }))
-
-  if (data.length) await prisma.exhibitionArtForm.createMany({ data, skipDuplicates: true })
+/**
+ * Classify from the fullest text this run read, and replace the show's tags.
+ * This is the only place that sees a source's full text, so it decides; the
+ * nightly `db:tag-art-forms` only fills in shows that have no tags at all.
+ */
+async function tagArtForms(exhibitionId: string, scraped: ScrapedEvent) {
+  const slugs = matchArtForms(scraped.title, scraped.evidence ?? scraped.description)
+  await setArtForms(prisma, exhibitionId, slugs, await getArtFormIds())
 }
 
 async function getPlaceholderVenue(cityId: string, cityName: string, lat: number, lng: number) {
@@ -581,7 +592,7 @@ async function upsertEvent(
           venueId: venue.id,
         }
       })
-      await tagArtForms(existing.id, scraped.title, scraped.description)
+      await tagArtForms(existing.id, scraped)
       stats.updated++
     } else {
       const created = await prisma.exhibition.create({
@@ -602,7 +613,7 @@ async function upsertEvent(
           venueId:     venue.id,
         }
       })
-      await tagArtForms(created.id, scraped.title, scraped.description)
+      await tagArtForms(created.id, scraped)
       stats.inserted++
     }
   } catch (err) {

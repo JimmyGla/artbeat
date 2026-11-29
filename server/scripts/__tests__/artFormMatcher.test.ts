@@ -54,6 +54,43 @@ describe('matchArtForms', () => {
   })
 })
 
+describe('matchArtForms on a full press text', () => {
+  // A press release is long and mentions media in passing. Padding stands in
+  // for the paragraphs that name none.
+  const pad = ' Il percorso espositivo si articola in sezioni.'.repeat(12)
+
+  it('ignores a medium mentioned once in passing', () => {
+    // Matisse's release mentions period photographs once; it is not a photo show.
+    const text = 'Il museo presenta un progetto ambizioso.' + pad + ' Accanto alle opere, alcune fotografie d’epoca.'
+    expect(matchArtForms('Matisse. Il mondo in una stanza', text)).toEqual([])
+  })
+
+  it('keeps a medium the text keeps coming back to', () => {
+    const text = 'Una pittura luminosa.' + pad + ' I dipinti dialogano tra loro. Ogni dipinto è un frammento.'
+    expect(matchArtForms('Titina Maselli. Frammenti di realtà', text)).toEqual(['painting'])
+  })
+
+  it('puts the medium named in the title first, whatever the text says', () => {
+    // The first art form colours the pin.
+    const text = 'Video e installazioni, video e ancora video.' + pad
+    expect(matchArtForms('Dalí e la Moda', text)[0]).toBe('textile')
+  })
+
+  it('drops a medium far behind the leader', () => {
+    const text = 'Pittura, pittura, dipinti, tele, affreschi, pittore, dipinto, pittura.' + pad + ' Sculture, sculture, sculture.'
+    expect(matchArtForms('Un Tiziano per Milano', text)).toEqual(['painting'])
+  })
+
+  it('keeps two media that are both central, the stronger first', () => {
+    const text = 'Sculture, sculture, sculture, sculture.' + pad + ' Disegni, disegni, disegni.'
+    expect(matchArtForms('Nel segno di Leonardo', text)).toEqual(['sculpture', 'drawing'])
+  })
+
+  it('never returns more than two', () => {
+    expect(matchArtForms('Pittura, scultura, fotografia e video')).toHaveLength(2)
+  })
+})
+
 describe('normalize', () => {
   it('folds accents and apostrophes, as venue matching does', () => {
     expect(normalize('Belle Époque')).toBe(normalize('Belle Epoque'))

@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express'
 import { z } from 'zod'
 import { prisma } from '../lib/prisma'
+import { ART_FORMS } from '../lib/artForms'
 import { apiError } from '../lib/errors'
 import { getExhibitionsNearPoint } from '../lib/geo'
 import { stillOn, onDuring } from '../lib/eventFilters'
@@ -123,7 +124,7 @@ router.get(['/:slug/exhibitions', '/:slug/events'], async (req: Request, res: Re
         // feeds both Discover (which should list these events) and the map
         // (which must not pin them). The caller decides.
         venue:      { select: { id: true, name: true, lat: true, lng: true, kind: true, isPlaceholder: true } },
-        artForms:   { select: { artForm: { select: { name: true, slug: true, color: true } } } },
+        artForms:   ART_FORMS,
       },
       // Permanent runs have no start date, so they sort last under `asc`
       // regardless — order by run first to make that explicit rather than
