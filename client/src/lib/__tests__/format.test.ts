@@ -1,5 +1,26 @@
 import { describe, it, expect } from 'vitest'
-import { accentColor, dateLabel } from '../format'
+import { accentColor, dateLabel, sourceCredit } from '../format'
+
+describe('sourceCredit', () => {
+  it('names the site without www and links the page', () => {
+    expect(sourceCredit('https://www.arte.it/calendario-arte/milano/mostra-x-1')).toEqual({
+      href: 'https://www.arte.it/calendario-arte/milano/mostra-x-1',
+      label: 'arte.it',
+    })
+    expect(sourceCredit('https://triennale.org/eventi/x')?.label).toBe('triennale.org')
+  })
+
+  it('credits nothing without a source page', () => {
+    expect(sourceCredit(null)).toBeNull()
+    expect(sourceCredit(undefined)).toBeNull()
+    expect(sourceCredit('')).toBeNull()
+  })
+
+  it('refuses anything that is not an http(s) link', () => {
+    expect(sourceCredit('javascript:alert(1)')).toBeNull()
+    expect(sourceCredit('not a url')).toBeNull()
+  })
+})
 
 describe('accentColor', () => {
   it('uses the first art form colour', () => {

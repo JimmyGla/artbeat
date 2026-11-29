@@ -142,3 +142,22 @@ export function accentColor(
 ): string {
   return artForms?.[0]?.color ?? fallback
 }
+
+/**
+ * Credit for a description taken from another site: the excerpt is theirs, so
+ * the page names and links them. Only http(s) links, so a bad stored value
+ * can't become a javascript: href. Null when there is nothing to credit
+ * (curated shows have no source page).
+ */
+export function sourceCredit(
+  sourceUrl: string | null | undefined,
+): { href: string; label: string } | null {
+  if (!sourceUrl) return null
+  try {
+    const url = new URL(sourceUrl)
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
+    return { href: url.href, label: url.hostname.replace(/^www\./, '') }
+  } catch {
+    return null
+  }
+}
