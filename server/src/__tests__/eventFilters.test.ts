@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { stillOn, hasClosed } from '../lib/eventFilters'
+import { stillOn, hasClosed, onDuring } from '../lib/eventFilters'
 
 /**
  * `stillOn` decides what the whole app shows.  Getting it wrong is not
@@ -86,5 +86,67 @@ describe('hasClosed', () => {
     const today = new Date('2026-08-27T00:00:00.000Z')
     expect(hasClosed(today, now)).toBe(true)
     expect(hasClosed(today, new Date('2026-08-26T23:00:00.000Z'))).toBe(false)
+  })
+})
+
+/**
+ * `onDuring` backs Discover's Today / This week / This month chips. It used to
+ * be `startsOn` in range, which hid every show already running and every show
+ * listed by closing date alone. A tiny evaluator checks the fragment against
+ * real rows, so the test is about which shows appear, not the query's shape.
+ */
+describe('onDuring', () => {
+  type Row = { run: 'PERMANENT' | 'TEMPORARY'; startsOn: Date | null; endsOn: Date | null }
+  const d = (s: string) => new Date(`${s}T00:00:00.000Z`)
+
+  // Just enough of Prisma's where semantics for this fragment.
+  type Range = { gte?: Date; lte?: Date; not?: null }
+  type Where = Record<string, unknown>
+  const cmp = (v: Date | null, f: Range | null): boolean => {
+    if (f === null) return v === null
+    if ('not' in f) return v !== null
+    if (v === null) return false
+    return (f.gte === undefined || v >= f.gte) && (f.lte === undefined || v <= f.lte)
+  }
+  const matches = (row: Row, w: Where): boolean =>
+    Object.entries(w).every(([k, f]) => {
+      if (k === 'OR') return (f as Where[]).some((s) => matches(row, s))
+      if (k === 'run') return row.run === f
+      return cmp(row[k as 'startsOn' | 'endsOn'], f as Range | null)
+    })
+
+  const from = d('2026-12-05')
+  const to   = d('2026-12-06')
+  const on = (row: Row) => matches(row, onDuring(from, to) as Where)
+
+  it('includes a show that opened before the range and closes after it', () => {
+    expect(on({ run: 'TEMPORARY', startsOn: d('2026-10-01'), endsOn: d('2027-01-17') })).toBe(true)
+  })
+
+  it('includes a show listed by its closing date alone', () => {
+    expect(on({ run: 'TEMPORARY', startsOn: null, endsOn: d('2027-01-17') })).toBe(true)
+  })
+
+  it('includes a show that opens or closes inside the range', () => {
+    expect(on({ run: 'TEMPORARY', startsOn: d('2026-12-06'), endsOn: d('2027-03-01') })).toBe(true)
+    expect(on({ run: 'TEMPORARY', startsOn: d('2026-11-01'), endsOn: d('2026-12-05') })).toBe(true)
+  })
+
+  it('excludes a show that closed before or opens after the range', () => {
+    expect(on({ run: 'TEMPORARY', startsOn: d('2026-11-01'), endsOn: d('2026-12-04') })).toBe(false)
+    expect(on({ run: 'TEMPORARY', startsOn: d('2026-12-07'), endsOn: d('2027-01-10') })).toBe(false)
+  })
+
+  it('treats a show with no end date as a one-off on its single date', () => {
+    expect(on({ run: 'TEMPORARY', startsOn: d('2026-12-05'), endsOn: null })).toBe(true)
+    expect(on({ run: 'TEMPORARY', startsOn: d('2026-12-01'), endsOn: null })).toBe(false)
+  })
+
+  it('leaves permanent collections out of a date chip', () => {
+    expect(on({ run: 'PERMANENT', startsOn: null, endsOn: null })).toBe(false)
+  })
+
+  it('adds nothing when no range is given', () => {
+    expect(onDuring()).toEqual({})
   })
 })

@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { prisma } from '../lib/prisma'
 import { apiError } from '../lib/errors'
 import { getExhibitionsNearPoint } from '../lib/geo'
-import { stillOn } from '../lib/eventFilters'
+import { stillOn, onDuring } from '../lib/eventFilters'
 
 const router = Router()
 
@@ -101,11 +101,13 @@ router.get(['/:slug/exhibitions', '/:slug/events'], async (req: Request, res: Re
       where: {
         venue: { city: { slug } },
         ...(artForm  && { artForms: { some: { artForm: { slug: artForm } } } }),
-        ...(dateFrom  && { startsOn: { gte: dateFrom } }),
-        ...(dateTo    && { startsOn: { lte: dateTo   } }),
         // Free now means free, not "no price recorded".
         ...(free      && { admission: 'FREE' as const }),
-        ...(includeEnded ? {} : stillOn()),
+        // Both fragments use OR, so they are ANDed rather than spread.
+        AND: [
+          includeEnded ? {} : stillOn(),
+          onDuring(dateFrom, dateTo),
+        ],
       },
       select: {
         id:         true,
