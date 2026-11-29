@@ -5,6 +5,7 @@ import { hasOptedOut, setOptedOut } from '../lib/telemetry'
 import {
   PRIVACY_CONTACT,
   PRIVACY_LAST_UPDATED,
+  RENDER_REGION,
   SUPABASE_REGION,
   TO_BE_CONFIRMED,
 } from '../lib/privacy'
@@ -16,6 +17,7 @@ function fill(text: string): string {
     .replace(/\{controller\}/g,     PRIVACY_CONTACT.controller ?? TO_BE_CONFIRMED)
     .replace(/\{email\}/g,          PRIVACY_CONTACT.email      ?? TO_BE_CONFIRMED)
     .replace(/\{supabaseRegion\}/g, SUPABASE_REGION            ?? TO_BE_CONFIRMED)
+    .replace(/\{renderRegion\}/g,   RENDER_REGION)
 }
 
 function Block({ block }: { block: PrivacyBlock }) {

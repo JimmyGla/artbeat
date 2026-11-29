@@ -29,6 +29,12 @@ export const PRIVACY_CONTACT: { controller: string | null; email: string | null 
 }
 
 /**
+ * Where the API server (Render) runs. Verified 2026-11-29 from the Render
+ * service settings: service `artbeat-server`, region "oregon".
+ */
+export const RENDER_REGION = 'Oregon, USA'
+
+/**
  * Where the database and sign-in service (Supabase) run.
  *
  * TODO(CEO): confirm the Supabase project's region (Project settings →

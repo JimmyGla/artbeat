@@ -3,8 +3,8 @@
  *
  * All copy lives here as plain strings so the Italian version (R14) is a
  * second object of the same shape, not a rewrite of the page component.
- * `{controller}`, `{email}` and `{supabaseRegion}` are filled in at render
- * time from lib/privacy.ts.
+ * `{controller}`, `{email}`, `{renderRegion}` and `{supabaseRegion}` are
+ * filled in at render time from lib/privacy.ts.
  *
  * Every statement here was checked against the code on 2026-11-29. If you
  * change what the app collects or stores, change this file in the same PR —
@@ -46,7 +46,7 @@ export const privacyEn: PrivacyCopy = {
       heading: 'In short',
       blocks: [
         { kind: 'list', items: [
-          'ArtBeat uses no cookies, no ads and no third-party analytics or tracking tools.',
+          'ArtBeat uses no cookies, no ads and no third-party analytics or advertising tools.',
           'You can use the map without an account. If you create one, we keep your email and what you save.',
           'We collect diagnostics (crash reports and usage counts) under a random ID made on your device, not your account. You can switch them off below.',
           'We never record what you search for, where you are, or which shows you save, in our diagnostics.',
@@ -72,7 +72,7 @@ export const privacyEn: PrivacyCopy = {
         { kind: 'list', items: [
           'Every report carries: a random install ID created on your device (not your account, not a hardware ID), the platform (web, iOS or Android), the app version, and the time.',
           'Crash reports add the error type, its message and a technical trace. Email addresses, sign-in tokens, passwords and the query part of web addresses are removed on your device and again on our server.',
-          'Usage counts come from a fixed list of events: app opened (app_opened), exhibition viewed (exhibition_viewed), venue viewed (venue_viewed), search made (search_performed — only the length of the search and the number of results, never the words), filter applied (filter_applied), "Near me" used (near_me_used — only the number of results, never your position), saved or unsaved (saved_added, saved_removed — only whether it was a heart or a bookmark and whether it was a venue or a show, never which one), share opened (share_opened), reminders turned on (reminders_enabled — how many were scheduled), and external link opened (external_link_opened).',
+          'Usage counts come from the fixed list of events the app may send: app opened (app_opened), exhibition viewed (exhibition_viewed), venue viewed (venue_viewed), search made (search_performed — only the length of the search and the number of results, never the words), filter applied (filter_applied), "Near me" used (near_me_used — only the number of results, never your position), saved or unsaved (saved_added, saved_removed — only whether it was a heart or a bookmark and whether it was a venue or a show, never which one), share opened (share_opened), reminders turned on (reminders_enabled — how many were scheduled), and external link opened (external_link_opened).',
         ] },
 
         { kind: 'p', text: 'Your account — only if you create one. Why: to give you an account and keep your saves across devices. Legal basis: providing the service you asked for (Art. 6(1)(b)).' },
@@ -87,6 +87,7 @@ export const privacyEn: PrivacyCopy = {
         { kind: 'list', items: [
           'On the map, your position stays on your device and is only used to centre the map.',
           'In Discover, "Near me" sends your position to our server once to find exhibitions within 5 km. It is used to answer that request and is not saved in our database.',
+          'Like any web service, our hosting providers keep standard short-lived request logs (IP address and the address requested). For a "Near me" request, that address includes the approximate position sent.',
         ] },
 
         { kind: 'p', text: 'Closing reminders — in the iOS and Android apps, if you turn them on. They are scheduled by your phone itself; the show title and venue stay on your device.' },
@@ -116,7 +117,7 @@ export const privacyEn: PrivacyCopy = {
       blocks: [
         { kind: 'p', text: 'We do not use cookies. The app keeps a few small items in your browser\'s or phone\'s local storage:' },
         { kind: 'rows', rows: [
-          ['artbeat.installId', 'The random diagnostics ID. Created only while diagnostics are on.'],
+          ['artbeat.installId', 'The random diagnostics ID. Created only while diagnostics are on, and deleted when you switch them off.'],
           ['artbeat.telemetryOptOut', 'Remembers that you switched diagnostics off.'],
           ['artbeat_token', 'Keeps you signed in. Removed when you sign out.'],
           ['sb-…-auth-token', 'Sign-in session kept by Supabase, our sign-in provider. Removed when you sign out.'],
@@ -131,15 +132,17 @@ export const privacyEn: PrivacyCopy = {
       heading: 'Where your data is stored, and who else is involved',
       blocks: [
         { kind: 'rows', rows: [
-          ['Render', 'Runs our server (API). Region: Oregon, USA.'],
+          ['Render', 'Runs our server (API). Region: {renderRegion}.'],
           ['Supabase', 'Our database and sign-in service. Region: {supabaseRegion}.'],
-          ['Cloudflare', 'Serves the web app\'s files (web only).'],
+          ['Cloudflare', 'The web app is served by Cloudflare Pages (web only).'],
           ['OpenStreetMap', 'Your device loads map images directly from OpenStreetMap\'s tile servers, which see your IP address and the area of the map you view.'],
           ['Venue websites', 'Exhibition pictures load directly from the museums\' and galleries\' own websites, which see your IP address.'],
           ['Google', 'Only if you choose "Sign in with Google", and only if you tap "Directions", which opens Google Maps.'],
         ] },
         { kind: 'p', text: 'Links you tap to tickets or venue websites open those sites, which have their own privacy policies.' },
-        { kind: 'p', text: 'Where data leaves the EU (Render is in the USA), the transfer relies on the safeguards in each provider\'s data processing terms, such as the EU Standard Contractual Clauses.' },
+        { kind: 'p', text: 'When your device loads map images or exhibition pictures from these sites, the app tells them only that the request comes from ArtBeat, not which page you are viewing.' },
+        { kind: 'p', text: 'Render, Supabase and Cloudflare act as our processors: they handle data only on our instructions, under data processing agreements.' },
+        { kind: 'p', text: 'Some of these providers are based in, or process data in, the USA. Where that happens, the transfer relies on the European Commission\'s Standard Contractual Clauses and/or the provider\'s certification under the EU-US Data Privacy Framework, as set out in each provider\'s data processing agreement.' },
       ],
     },
 
@@ -148,7 +151,7 @@ export const privacyEn: PrivacyCopy = {
       heading: 'How long we keep it',
       blocks: [
         { kind: 'list', items: [
-          'Diagnostics: up to 90 days, then deleted. They are not linked to your account, so deleting your account does not delete them early.',
+          'Diagnostics: deleted automatically each night once they are older than 90 days. They are not linked to your account, so deleting your account does not delete them early.',
           'Account and saves: until you delete your account. "Delete account" in Profile removes your sign-in, profile and saves straight away.',
           'Location: not kept.',
           'Items on your device: until you sign out, clear the site\'s data, or uninstall.',
@@ -164,12 +167,20 @@ export const privacyEn: PrivacyCopy = {
         { kind: 'list', items: [
           'Correct: Profile → Edit profile.',
           'Delete: Profile → Delete account.',
-          'Object to diagnostics: use the switch on this page.',
+          'Object to diagnostics: use the switch on this page. Switching off also deletes the diagnostics ID from your device.',
           'Anything else: email {email}. We reply within one month.',
         ] },
         { kind: 'p', text: 'Diagnostics carry no name or account, so we usually cannot tell which reports are yours.' },
         { kind: 'p', text: 'You can also complain to the Italian data protection authority, the Garante per la protezione dei dati personali.' },
         { kind: 'link', label: 'garanteprivacy.it', href: 'https://www.garanteprivacy.it' },
+      ],
+    },
+
+    {
+      id: 'children',
+      heading: 'Children',
+      blocks: [
+        { kind: 'p', text: 'ArtBeat is not aimed at children under 14.' },
       ],
     },
 

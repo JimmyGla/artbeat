@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeAll } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { EVENTS } from '../../lib/telemetry'
-import { PRIVACY_PATH, PRIVACY_LAST_UPDATED, TO_BE_CONFIRMED } from '../../lib/privacy'
+import { PRIVACY_PATH, PRIVACY_LAST_UPDATED, RENDER_REGION, TO_BE_CONFIRMED } from '../../lib/privacy'
 import { privacyEn } from '../privacyContent'
 
 /**
@@ -58,10 +58,6 @@ describe('privacy route', () => {
     expect(html).toContain(PRIVACY_LAST_UPDATED)
     expect(html).not.toContain('Page not found')
   })
-
-  it('shows the last-updated date as 2026-11-29', () => {
-    expect(PRIVACY_LAST_UPDATED).toBe('2026-11-29')
-  })
 })
 
 describe('privacy page content', () => {
@@ -85,6 +81,7 @@ describe('privacy page content', () => {
     const { default: PrivacyPage } = await import('../PrivacyPage')
     const html = renderToStaticMarkup(<MemoryRouter><PrivacyPage /></MemoryRouter>)
     expect(html).toContain(TO_BE_CONFIRMED)
+    expect(html).toContain(`Region: ${RENDER_REGION}.`)
     // No placeholder token may leak through unfilled.
     expect(html).not.toMatch(/\{(controller|email|supabaseRegion)\}/)
   })
@@ -114,6 +111,16 @@ describe('privacy links', () => {
       if (file.includes('__tests__')) continue
       expect(src, file).not.toMatch(/https?:\/\/[^'"`\s]*\/privacy/)
     }
+  })
+
+  it('never sends anyone to the artbeat.app domain, which we do not own', () => {
+    for (const [file, src] of Object.entries(sources)) {
+      if (file.includes('__tests__')) continue
+      // The io.artbeat.app:// URL scheme is ours; web and mail addresses on the domain are not.
+      expect(src, file).not.toMatch(/(@|\/\/)artbeat\.app/)
+    }
+    // Suggestions go to the confirmed contact address, or nowhere.
+    expect(sources['../ProfilePage.tsx']).toContain('mailto:${contactEmail}')
   })
 
   it('points the Profile rows at the in-app route', () => {

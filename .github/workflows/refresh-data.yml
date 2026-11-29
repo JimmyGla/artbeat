@@ -1,6 +1,6 @@
 name: Refresh data
 
-# Scheduled scrape → repair → audit.
+# Scheduled scrape → repair → audit, then telemetry retention.
 #
 # Requires one repository secret: DATABASE_URL (the Supabase *pooler* URI,
 # session mode — the direct host is IPv6-only and GitHub runners cannot reach
@@ -73,6 +73,14 @@ jobs:
           else
             bash scripts/refresh.sh
           fi
+
+      # Retention, not data: deletes telemetry older than 90 days, which is
+      # what the privacy page promises. Runs even if the refresh failed, and
+      # can never fail the workflow itself.
+      - name: Prune old telemetry
+        if: always()
+        continue-on-error: true
+        run: npm run telemetry:prune
 
       # Keep the log even when the refresh fails — that is when it is wanted.
       - name: Upload logs
