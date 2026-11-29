@@ -14,7 +14,11 @@ export default defineConfig({
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(version),
   },
   plugins: [react()],
-  base: './',
+  // Native builds load from the app bundle, so asset paths stay relative.
+  // The web build (Cloudflare Pages sets CF_PAGES=1) needs absolute ones:
+  // with './', opening /exhibition/123 directly would ask for
+  // /exhibition/assets/index.js and get index.html back — a blank page.
+  base: process.env.CF_PAGES ? '/' : './',
   server: {
     port: 5173,
     proxy: {

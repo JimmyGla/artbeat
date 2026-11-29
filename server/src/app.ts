@@ -10,8 +10,21 @@ const app = express()
 
 // ─── Middleware ───────────────────────────────────────────────────────────────
 
+/**
+ * CLIENT_URL is the web app's origin, or several separated by commas
+ * (e.g. the Pages URL plus a custom domain later). Trailing slashes are
+ * dropped: browsers send `https://x.pages.dev`, never `https://x.pages.dev/`.
+ */
+export function parseClientOrigins(value: string | undefined): string[] {
+  const origins = (value ?? '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean)
+  return origins.length ? origins : ['http://localhost:5173']
+}
+
 const ALLOWED_ORIGINS = new Set([
-  process.env.CLIENT_URL ?? 'http://localhost:5173',
+  ...parseClientOrigins(process.env.CLIENT_URL),
   'capacitor://localhost', // iOS native
   'http://localhost',      // Android native (http scheme)
   'https://localhost',     // Android native (https scheme via androidScheme)
