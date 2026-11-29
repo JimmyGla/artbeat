@@ -31,6 +31,8 @@ import { API_BASE } from './api'
 
 const INSTALL_ID_KEY = 'artbeat.installId'
 const OPT_OUT_KEY     = 'artbeat.telemetryOptOut'
+/** Set once the first-run diagnostics notice has been shown. */
+export const NOTICE_SEEN_KEY = 'artbeat.noticeSeen'
 
 /**
  * A random per-install id, never the account id.
@@ -62,6 +64,28 @@ export function hasOptedOut(): boolean {
     // unknowable consent is "no".
     return true
   }
+}
+
+/**
+ * Has the first-run diagnostics notice been shown on this install?
+ *
+ * Nothing is sent, and no install id is created, until it has: the notice is
+ * how users learn diagnostics exist and how to switch them off. Events and
+ * errors before that are dropped, not queued — on a first launch that loses
+ * `app_opened`, which is an accepted cost of the simplest correct rule.
+ */
+export function hasSeenNotice(): boolean {
+  try {
+    return localStorage.getItem(NOTICE_SEEN_KEY) === '1'
+  } catch {
+    // Unreadable storage: the notice cannot be remembered, so treat it as not given.
+    return false
+  }
+}
+
+/** Called by DiagnosticsNotice once it has actually rendered. */
+export function markNoticeSeen(): void {
+  try { localStorage.setItem(NOTICE_SEEN_KEY, '1') } catch { /* nothing useful to do */ }
 }
 
 export function setOptedOut(value: boolean): void {
@@ -260,6 +284,7 @@ function base(kind: Payload['kind'], name: string): Payload {
 }
 
 function allowed(): boolean {
+  if (!hasSeenNotice()) return false
   if (hasOptedOut()) return false
   if (sentThisSession >= MAX_PER_SESSION) return false
   return true

@@ -6,6 +6,7 @@ import { CityProvider }      from './context/CityContext'
 import { ToastProvider }     from './context/ToastContext'
 import { ErrorBoundary }     from './components/ErrorBoundary'
 import BottomNav             from './components/BottomNav'
+import DiagnosticsNotice     from './components/DiagnosticsNotice'
 import { SkeletonGrid }      from './components/Skeleton'
 import { useOAuthDeepLink }  from './hooks/useOAuthDeepLink'
 import { useReminderTaps }   from './hooks/useReminderTaps'
@@ -75,6 +76,7 @@ function App() {
                   </Suspense>
                 </main>
 
+                <DiagnosticsNotice />
                 <BottomNav />
               </div>
             </CityProvider>

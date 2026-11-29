@@ -48,7 +48,7 @@ export const privacyEn: PrivacyCopy = {
         { kind: 'list', items: [
           'ArtBeat uses no cookies, no ads and no third-party analytics or advertising tools.',
           'You can use the map without an account. If you create one, we keep your email and what you save.',
-          'We collect diagnostics (crash reports and usage counts) under a random ID made on your device, not your account. You can switch them off below.',
+          'We collect diagnostics (crash reports and usage counts) under a random ID made on your device, not your account. They start only after the app has shown you a short notice about them, and you can switch them off below.',
           'We never record what you search for, where you are, or which shows you save, in our diagnostics.',
           'We do not sell or share your data for marketing.',
         ] },
@@ -68,7 +68,7 @@ export const privacyEn: PrivacyCopy = {
       id: 'collect',
       heading: 'What we collect and why',
       blocks: [
-        { kind: 'p', text: 'Diagnostics — from everyone who has not switched them off. Why: to find crashes and to learn which features are used, so we can fix and improve the app. Legal basis: our legitimate interest (GDPR Art. 6(1)(f)); you can object at any time with the switch below.' },
+        { kind: 'p', text: 'Diagnostics — from everyone who has not switched them off. Nothing is sent, and no diagnostics ID is created, until the app has shown you a short notice about diagnostics on first launch; that notice has a "Turn off" button. Why: to find crashes and to learn which features are used and whether people come back, so we can fix and improve the app. Legal basis: our legitimate interest (GDPR Art. 6(1)(f)); you can object at any time with the switch below.' },
         { kind: 'list', items: [
           'Every report carries: a random install ID created on your device (not your account, not a hardware ID), the platform (web, iOS or Android), the app version, and the time.',
           'Crash reports add the error type, its message and a technical trace. Email addresses, sign-in tokens, passwords and the query part of web addresses are removed on your device and again on our server.',
@@ -119,6 +119,7 @@ export const privacyEn: PrivacyCopy = {
         { kind: 'rows', rows: [
           ['artbeat.installId', 'The random diagnostics ID. Created only while diagnostics are on, and deleted when you switch them off.'],
           ['artbeat.telemetryOptOut', 'Remembers that you switched diagnostics off.'],
+          ['artbeat.noticeSeen', 'Remembers that the diagnostics notice was shown, so it is not shown again.'],
           ['artbeat_token', 'Keeps you signed in. Removed when you sign out.'],
           ['sb-…-auth-token', 'Sign-in session kept by Supabase, our sign-in provider. Removed when you sign out.'],
           ['artbeat_city', 'The city you chose.'],
