@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express'
 import { prisma } from '../lib/prisma'
+import { ART_FORMS } from '../lib/artForms'
 import { apiError } from '../lib/errors'
 
 const router = Router()
@@ -22,7 +23,7 @@ router.get('/:id', async (req: Request, res: Response) => {
         // The detail page colours itself from the first art form, the same
         // field the list endpoint (cities.ts) sends. Without it the page
         // crashed for every show.
-        artForms: { select: { artForm: { select: { name: true, slug: true, color: true } } } },
+        artForms:   ART_FORMS,
       },
     })
 

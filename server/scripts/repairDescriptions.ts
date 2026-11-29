@@ -1,5 +1,10 @@
 /**
- * Clear descriptions that merely repeat the event title.
+ * Clear descriptions that say nothing: a restated title, or page boilerplate.
+ *
+ * Boilerplate came from arte.it, before its description selector was right:
+ * the generic paragraph scan stored its legal footer ("ARTE.it è una testata
+ * giornalistica…") or the opening hours as the show's description. The
+ * scraper now overwrites those for shows still listed; this clears the rest.
  *
  * The old scraper ended its extraction chain in `|| title`, so 92% of stored
  * descriptions were a copy of the title.  The scraper no longer does this, but
@@ -16,32 +21,19 @@
 import { PrismaClient } from '@prisma/client'
 import * as dotenv from 'dotenv'
 import * as path from 'path'
+import { saysNothing } from './extractors'
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') })
 
 const prisma = new PrismaClient()
-
-const norm = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim()
-
-/** Does this description carry information the title does not? */
-function isEcho(description: string, title: string): boolean {
-  const d = norm(description)
-  const t = norm(title)
-  if (!d) return false
-  if (d === t) return true
-  // Aggregator titles read "Name - Mostra - Milano - Venue - Arte.it"; a
-  // description restating that opening adds nothing.
-  if (d.startsWith(t.slice(0, Math.min(40, t.length)))) return true
-  return false
-}
 
 async function main() {
   console.log('🔧 ArtBeat description repair\n')
 
   const events = await prisma.exhibition.findMany({ select: { id: true, title: true, description: true } })
 
-  const echoes = events.filter((e) => isEcho(e.description, e.title))
-  console.log(`  ${echoes.length} of ${events.length} description(s) echo the title\n`)
+  const echoes = events.filter((e) => saysNothing(e.description, e.title))
+  console.log(`  ${echoes.length} of ${events.length} description(s) say nothing\n`)
 
   for (const e of echoes) {
     await prisma.exhibition.update({ where: { id: e.id }, data: { description: '' } })

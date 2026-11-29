@@ -78,16 +78,62 @@ export function normalize(text: string): string {
     .toLowerCase()
 }
 
-/**
- * All media named in the text. Multiple is normal and correct — a design show
- * can be typography and furniture at once, which is why the relation is
- * many-to-many.
- */
-export function matchArtForms(...texts: (string | null | undefined)[]): string[] {
-  const haystack = normalize(texts.filter(Boolean).join(' \n '))
-  if (!haystack) return []
+/** At most this many art forms per show. Past two, a tag stops saying much. */
+export const MAX_ART_FORMS = 2
 
-  return ART_FORM_RULES
-    .filter((rule) => rule.patterns.some((re) => re.test(haystack)))
-    .map((rule) => rule.slug)
+/**
+ * Text at or above this length is a press release, not a summary. In a summary
+ * a medium mentioned once is the point; in a press release it is often an
+ * aside ("an archive of period photographs", "a video interview").
+ */
+const LONG_TEXT = 500
+/** Mentions a medium needs in long text when the title doesn't name it. */
+const LONG_TEXT_MIN_MENTIONS = 3
+/** A medium named in the title outweighs this many mentions in the text. */
+const TITLE_WEIGHT = 3
+
+function mentions(rule: ArtFormRule, text: string): number {
+  let n = 0
+  for (const re of rule.patterns) n += text.match(new RegExp(re.source, 'g'))?.length ?? 0
+  return n
+}
+
+/**
+ * The show's media, main one first, at most MAX_ART_FORMS.
+ *
+ * Scored, not keyword-spotted. Spotting worked while descriptions were one
+ * line; on a full press text it tagged Matisse with five media, photography
+ * first, because the release mentions period photographs once. So:
+ *
+ *  - a medium named in the title is kept and comes first, whatever the text;
+ *  - otherwise long text must mention it repeatedly, and about as often as the
+ *    leading medium (at least half its score);
+ *  - the order is the score, and the first is what colours the pin.
+ *
+ * Multiple is still normal: a design show can be typography and furniture.
+ */
+export function matchArtForms(title: string | null | undefined, description?: string | null): string[] {
+  const t = normalize(title ?? '')
+  const d = normalize(description ?? '')
+  if (!t && !d) return []
+
+  const minMentions = d.length >= LONG_TEXT ? LONG_TEXT_MIN_MENTIONS : 1
+
+  const scored = ART_FORM_RULES
+    .map((rule, order) => {
+      const inTitle = mentions(rule, t)
+      const inText  = mentions(rule, d)
+      return { slug: rule.slug, order, inTitle, inText, score: TITLE_WEIGHT * inTitle + inText }
+    })
+    .filter((s) => s.score > 0)
+    // Named in the title beats any amount of text, then score; ties keep the
+    // rule order, so the result never depends on sort stability.
+    .sort((a, b) =>
+      Number(b.inTitle > 0) - Number(a.inTitle > 0) || b.score - a.score || a.order - b.order)
+
+  const top = scored[0]?.score ?? 0
+  return scored
+    .filter((s) => s.inTitle > 0 || (s.inText >= minMentions && s.score * 2 >= top))
+    .slice(0, MAX_ART_FORMS)
+    .map((s) => s.slug)
 }

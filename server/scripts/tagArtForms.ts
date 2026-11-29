@@ -1,9 +1,11 @@
 /**
- * Tag events with their medium, retroactively.
+ * Tag shows that have no medium yet, from their stored title and description.
  *
- * The scraper does this for new rows; this catches everything already stored.
- * Idempotent — re-running only adds tags that are missing, and never removes a
- * tag, because a human may have corrected one by hand.
+ * Fill-in only. The scraper classifies every show it visits from the source's
+ * full text, which is never stored (we keep an excerpt), so re-deriving tags
+ * here from the excerpt would overrule a better-informed decision with a
+ * worse one. Curated permanent collections are tagged by seedPermanent from
+ * data/permanent-collections.json and are skipped.
  *
  * Run with `npm run db:tag-art-forms`. Pass `--dry` to see what it would do.
  */
@@ -12,6 +14,7 @@ import { PrismaClient } from '@prisma/client'
 import * as dotenv from 'dotenv'
 import * as path from 'path'
 import { matchArtForms } from './artFormMatcher'
+import { setArtForms } from './artFormTags'
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') })
 
@@ -31,10 +34,8 @@ async function main() {
   }
 
   const events = await prisma.exhibition.findMany({
-    select: {
-      id: true, title: true, description: true,
-      artForms: { select: { artFormId: true } },
-    },
+    where: { run: 'TEMPORARY', artForms: { none: {} } },
+    select: { id: true, title: true, description: true },
   })
 
   let tagged = 0
@@ -46,33 +47,22 @@ async function main() {
     const slugs = matchArtForms(e.title, e.description)
 
     if (slugs.length === 0) {
-      if (e.artForms.length === 0) untagged.push(e.title)
+      untagged.push(e.title)
       continue
     }
 
-    const existing = new Set(e.artForms.map((j) => j.artFormId))
-    const toAdd = slugs
-      .map((s) => idBySlug.get(s))
-      .filter((id): id is string => Boolean(id) && !existing.has(id!))
-
     for (const s of slugs) spread.set(s, (spread.get(s) ?? 0) + 1)
 
-    if (toAdd.length === 0) continue
-
-    if (!DRY) {
-      await prisma.exhibitionArtForm.createMany({
-        data: toAdd.map((artFormId) => ({ exhibitionId: e.id, artFormId })),
-        skipDuplicates: true,
-      })
-    }
+    if (!DRY) await setArtForms(prisma, e.id, slugs, idBySlug)
 
     tagged++
-    added += toAdd.length
+    added += slugs.length
     console.log(`  ${slugs.join(', ').padEnd(28)} ${e.title.slice(0, 52)}`)
   }
 
   console.log('\n─────────────────────────────────────────')
-  console.log(`  Events tagged : ${tagged}`)
+  console.log(`  Untagged shows: ${events.length}`)
+  console.log(`  Now tagged    : ${tagged}`)
   console.log(`  Tags added    : ${added}`)
   console.log(`  Still untagged: ${untagged.length}`)
   if (spread.size) {

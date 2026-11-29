@@ -69,12 +69,16 @@ export const SOURCES: Source[] = [
     maxLinks: 150,
     note:
       'The aggregator carrying almost all coverage. Good JSON-LD for dates, but ' +
-      'no og:description and no clean prose paragraph, which is why most of its ' +
-      'events end up untagged. robots.txt allows all.',
+      'no og:description; the show text is a full press release in ' +
+      'div.mostra-cnt-par, used to classify the show and stored only as an ' +
+      'excerpt. robots.txt allows all.',
     detail: {
-      // arte.it puts the blurb in a content div rather than a <p>, which the
-      // generic prose scan cannot see.
-      description: ['.testo-scheda', '.scheda-testo', '#descrizione', '[itemprop="description"]'],
+      // The press text is the <div> of that class; the <p> of the same class
+      // above it is the opening hours. The old selectors here (.testo-scheda,
+      // .scheda-testo, #descrizione) matched nothing on any page, so the
+      // generic paragraph scan stored the legal footer or the hours instead,
+      // and 52 of 61 shows had no art form. Checked on all 61 on 2026-11-29.
+      description: ['div.mostra-cnt-par'],
       dates: ['.date-scheda', '.scheda-date', '[itemprop="startDate"]'],
       price: ['.prezzo', '.biglietti', '[itemprop="price"]'],
     },

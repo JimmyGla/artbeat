@@ -300,6 +300,9 @@ model ArtForm {
 model ExhibitionArtForm {
   exhibitionId String
   artFormId    String
+  /// 0 is the show's main medium: it colours the card and the map pin. The
+  /// API lists a show's art forms in this order.
+  rank         Int    @default(0)
 
   exhibition Exhibition @relation(fields: [exhibitionId], references: [id], onDelete: Cascade)
   artForm ArtForm @relation(fields: [artFormId], references: [id], onDelete: Cascade)

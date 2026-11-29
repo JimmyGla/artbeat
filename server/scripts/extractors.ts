@@ -108,10 +108,58 @@ export function isUsefulDescription(desc: string, title: string): boolean {
   const tn = norm(title)
 
   if (dn === tn) return false
-  // Aggregator titles look like "Name - Mostra - Milano - Venue - Arte.it";
-  // a description that merely restates that prefix adds nothing.
-  if (dn.startsWith(tn.slice(0, Math.min(40, tn.length)))) return false
+  if (restatesTitle(dn, tn)) return false
   return true
+}
+
+/**
+ * A description that merely restates the title ("Name - Mostra - Milano -
+ * Venue - Arte.it") adds nothing. But a press text may open with the show's
+ * name and go on for pages, so only a short one counts as a restatement.
+ * Shared with the nightly description repair, which must agree with this.
+ */
+export function restatesTitle(desc: string, title: string): boolean {
+  const norm = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim()
+  const d = norm(desc)
+  const t = norm(title)
+  if (!t) return false
+  return d.startsWith(t.slice(0, Math.min(40, t.length))) && d.length < t.length + 80
+}
+
+/** Text that is about the page, not the show. */
+const BOILERPLATE = /testata giornalistica|registro della stampa|tutti i diritti (sono )?riservati|^orari\s*:/i
+
+/**
+ * A stored description the nightly repair should clear: the title again, a
+ * restatement of it, or page boilerplate (arte.it's legal footer and opening
+ * hours were stored as descriptions before its selector was right). Uses the
+ * scraper's own restatement rule, so the two never fight over a row.
+ */
+export function saysNothing(desc: string, title: string): boolean {
+  const d = desc.replace(/\s+/g, ' ').trim()
+  if (!d) return false
+  if (d.toLowerCase() === title.replace(/\s+/g, ' ').trim().toLowerCase()) return true
+  return BOILERPLATE.test(d) || restatesTitle(d, title)
+}
+
+/** Longest description we store. About two sentences; the same order as og:description. */
+export const EXCERPT_MAX = 320
+
+/**
+ * The opening of a long text, cut at a sentence end when there is one in
+ * reach, otherwise at a word with an ellipsis. Short text comes back as is.
+ */
+export function excerpt(text: string, max = EXCERPT_MAX): string {
+  const t = text.replace(/\s+/g, ' ').trim()
+  if (t.length <= max) return t
+  const head = t.slice(0, max + 1)
+  // Last sentence end at least a third of the way in, so a stray early "Ca."
+  // doesn't leave a ten-character excerpt.
+  const ends = [...head.matchAll(/[.!?](?=\s)/g)].map((m) => m.index!)
+  const end = ends.filter((i) => i >= max / 3).pop()
+  if (end !== undefined) return t.slice(0, end + 1)
+  const cut = head.lastIndexOf(' ', max - 1)
+  return t.slice(0, cut > 0 ? cut : max - 1).replace(/[\s,;:–—-]+$/, '') + '…'
 }
 
 /**

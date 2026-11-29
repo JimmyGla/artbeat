@@ -25,7 +25,8 @@ describe('GET /api/exhibitions/:id', () => {
     expect(res.body.artForms).toEqual([
       { name: 'Photography', slug: 'photography', color: '#0EA5E9' },
     ])
-    expect(findUnique.mock.calls[0][0].include.artForms).toBeDefined()
+    // Main medium first: the client colours the page with artForms[0].
+    expect(findUnique.mock.calls[0][0].include.artForms.orderBy).toEqual({ rank: 'asc' })
   })
 
   it('returns an empty list for a show with no art forms', async () => {

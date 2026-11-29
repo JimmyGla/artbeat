@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express'
 import { prisma }   from '../lib/prisma'
+import { ART_FORMS } from '../lib/artForms'
 import { apiError } from '../lib/errors'
 import { stillOn }  from '../lib/eventFilters'
 import { openState, weeklySummary } from '../lib/openingHours'
@@ -41,7 +42,7 @@ router.get('/:id', async (req: Request, res: Response) => {
             priceCents: true,
             imageUrl:   true,
             venue:      { select: { id: true, name: true, kind: true } },
-            artForms:   { select: { artForm: { select: { name: true, slug: true, color: true } } } },
+            artForms:   ART_FORMS,
           },
           // Permanent runs first — they are always available — then by date.
           orderBy: [{ run: 'asc' }, { startsOn: 'asc' }],
