@@ -91,6 +91,56 @@ build's origin.
 
 ---
 
+## 2b · Deploy the web app (Cloudflare Pages) **[you, once]**
+
+Free, and like the API it deploys itself from `main` — nothing is uploaded
+from a laptop.
+
+1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to
+   Git** → pick this repo. Project name `artbeat` (gives
+   `https://artbeat.pages.dev`; if the name is taken, use the URL you get
+   everywhere below).
+2. **Build settings:**
+   ```
+   Production branch      = main
+   Framework preset       = None
+   Root directory         = client
+   Build command          = npm run build
+   Build output directory = dist
+   ```
+3. **Environment variables** (Production):
+   ```
+   NODE_VERSION           = 20
+   VITE_API_URL           = https://artbeat-server.onrender.com
+   VITE_SUPABASE_URL      = https://<project-ref>.supabase.co
+   VITE_SUPABASE_ANON_KEY = <anon key — never the service-role key>
+   VITE_SHARE_BASE_URL    = https://artbeat.pages.dev
+   ```
+   They are baked in at build time: after changing one, **Retry deployment**.
+4. **Save and Deploy.** Optional: Settings → Builds → **Build watch paths**,
+   include `client/*`, so scraper and server changes don't rebuild the site.
+5. **Render** → `artbeat-server` → Environment →
+   `CLIENT_URL = https://artbeat.pages.dev` (comma-separate to add a custom
+   domain later). Without it every API call from the site fails CORS.
+6. **Supabase** → Authentication → URL Configuration: Site URL
+   `https://artbeat.pages.dev`, and add
+   `https://artbeat.pages.dev/auth/callback` to Redirect URLs, or sign-in
+   returns to localhost.
+
+What the repo already does for this: `client/public/_redirects` sends every
+path to `index.html` (so `/exhibition/123` opens directly), and
+`vite.config.ts` uses absolute asset paths when `CF_PAGES` is set. Native
+builds are unchanged.
+
+Branch previews (`<hash>.artbeat.pages.dev`) build too, but their API calls
+fail CORS — only the production URL is in `CLIENT_URL`.
+
+**Verify:** open `https://artbeat.pages.dev/discover` directly (not via the
+home page) — shows load. The first load after ~15 min idle can take ~50 s
+while the free Render instance wakes up.
+
+---
+
 ## 3 · Point the app at production
 
 In `client/.env`:

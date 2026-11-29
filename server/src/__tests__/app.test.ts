@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import request from 'supertest'
-import app from '../app'
+import app, { parseClientOrigins } from '../app'
 
 // No real services: vitest.config.mts points DATABASE_URL at a closed port and
 // gives Supabase placeholder values.
@@ -37,6 +37,13 @@ describe('CORS', () => {
   ])('allows %s', async (origin) => {
     const res = await request(app).get('/health').set('Origin', origin)
     expect(res.headers['access-control-allow-origin']).toBe(origin)
+  })
+
+  it('reads CLIENT_URL as a comma-separated list of origins', () => {
+    expect(parseClientOrigins('https://artbeat.pages.dev/, https://artbeat.it'))
+      .toEqual(['https://artbeat.pages.dev', 'https://artbeat.it'])
+    expect(parseClientOrigins(undefined)).toEqual(['http://localhost:5173'])
+    expect(parseClientOrigins(' , ')).toEqual(['http://localhost:5173'])
   })
 
   it('does not allow an unknown origin', async () => {
