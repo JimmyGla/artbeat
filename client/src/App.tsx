@@ -9,6 +9,7 @@ import BottomNav             from './components/BottomNav'
 import { SkeletonGrid }      from './components/Skeleton'
 import { useOAuthDeepLink }  from './hooks/useOAuthDeepLink'
 import { useReminderTaps }   from './hooks/useReminderTaps'
+import { PRIVACY_PATH }      from './lib/privacy'
 
 // ─── Lazy-loaded page components ─────────────────────────────────────────────
 // Each page is split into its own JS chunk and loaded only when first visited.
@@ -22,6 +23,7 @@ const ProfilePage      = lazy(() => import('./pages/ProfilePage'))
 const LoginPage        = lazy(() => import('./pages/LoginPage'))
 const RegisterPage     = lazy(() => import('./pages/RegisterPage'))
 const AuthCallbackPage = lazy(() => import('./pages/AuthCallbackPage'))
+const PrivacyPage      = lazy(() => import('./pages/PrivacyPage'))
 const NotFoundPage     = lazy(() => import('./pages/NotFoundPage'))
 
 // ─── Page-level loading fallback ─────────────────────────────────────────────
@@ -66,6 +68,7 @@ function App() {
                       <Route path="/login"         element={<LoginPage />} />
                       <Route path="/register"      element={<RegisterPage />} />
                       <Route path="/auth/callback" element={<AuthCallbackPage />} />
+                      <Route path={PRIVACY_PATH}   element={<PrivacyPage />} />
                       {/* 404 — catch all unknown routes */}
                       <Route path="*"             element={<NotFoundPage />} />
                     </Routes>

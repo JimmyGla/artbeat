@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, FormEvent } from 'react'
-import { useNavigate }   from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import StatusBarScrim   from '../components/StatusBarScrim'
 import { useAuth }       from '../context/AuthContext'
 import { useSaved }       from '../context/SavedContext'
@@ -9,6 +9,7 @@ import { Capacitor }      from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { ensurePermission, syncReminders, pendingCount } from '../lib/reminders'
 import { track, hasOptedOut, setOptedOut } from '../lib/telemetry'
+import { PRIVACY_PATH } from '../lib/privacy'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -415,6 +416,11 @@ export default function ProfilePage() {
         >
           Sign in
         </button>
+        {/* The policy covers diagnostics sent before anyone signs in, so it
+            has to be reachable without an account. */}
+        <Link to={PRIVACY_PATH} className="mt-6 text-sm text-gray-500 font-medium hover:underline">
+          Privacy Policy
+        </Link>
       </div>
     )
   }
@@ -613,10 +619,10 @@ export default function ProfilePage() {
             label="Privacy Policy"
             right={
               <svg className="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
               </svg>
             }
-            onClick={() => window.open('https://artbeat.app/privacy', '_blank')}
+            onClick={() => navigate(PRIVACY_PATH)}
           />
         </Section>
 
