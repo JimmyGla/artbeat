@@ -2,6 +2,7 @@ import { useState, FormEvent } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { signInWithGoogle } from '../lib/oauth'
+import { PRIVACY_PATH } from '../lib/privacy'
 
 export default function RegisterPage() {
   const navigate                = useNavigate()
@@ -144,6 +145,12 @@ export default function RegisterPage() {
             className="text-brand-600 font-semibold hover:underline"
           >
             Sign in
+          </Link>
+        </p>
+
+        <p className="text-center text-xs text-gray-400 mt-4">
+          <Link to={PRIVACY_PATH} className="hover:underline">
+            How we handle your data
           </Link>
         </p>
       </div>

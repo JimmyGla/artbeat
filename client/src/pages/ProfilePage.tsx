@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, FormEvent } from 'react'
-import { useNavigate }   from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import StatusBarScrim   from '../components/StatusBarScrim'
 import { useAuth }       from '../context/AuthContext'
 import { useSaved }       from '../context/SavedContext'
@@ -9,6 +9,7 @@ import { Capacitor }      from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { ensurePermission, syncReminders, pendingCount } from '../lib/reminders'
 import { track, hasOptedOut, setOptedOut } from '../lib/telemetry'
+import { PRIVACY_PATH, PRIVACY_CONTACT } from '../lib/privacy'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -358,12 +359,18 @@ export default function ProfilePage() {
   const [suggestUrl,    setSuggestUrl]    = useState('')
   const [suggestSent,   setSuggestSent]   = useState(false)
 
+  // No contact address is confirmed yet (lib/privacy.ts), and the old
+  // address was on the artbeat.app domain, which we do not own, so the row is hidden
+  // until there is somewhere real to send suggestions.
+  const contactEmail = PRIVACY_CONTACT.email
+
   function handleSuggestSend() {
+    if (!contactEmail) return
     const subject = encodeURIComponent(`ArtBeat event suggestion: ${suggestName}`)
     const body    = encodeURIComponent(
       `Exhibition or event name: ${suggestName}\nLink / details: ${suggestUrl}\n\nSuggested via ArtBeat v${APP_VERSION}`,
     )
-    window.open(`mailto:hello@artbeat.app?subject=${subject}&body=${body}`)
+    window.open(`mailto:${contactEmail}?subject=${subject}&body=${body}`)
     setSuggestSent(true)
     setTimeout(() => { setSuggestOpen(false); setSuggestSent(false) }, 1500)
   }
@@ -415,6 +422,11 @@ export default function ProfilePage() {
         >
           Sign in
         </button>
+        {/* The policy covers diagnostics sent before anyone signs in, so it
+            has to be reachable without an account. */}
+        <Link to={PRIVACY_PATH} className="mt-6 text-sm text-gray-500 font-medium hover:underline">
+          Privacy Policy
+        </Link>
       </div>
     )
   }
@@ -576,7 +588,7 @@ export default function ProfilePage() {
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-1 mb-2">App</p>
         </div>
         <Section>
-          <RowItem
+          {contactEmail && <RowItem
             icon={
               <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
@@ -589,7 +601,7 @@ export default function ProfilePage() {
               </svg>
             }
             onClick={() => { setSuggestName(''); setSuggestUrl(''); setSuggestSent(false); setSuggestOpen(true) }}
-          />
+          />}
           <RowItem
             icon={
               <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -613,10 +625,10 @@ export default function ProfilePage() {
             label="Privacy Policy"
             right={
               <svg className="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
               </svg>
             }
-            onClick={() => window.open('https://artbeat.app/privacy', '_blank')}
+            onClick={() => navigate(PRIVACY_PATH)}
           />
         </Section>
 

@@ -1,0 +1,136 @@
+import { describe, it, expect, vi, beforeAll } from 'vitest'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
+import { EVENTS } from '../../lib/telemetry'
+import { PRIVACY_PATH, PRIVACY_LAST_UPDATED, RENDER_REGION, TO_BE_CONFIRMED } from '../../lib/privacy'
+import { privacyEn } from '../privacyContent'
+
+/**
+ * The privacy page is a legal statement about what the code does, so these
+ * tests tie it to the code: it must render at its route, every link must
+ * reach it, and it must name every telemetry event the app can send.
+ */
+
+// lib/supabase throws at import without VITE_SUPABASE_* env; nothing here
+// signs in, so a stand-in is enough to let App's providers load.
+vi.mock('../../lib/supabase', () => ({
+  supabase: {
+    auth: {
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+      signOut: async () => ({}),
+    },
+  },
+}))
+
+// Vitest runs in Node, which has no localStorage; the providers read it while rendering.
+beforeAll(() => {
+  const store = new Map<string, string>()
+  vi.stubGlobal('localStorage', {
+    getItem:    (k: string) => store.get(k) ?? null,
+    setItem:    (k: string, v: string) => { store.set(k, v) },
+    removeItem: (k: string) => { store.delete(k) },
+    clear:      () => store.clear(),
+  })
+})
+
+/**
+ * Render the whole App at `path`. Pages are React.lazy, so the first pass
+ * only starts loading the chunk; once `preload` has resolved the same module,
+ * the second pass renders it synchronously.
+ */
+async function renderAppAt(path: string, preload: () => Promise<unknown>): Promise<string> {
+  const { default: App } = await import('../../App')
+  const tree = (
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>
+  )
+  renderToStaticMarkup(tree)
+  await preload()
+  await new Promise((r) => setTimeout(r, 0))
+  return renderToStaticMarkup(tree)
+}
+
+describe('privacy route', () => {
+  it(`renders the privacy page at ${PRIVACY_PATH}`, async () => {
+    const html = await renderAppAt(PRIVACY_PATH, () => import('../PrivacyPage'))
+    expect(html).toContain(`<h1 class="text-2xl font-bold text-gray-900">${privacyEn.title}</h1>`)
+    expect(html).toContain(PRIVACY_LAST_UPDATED)
+    expect(html).not.toContain('Page not found')
+  })
+})
+
+describe('privacy page content', () => {
+  it('covers every required topic', async () => {
+    const { default: PrivacyPage } = await import('../PrivacyPage')
+    const html = renderToStaticMarkup(<MemoryRouter><PrivacyPage /></MemoryRouter>)
+    for (const heading of [
+      'Who we are',
+      'What we collect and why',
+      'What we do not collect',
+      'What is stored on your device',
+      'Where your data is stored',
+      'How long we keep it',
+      'Your rights',
+    ]) {
+      expect(html).toContain(heading)
+    }
+  })
+
+  it('shows unconfirmed CEO inputs visibly instead of inventing them', async () => {
+    const { default: PrivacyPage } = await import('../PrivacyPage')
+    const html = renderToStaticMarkup(<MemoryRouter><PrivacyPage /></MemoryRouter>)
+    expect(html).toContain(TO_BE_CONFIRMED)
+    expect(html).toContain(`Region: ${RENDER_REGION}.`)
+    // No placeholder token may leak through unfilled.
+    expect(html).not.toMatch(/\{(controller|email|supabaseRegion)\}/)
+  })
+
+  it('names every telemetry event the app is allowed to send', () => {
+    // If this fails, an event was added to lib/telemetry.ts EVENTS without
+    // telling users about it. Update privacyContent.ts in the same PR.
+    const text = JSON.stringify(privacyEn)
+    for (const name of EVENTS) expect(text).toContain(name)
+  })
+
+  it('offers the diagnostics switch to everyone, signed in or not', async () => {
+    const { default: PrivacyPage } = await import('../PrivacyPage')
+    const html = renderToStaticMarkup(<MemoryRouter><PrivacyPage /></MemoryRouter>)
+    expect(html).toContain('role="switch"')
+    expect(html).toContain(`aria-label="${privacyEn.diagnosticsLabel}"`)
+  })
+})
+
+describe('privacy links', () => {
+  const sources = import.meta.glob('../../**/*.{ts,tsx}', {
+    query: '?raw', import: 'default', eager: true,
+  }) as Record<string, string>
+
+  it('no longer points anywhere outside the app', () => {
+    for (const [file, src] of Object.entries(sources)) {
+      if (file.includes('__tests__')) continue
+      expect(src, file).not.toMatch(/https?:\/\/[^'"`\s]*\/privacy/)
+    }
+  })
+
+  it('never sends anyone to the artbeat.app domain, which we do not own', () => {
+    for (const [file, src] of Object.entries(sources)) {
+      if (file.includes('__tests__')) continue
+      // The io.artbeat.app:// URL scheme is ours; web and mail addresses on the domain are not.
+      expect(src, file).not.toMatch(/(@|\/\/)artbeat\.app/)
+    }
+    // Suggestions go to the confirmed contact address, or nowhere.
+    expect(sources['../ProfilePage.tsx']).toContain('mailto:${contactEmail}')
+  })
+
+  it('points the Profile rows at the in-app route', () => {
+    const profile = sources['../ProfilePage.tsx']
+    expect(profile).toContain('navigate(PRIVACY_PATH)')   // signed-in row
+    expect(profile).toContain('to={PRIVACY_PATH}')        // signed-out screen
+  })
+
+  it('links the register screen to the in-app route', async () => {
+    const html = await renderAppAt('/register', () => import('../RegisterPage'))
+    expect(html).toContain(`href="${PRIVACY_PATH}"`)
+  })
+})
