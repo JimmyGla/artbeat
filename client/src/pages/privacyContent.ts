@@ -115,7 +115,7 @@ export const privacyEn: PrivacyCopy = {
       id: 'device',
       heading: 'What is stored on your device',
       blocks: [
-        { kind: 'p', text: 'We do not use cookies. The app keeps a few small items in your browser\'s or phone\'s local storage:' },
+        { kind: 'p', text: 'We do not use cookies. The app keeps a few items in your browser\'s or phone\'s storage, only so that it works:' },
         { kind: 'rows', rows: [
           ['artbeat.installId', 'The random diagnostics ID. Created only while diagnostics are on, and deleted when you switch them off.'],
           ['artbeat.telemetryOptOut', 'Remembers that you switched diagnostics off.'],
@@ -123,6 +123,7 @@ export const privacyEn: PrivacyCopy = {
           ['artbeat_token', 'Keeps you signed in. Removed when you sign out.'],
           ['sb-…-auth-token', 'Sign-in session kept by Supabase, our sign-in provider. Removed when you sign out.'],
           ['artbeat_city', 'The city you chose.'],
+          ['Offline copy (web only)', 'The app\'s own files and the last public lists of cities, exhibitions, venues and art forms, so the map opens offline or while our server starts up. Public show data only — nothing about you, your account or your location.'],
         ] },
         { kind: 'p', text: 'You can remove them all by clearing this site\'s data in your browser, or by uninstalling the app.' },
       ],

@@ -7,6 +7,16 @@
     <!-- Map tiles and venue images are loaded from other sites: send them the
          origin only, never the page path (see the privacy page). -->
     <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <!-- Installable web app (R4). Files are in public/; the service worker
+         is registered from src/lib/serviceWorker.ts, on the web only. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="ArtBeat" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>ArtBeat</title>
   </head>
   <body>

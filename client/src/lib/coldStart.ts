@@ -1,0 +1,131 @@
+import { API_LIST_CACHE, FROM_CACHE_HEADER } from './swRules'
+
+/**
+ * Loading a public list when the API may be asleep.
+ *
+ * The API runs on Render's free tier, which sleeps after ~15 minutes idle; the
+ * first request then takes 30–60 s. A map that sits empty for a minute looks
+ * broken, so: ask the network, and if it has not answered after a couple of
+ * seconds show the list saved on this device (the service worker keeps the
+ * last good copy) with a note that it is updating. If there is no saved copy,
+ * say the server is waking up instead of spinning silently.
+ *
+ * Kept free of React and the DOM so the timing rules are unit-tested.
+ */
+
+/** How long a request may take before we assume a cold start and say so. */
+export const SLOW_AFTER_MS = 2500
+
+export type ListStatus =
+  | 'loading'         // asked, nothing to show yet, not slow yet
+  | 'waking'          // slow and nothing saved: "the server is waking up"
+  | 'saved-updating'  // slow; showing the saved copy while the network catches up
+  | 'saved-offline'   // the network failed; showing the saved copy
+  | 'fresh'           // the network answered
+  | 'failed'          // the network failed and nothing was saved
+
+export interface ListLoad<T> {
+  status: ListStatus
+  data:   T | null
+}
+
+/** The parts of a fetch Response this needs, so tests can pass plain objects. */
+export interface ResponseLike {
+  ok:      boolean
+  headers: { get(name: string): string | null }
+  json():  Promise<unknown>
+}
+
+export interface LoadDeps {
+  fetch:     (url: string) => Promise<ResponseLike>
+  /** The saved copy of `url`, or null. Must not throw. */
+  readSaved: (url: string) => Promise<unknown>
+}
+
+/**
+ * Load `url`, reporting every change of state to `onChange`.
+ * Returns a cancel function; after it is called `onChange` is never called again.
+ */
+export function loadList<T>(
+  url:      string,
+  deps:     LoadDeps,
+  onChange: (state: ListLoad<T>) => void,
+  slowAfterMs = SLOW_AFTER_MS,
+): () => void {
+  let settled   = false
+  let cancelled = false
+  let shown: T | null = null
+
+  const emit = (state: ListLoad<T>) => { if (!cancelled) onChange(state) }
+  const read = async (): Promise<T | null> => {
+    try { return ((await deps.readSaved(url)) as T | null) ?? null } catch { return null }
+  }
+
+  emit({ status: 'loading', data: null })
+
+  const timer = setTimeout(async () => {
+    if (settled || cancelled) return
+    const saved = await read()
+    if (settled || cancelled) return // the network won while we were reading
+    if (saved !== null) {
+      shown = saved
+      emit({ status: 'saved-updating', data: saved })
+    } else {
+      emit({ status: 'waking', data: null })
+    }
+  }, slowAfterMs)
+
+  const fail = async () => {
+    settled = true
+    clearTimeout(timer)
+    const saved = shown ?? await read()
+    emit(saved !== null ? { status: 'saved-offline', data: saved } : { status: 'failed', data: null })
+  }
+
+  deps.fetch(url).then(
+    async (res) => {
+      if (!res.ok) return fail()
+      let data: T
+      try { data = (await res.json()) as T } catch { return fail() }
+      settled = true
+      clearTimeout(timer)
+      // The service worker answers from the device when the network failed;
+      // it tags that answer so we don't present it as current.
+      emit({ status: res.headers.get(FROM_CACHE_HEADER) ? 'saved-offline' : 'fresh', data })
+    },
+    fail,
+  )
+
+  return () => { cancelled = true; clearTimeout(timer) }
+}
+
+/** True while there is nothing to show yet. */
+export function isWaiting(status: ListStatus): boolean {
+  return status === 'loading' || status === 'waking'
+}
+
+/** The short note shown with the list, or null when there is nothing to say. */
+export function statusMessage(status: ListStatus): string | null {
+  switch (status) {
+    case 'waking':         return 'The server is waking up. This can take up to a minute.'
+    case 'saved-updating': return 'Showing saved list — updating…'
+    case 'saved-offline':  return "Showing saved list — can't reach the server right now."
+    default:               return null
+  }
+}
+
+/**
+ * The service worker's saved copy of `url`, read straight from Cache Storage.
+ * Null when there is none, when Cache Storage is unavailable (old browsers,
+ * the native apps, which register no service worker) or on any error.
+ */
+export async function readSavedList(url: string): Promise<unknown> {
+  try {
+    if (typeof caches === 'undefined') return null
+    // ignoreVary: the API varies on Origin, and a bare URL has none.
+    const res = await caches.match(url, { cacheName: API_LIST_CACHE, ignoreVary: true })
+    return res ? await res.json() : null
+  } catch {
+    return null
+  }
+}
