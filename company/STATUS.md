@@ -3,7 +3,7 @@
 **Start here.** One page, rewritten by `/sprint-plan` (Monday) and
 `/weekly-review` (Friday). Details live in the files linked below.
 
-_Last updated: 2026-11-28 (Friday review)_
+_Last updated: 2026-11-29 (weekly review refresh)_
 
 ## Where we're going
 
@@ -17,21 +17,22 @@ _Last updated: 2026-11-28 (Friday review)_
 | T1 Web app live & shareable | public URL, installable | host chosen (Cloudflare Pages), setup is R3 | 🔴 |
 | T2 Weekly active users | ≥ 100 | unknown: telemetry not read yet | ⚪ |
 | T3 Week-2 return rate | ≥ 25% | not measured yet (R13) | ⚪ |
-| T4 Coverage of the top 40 venues | ≥ 80% | not measured yet (R11); 78 shows live | ⚪ |
-| T5 Fresh data every night | 6 of 7 nights | the nightly schedule fired again on 27 Nov and succeeded (first since 26 Oct); needs a streak | 🟡 |
+| T4 Coverage of the top 40 venues | ≥ 80% | not measured yet (R11); 82 shows live | ⚪ |
+| T5 Fresh data every night | 6 of 7 nights | scheduled refresh green 3 nights running (27, 28, 29 Nov) | 🟢 |
 
 🟢 on track · 🟡 at risk · 🔴 not started / blocked · ⚪ unknown
 
 ## Launch progress
 
-`█░░░░░░░░░` **1 of 10** launch blockers done ([ROADMAP.md](ROADMAP.md), "Now")
+`███░░░░░░░` **3 of 10** launch blockers done ([ROADMAP.md](ROADMAP.md), "Now")
 
 | Done | In progress | Next up |
 |---|---|---|
-| R5 ended shows hidden | R1 nightly refresh · R2 auto-deploy | R3 free web host · R4 PWA · R6 per-source scrape report |
+| R1 nightly refresh · R2 auto-deploy · R5 ended shows hidden | none | R3 free web host · R4 PWA · R6 per-source scrape report |
 
 ## What happened recently
 
+- **29 Nov:** show-page crash, "free entry" label, Discover date chips and Triennale scraping fixed (PRs #13 to #18). Nightly refresh green 3 days in a row; deploy matches `main`.
 - **28 Nov:** weekly review. Arte.it venue and geocoding fixes merged (PRs #10, #11); a scheduled data refresh ran green on 27 Nov. Risks: no privacy page yet, web host not set up (R3).
 - **27 Nov:** the agent team was set up (PRs #6, #7). Strategy: web app first, €0 budget. Targets confirmed; Cloudflare Pages chosen.
 - **26–27 Nov:** `DATABASE_URL` secret added; two manual data refreshes succeeded; 79 Milan shows live.
@@ -43,4 +44,4 @@ See [CEO_INBOX.md](CEO_INBOX.md): 5 small items, mostly defaults. Biggest: the p
 
 ## Production right now
 
-API 🟢 up · DB 🟢 ready · last scheduled data refresh 27 Nov 13:49 UTC ✅ · deployed `c24b099` (main is `6498d27`, deploy catching up)
+API 🟢 up · DB 🟢 ready · last scheduled data refresh 29 Nov 13:19 UTC ✅ · deployed `cdbe6c8` = `main`
