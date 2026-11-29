@@ -8,7 +8,7 @@ import StatusBarScrim from '../components/StatusBarScrim'
 import SaveButton from '../components/SaveButton'
 import {
   admissionLabel, dateLabel, closingLabel,
-  venueKindLabel, accentColor, formatLabel, noTicketLinkNote,
+  venueKindLabel, accentColor, formatLabel, noTicketLinkNote, sourceCredit,
   type Admission, type RunKind,
 } from '../lib/format'
 import { useCity } from '../context/CityContext'
@@ -28,6 +28,9 @@ interface ExhibitionDetail {
   priceCents:  number | null
   imageUrl:    string | null
   ticketUrl:   string | null
+  // The page the listing (and its description excerpt) came from. Null for
+  // curated permanent collections.
+  sourceUrl?:  string | null
   // Optional: older API builds left it out, and the page must still render.
   artForms?:   { name: string; slug: string; color: string }[]
   venue: {
@@ -229,6 +232,7 @@ export default function ExhibitionDetailPage() {
   if (notFound || !exhibition) return <NotFound onBack={() => navigate(-1)} />
 
   const accent        = accentColor(exhibition.artForms)
+  const credit        = sourceCredit(exhibition.sourceUrl)
   const venueIcon     = VENUE_KIND_ICON[exhibition.venue.kind]  ?? '📍'
   const venueLabel    = venueKindLabel(exhibition.venue.kind)
   const venuePin      = makePin(accent)
@@ -381,6 +385,19 @@ export default function ExhibitionDetailPage() {
             <div>
               <h2 className="text-base font-bold text-gray-900 mb-2">About</h2>
               <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{exhibition.description}</p>
+              {credit && (
+                <p className="mt-2 text-xs text-gray-500">
+                  Source:{' '}
+                  <a
+                    href={credit.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-gray-700 underline underline-offset-2 hover:text-gray-900"
+                  >
+                    {credit.label}
+                  </a>
+                </p>
+              )}
             </div>
           )}
 
