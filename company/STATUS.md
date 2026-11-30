@@ -14,7 +14,7 @@ _Last updated: 2026-11-30 (sprint plan, week 49)_
 
 | Target | Goal | Now | |
 |---|---|---|---|
-| T1 Web app live & shareable | public URL, installable | hosting config and privacy page merged; waiting on your Cloudflare connect (R3b) and the PWA PR #24; not confirmed live | 🔴 |
+| T1 Web app live & shareable | public URL, installable | hosting config and privacy page merged; PWA (PR #24) merged; waiting on your Cloudflare connect (R3b); not confirmed live | 🔴 |
 | T2 Weekly active users | ≥ 100 | unknown: telemetry not read yet | ⚪ |
 | T3 Week-2 return rate | ≥ 25% | not measured yet (R13) | ⚪ |
 | T4 Coverage of the top 40 venues | ≥ 80% | not measured yet (R11); 79 shows at 39 venues (55 venues listed) | ⚪ |
@@ -24,15 +24,15 @@ _Last updated: 2026-11-30 (sprint plan, week 49)_
 
 ## Launch progress
 
-`█████░░░░░` **5 of 10** launch items done ([ROADMAP.md](ROADMAP.md), "Now")
+`██████░░░░` **6 of 10** launch items done ([ROADMAP.md](ROADMAP.md), "Now")
 
 | Done | In progress | Next up |
 |---|---|---|
-| R1 nightly refresh · R2 auto-deploy · R3 hosting config · R5 ended shows hidden · R9 privacy page | R4 installable app (PR #24, waiting for your merge) | R3b Cloudflare connect (you) · R8 share previews · R10 reminders · R11 coverage list · R6 scrape report |
+| R1 nightly refresh · R2 auto-deploy · R3 hosting config · R4 installable app (PR #24) · R5 ended shows hidden · R9 privacy page | none | R3b Cloudflare connect (you) · R8 share previews · R10 reminders · R11 coverage list · R6 scrape report |
 
 ## What happened recently
 
-- **30 Nov:** sprint plan. R3 and R9 merged; R4 PWA open as PR #24. Site liveness couldn't be checked from the planning sandbox. GitHub's schedule runs the 30-minute uptime check only about every 6 hours.
+- **30 Nov:** sprint plan. R3 and R9 merged; R4 PWA merged (PR #24). Site liveness couldn't be checked from the planning sandbox. GitHub's schedule runs the 30-minute uptime check only about every 6 hours.
 - **29 Nov:** show-page crash, "free entry" label, Discover date chips and Triennale scraping fixed (PRs #13 to #18). Nightly refresh green 3 days in a row; deploy matches `main`.
 - **28 Nov:** weekly review. Arte.it venue and geocoding fixes merged (PRs #10, #11); a scheduled data refresh ran green on 27 Nov. Risks: no privacy page yet, web host not set up (R3).
 - **27 Nov:** the agent team was set up (PRs #6, #7). Strategy: web app first, €0 budget. Targets confirmed; Cloudflare Pages chosen.
@@ -40,7 +40,7 @@ _Last updated: 2026-11-30 (sprint plan, week 49)_
 
 ## What we need from you
 
-See [CEO_INBOX.md](CEO_INBOX.md): 7 items, about 40 minutes in all, mostly defaults. The two that decide the 14 Dec launch: do the Cloudflare Pages connect (R3b, ~10 min) and merge PR #24 after a phone check. Also: a free external uptime pinger, and a look at the Render and Supabase dashboards (we can't see them).
+See [CEO_INBOX.md](CEO_INBOX.md): 7 items, about 40 minutes in all, mostly defaults. The two that decide the 14 Dec launch: do the Cloudflare Pages connect (R3b, ~10 min) and try the installed app on a phone. Also: a free external uptime pinger, and a look at the Render and Supabase dashboards (we can't see them).
 
 ## Production right now
 

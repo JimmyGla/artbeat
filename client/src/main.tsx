@@ -6,6 +6,7 @@ import { StatusBar, Style } from '@capacitor/status-bar'
 import { Keyboard, KeyboardResize } from '@capacitor/keyboard'
 import App from './App'
 import { installGlobalHandlers, track } from './lib/telemetry'
+import { registerServiceWorker } from './lib/serviceWorker'
 import './index.css'
 
 // Installed before React mounts so an error thrown during the first render is
@@ -30,6 +31,9 @@ if (Capacitor.isNativePlatform()) {
   Keyboard.setResizeMode({ mode: KeyboardResize.Native }).catch(() => {})
   Keyboard.setScroll({ isDisabled: false }).catch(() => {})
 }
+
+// Web only; a no-op inside Capacitor and in `vite dev`.
+registerServiceWorker()
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

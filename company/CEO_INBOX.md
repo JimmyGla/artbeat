@@ -43,7 +43,7 @@ _Last rewritten: 2026-11-28 (week 48); watch list refreshed 2026-11-29._
    every 6 h, not every 30 min. (b) Glance at the Render and Supabase
    dashboards and advisors; the team can't reach them.
    · **Default:** nothing changes. · 10 min.
-7. **(2026-11-30) Merge PR #24 (R4 PWA) and do the Cloudflare connect (R3b).**
+7. **(2026-11-30) Phone-check the PWA (PR #24, merged) and do the Cloudflare connect (R3b).**
    R3 and R9 are merged; these two are what stand between us and M1 (14 Dec).
    · **Default:** M1 slips. · 10 min each.
 

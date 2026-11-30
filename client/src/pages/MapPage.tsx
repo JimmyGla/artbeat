@@ -15,6 +15,7 @@ import { useToast } from '../context/ToastContext'
 import CitySelector from '../components/CitySelector'
 import { useTitle } from '../hooks/useTitle'
 import { API_BASE, connectionError } from '../lib/api'
+import { dropEnded, isWaiting, loadList, readSavedList, statusMessage, type ListStatus } from '../lib/coldStart'
 import {
   accentColor, admissionLabel, dateLabel, formatLabel,
   type Admission, type RunKind,
@@ -104,7 +105,9 @@ const MapPage = () => {
   // ── Data ──────────────────────────────────────────────────────────────
   const [events,     setEvents]     = useState<ExhibitionData[]>([])
   const [artForms,   setArtForms]   = useState<ArtFormData[]>([])
-  const [loading,    setLoading]    = useState(true)
+  const [listStatus, setListStatus] = useState<ListStatus>('loading')
+  const loading = isWaiting(listStatus)
+  const listNote = statusMessage(listStatus)
 
   // ── Filters ───────────────────────────────────────────────────────────
   const [filterOpen,         setFilterOpen]         = useState(false)
@@ -126,29 +129,37 @@ const MapPage = () => {
     if (city) { setMapCenter([city.lat, city.lng]); setMapZoom(city.zoomLevel) }
   }, [city])
 
-  // ── Fetch events + categories ─────────────────────────────────────────
+  // ── Fetch events ──────────────────────────────────────────────────────
+  // The API sleeps when idle (Render free tier) and can take a minute to
+  // answer. loadList shows the list saved on this device meanwhile, or says
+  // the server is waking up, so the map is never just empty. See coldStart.ts.
   useEffect(() => {
     if (!citySlug) return
-    setLoading(true)
     setEvents([])
     setSelectedCategories([])
     setFreeOnly(false)
     setSelectedGroup(null)
 
-    Promise.all([
-      fetch(`${API}/api/cities/${citySlug}/exhibitions`).then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`)
-        return r.json()
-      }),
-      fetch(`${API}/api/art-forms`).then((r) => r.json()),
-    ])
-      .then(([evts, forms]: [ExhibitionData[], ArtFormData[]]) => {
-        setEvents(evts)
-        setArtForms(forms)
-      })
-      .catch(() => showToast(connectionError('map data'), 'error'))
-      .finally(() => setLoading(false))
+    return loadList<ExhibitionData[]>(
+      `${API}/api/cities/${citySlug}/exhibitions`,
+      { fetch: (url) => fetch(url), readSaved: readSavedList },
+      ({ status, data }) => {
+        setListStatus(status)
+        // A saved copy may predate some closings; don't pin shows that ended.
+        if (data) setEvents(status === 'fresh' ? data : dropEnded(data))
+        if (status === 'failed') showToast(connectionError('map data'), 'error')
+      },
+    )
   }, [citySlug, showToast])
+
+  // ── Fetch categories ──────────────────────────────────────────────────
+  // Only the filter panel needs these, so a failure doesn't hide the map.
+  useEffect(() => {
+    fetch(`${API}/api/art-forms`)
+      .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() })
+      .then((forms: ArtFormData[]) => setArtForms(forms))
+      .catch(() => {})
+  }, [])
 
   // ── Derived venue groups ──────────────────────────────────────────────
   const venueGroups = useMemo<VenueGroup[]>(() => {
@@ -375,11 +386,29 @@ const MapPage = () => {
       {/* ── LOADING OVERLAY ─────────────────────────────────────────── */}
       {loading && (
         <div
-          className="absolute inset-0 z-[500] flex items-center justify-center bg-white/50 backdrop-blur-sm"
+          className="absolute inset-0 z-[500] flex flex-col items-center justify-center gap-3 bg-white/50 backdrop-blur-sm px-8"
           role="status"
-          aria-label="Loading map data"
+          aria-label={listNote ?? 'Loading map data'}
         >
           <div className="w-9 h-9 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
+          {listNote && (
+            <p className="bg-white rounded-2xl shadow-lg px-4 py-2.5 text-sm text-gray-700 text-center max-w-xs">
+              {listNote}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* ── SAVED-LIST NOTE (cold or unreachable API) ───────────────── */}
+      {!loading && listNote && (
+        <div
+          className="absolute left-0 right-0 z-[999] flex justify-center px-3 pointer-events-none"
+          style={{ top: 'calc(4rem + env(safe-area-inset-top, 0px))' }}
+          role="status"
+        >
+          <p className="bg-white/95 rounded-full shadow-md px-3.5 py-1.5 text-xs font-medium text-gray-700 text-center">
+            {listNote}
+          </p>
         </div>
       )}
 
