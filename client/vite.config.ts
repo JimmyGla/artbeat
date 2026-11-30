@@ -32,6 +32,8 @@ export default defineConfig({
       registerType:   'prompt',
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'],
+        // Only link-preview crawlers fetch it (R8); no need on every device.
+        globIgnores:  ['og-default.png'],
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/^\/api\//],
         cleanupOutdatedCaches: true,

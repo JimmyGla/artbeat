@@ -7,11 +7,11 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "lint": "eslint src --ext .ts,.tsx --max-warnings 0",
+    "lint": "eslint src functions --ext .ts,.tsx --max-warnings 0",
     "build:mobile": "tsc && vite build && npx cap sync",
     "build:device": "node scripts/stamp-lan-ip.mjs && npm run build:mobile",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p functions"
   },
   "dependencies": {
     "@capacitor/android": "^8.3.4",
@@ -33,6 +33,7 @@
     "react-router-dom": "^6.22.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
     "@types/leaflet": "^1.9.8",
     "@types/react": "^18.2.55",
     "@types/react-dom": "^18.2.19",

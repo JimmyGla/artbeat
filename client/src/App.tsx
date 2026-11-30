@@ -64,6 +64,10 @@ function App() {
                       {/* Deprecated: shared links and older builds use /event. */}
                       <Route path="/event/:id"      element={<ExhibitionDetailPage />} />
                       <Route path="/venue/:id"     element={<VenueDetailPage />} />
+                      {/* Share links (R8). functions/e and functions/v add
+                          the link-preview tags before the app loads. */}
+                      <Route path="/e/:id"         element={<ExhibitionDetailPage />} />
+                      <Route path="/v/:id"         element={<VenueDetailPage />} />
                       <Route path="/favorites"     element={<FavoritesPage />} />
                       <Route path="/profile"       element={<ProfilePage />} />
                       <Route path="/login"         element={<LoginPage />} />
