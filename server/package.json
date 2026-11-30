@@ -15,7 +15,7 @@
     "dev": "ts-node-dev --respawn --transpile-only --exit-child src/index.ts",
     "hours:scrape": "npx tsx scripts/scrapeHours.ts",
     "hours:seed": "npx tsx scripts/seedHours.ts",
-    "lint": "eslint src scripts --ext .ts",
+    "lint": "eslint src scripts prisma --ext .ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "ts-node --transpile-only prisma/seed.ts",

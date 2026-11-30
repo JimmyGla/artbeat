@@ -56,37 +56,43 @@ curl -X POST https://your-api.example.com/api/admin/cities \
 
 Insert venues via direct Prisma seed or a future `/api/admin/venues` endpoint. Each venue needs `cityId` pointing to the new city's database ID.
 
-For a one-off seed, add a block like this to `server/prisma/seed.ts` (or a separate `seed-florence.ts` script):
+For a one-off load, write a separate script such as `server/scripts/seedFlorence.ts`. Keep it out of `server/prisma/seed.ts`, which seeds Milan and also runs on `prisma migrate reset`. Look a row up before creating it, so running the script twice is harmless:
 
 ```typescript
 const florence = await prisma.city.findUnique({ where: { slug: 'florence' } })
 
-await prisma.venue.create({
-  data: {
-    name:        'Galleria degli Uffizi',
-    description: 'One of the oldest and most famous art museums in the world.',
-    address:     'Piazzale degli Uffizi, 6, 50122 Firenze FI',
-    lat:         43.7677,
-    lng:         11.2553,
-    type:        VenueType.MUSEUM,
-    website:     'https://www.uffizi.it',
-    cityId:      florence!.id,
-  },
+const existing = await prisma.venue.findFirst({
+  where: { name: 'Galleria degli Uffizi', cityId: florence!.id },
 })
+if (!existing) {
+  await prisma.venue.create({
+    data: {
+      name:        'Galleria degli Uffizi',
+      description: 'One of the oldest and most famous art museums in the world.',
+      address:     'Piazzale degli Uffizi, 6, 50122 Firenze FI',
+      lat:         43.7677,
+      lng:         11.2553,
+      kind:        VenueKind.MUSEUM,
+      type:        VenueType.OTHER, // deprecated, still required: read `kind`
+      website:     'https://www.uffizi.it',
+      cityId:      florence!.id,
+    },
+  })
+}
 ```
 
-Run the seed:
+Run it:
 
 ```bash
 cd server
-npx prisma db seed
+npx ts-node --transpile-only scripts/seedFlorence.ts
 ```
 
 ---
 
-## Step 3 — Add events
+## Step 3 — Add exhibitions
 
-Add events in the same seed file or via future admin endpoints. Events reference a `venueId` (from the venue created in Step 2) and a `categoryId`.
+Current shows come from the scraper: add the new city's listing sites to `server/scripts/sources.ts`. Permanent collections are curated in `server/data/permanent-collections.json` (Milan-only for now). Each exhibition references a `venueId` from Step 2.
 
 ---
 

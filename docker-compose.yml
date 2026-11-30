@@ -11,7 +11,12 @@
 #   cd server
 #   export DATABASE_URL="postgresql://artbeat:artbeat@localhost:5432/artbeat?schema=public"
 #   npx prisma migrate deploy
-#   npm run prisma:seed
+#   npm run prisma:seed       # Milan + permanent collections; never deletes
+#   npm run data:refresh      # optional: scrape current shows
+#
+# Port 5432 taken by a native Postgres? Publish another one from an untracked
+# docker-compose.override.yml (`ports: !override ["5434:5432"]`) and use that
+# port in DATABASE_URL.
 #
 # Then check: curl http://localhost:3001/ready
 

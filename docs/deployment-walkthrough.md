@@ -140,25 +140,19 @@ Supabase already provisions a PostgreSQL instance with PostGIS enabled for every
 
 ---
 
-## 4 · Run the seed on the production database
+## 4 · Load data into the production database
 
-After deploying the backend for the first time, the database schema is empty. To populate it with the Milan seed data:
+You don't seed production by hand. The backend's build command runs
+`prisma migrate deploy`, which creates the schema and the art forms. The nightly
+`refresh-data` workflow then creates Milan, the permanent collections and the
+current shows. To fill a new database straight away, run that workflow once
+from the GitHub **Actions** tab (**Refresh data → Run workflow**).
 
-### Via Railway
+`npm run prisma:seed` only creates or updates (Milan and the permanent
+collections) and never deletes, so it's safe against production, but the
+workflow already does the same and more.
 
-```bash
-# Ensure DATABASE_URL is set locally to the Railway connection string
-export DATABASE_URL="postgresql://postgres:PASSWORD@HOST:PORT/railway"
-
-cd server
-npm run prisma:seed
-```
-
-### Via Render
-
-Render doesn't have a one-off job runner on the free tier. Use the local seed method above, pointing `DATABASE_URL` at the Render/Supabase database.
-
-### Manually via Prisma Studio
+### Inspecting data via Prisma Studio
 
 ```bash
 cd server
@@ -217,7 +211,8 @@ docker compose up --build -d
 cd server
 export DATABASE_URL="postgresql://artbeat:artbeat@localhost:5432/artbeat?schema=public"
 npx prisma migrate deploy
-npm run prisma:seed
+npm run prisma:seed        # Milan + permanent collections (geocodes new venues via OpenStreetMap)
+npm run data:refresh       # optional: scrape current shows (needs Playwright's Chromium)
 cd ..
 
 # 4. Run the client separately (Vite HMR doesn't work in Docker for dev)
