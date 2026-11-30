@@ -5,34 +5,42 @@ Owned by `product-manager`. Each task fits one Claude Code session and says how
 
 Status: `ready` · `in-progress (PR link)` · `review (PR link)` · `blocked (why)` · `done (PR link)` · `ceo` (needs the CEO, not code)
 
-> Seeded on 2026-11-27 from the repo and the earlier planning brief. The first
-> `/sprint-plan` must re-verify every item against the live services and the
-> code, and correct it. Strategy: **web app first, €0 budget** (`CHARTER.md`).
+> Re-planned 2026-11-30 (week 49) against `origin/main` and the live API.
+> Strategy: **web app first, €0 budget** (`CHARTER.md`).
 
-## Now — web launch blockers
+## Now — web launch blockers (M1 = 2026-12-14)
+
+Order for week 2026-w49 is the order below. Verified 2026-11-30: `origin/main` = `14ab0eb` = live `/health.commit`; `/ready` ok. Public site liveness could not be checked from the planning sandbox (proxy blocks `artbeat.pages.dev`).
 
 | ID | Task | Done when | Verified by | Status |
 |---|---|---|---|---|
-| R1 | Confirm the nightly refresh runs green **on its schedule** | 3 consecutive green scheduled `refresh-data` runs | Actions run history | done (scheduled runs #66, #68, #70 green on 27, 28, 29 Nov) |
-| R2 | Confirm Render auto-deploy ("After CI Checks Pass") and that `/health` reports `main`'s commit | `/health.commit` = `main` HEAD after a merge | `curl /health` | done (2026-11-29: `/health.commit` = `cdbe6c8` = `main` HEAD after PR #18) |
-| R3 | Set up the web app on **Cloudflare Pages** (chosen by the CEO 2026-11-27): build settings for `client/`, `VITE_*` env values, SPA fallback, `DEPLOY.md` steps for the CEO's one-time "connect repo", and the API's `CLIENT_URL` CORS change | the CEO can follow `DEPLOY.md` and the site loads data from the API | review + preview URL | in review (PR: Pages config + DEPLOY.md §2b; CEO does the one-time connect) |
-| R4 | Make the client a proper PWA: manifest, icons, service worker caching the last exhibition list, offline/"waking up the server" state for Render cold starts | installable on Android Chrome and iOS Safari; map never blank on a cold API | Lighthouse PWA + client test + phone check | ready |
-| R5 | Hide shows past their end date everywhere in the API | no exhibition with `endsOn < today` in `/api/cities/milan/exhibitions` | server test + live check | done (already in `cities.ts`, opt-in `includeEnded`; live check 2026-11-27: 0 of 79 expired) |
+| R3b | **CEO:** one-time Cloudflare Pages "connect repo" following `DEPLOY.md` §2b, then set `CLIENT_URL` on Render to the pages.dev URL | the pages.dev URL loads the map with data on a phone | phone check; `curl -I` on the URL; no CORS errors | ceo (inbox #2) |
+| R4 | Installable PWA: manifest, icons, service worker, saved list for Render cold starts | installable on Android Chrome and iOS Safari; map never blank on a cold API | Lighthouse PWA + client test + phone check | review (PR #24, branch `agent/engineer/R4-pwa`; CEO merges) |
+| R8 | Shareable links with previews. Routes `/exhibition/:id`, `/event/:id`, `/venue/:id` already exist; missing are per-page title/description/OG tags that WhatsApp/Telegram can read (the SPA serves one static `index.html`). Use a Cloudflare Pages Function (or equivalent, free) that injects OG tags for those routes | pasting a show link in WhatsApp/Telegram shows title, description, image | function unit test + manual paste on the live URL | ready |
+| R10 | Web reminders: check whether current local reminders work on the web; if not, fall back to "add to calendar" (.ics) | a user can get reminded of a closing show on web | client test + phone check | ready |
+| R16 | Refresh `company/STATUS.md` (still lists R3 as next up) and run a post-deploy smoke check: pages.dev URL 200, `/privacy` 200, API CORS header for that origin | STATUS matches ROADMAP; smoke check passes | `/launch-check` from a session with network access | blocked (needs R3b) |
+| R3 | Cloudflare Pages config, `DEPLOY.md` §2b, API CORS change | config merged | PR #22 merged | done (PR #22; the connect step is R3b) |
+| R9 | Privacy page at `/privacy` + first-run diagnostics notice, matching what telemetry collects | page linked from the app | PR #21 merged (reviewed by `legal-privacy`) | done (PR #21) |
+| R1 | Nightly refresh green on its schedule | 3 consecutive green scheduled runs | Actions history | done (#66, #68, #70; last 5 runs green, latest 29 Nov) |
+| R2 | Render auto-deploy; `/health.commit` = `main` | commit matches | `curl /health` | done (2026-11-30: `14ab0eb` = `main` HEAD) |
+| R5 | Hide shows past their end date | none with `endsOn < today` | server test + live check | done (2026-11-30 metrics: 0 expired of 79) |
+
+## Next — content you can trust (M2 = 2026-12-21) and worth opening twice
+
+R11 and R6 are the first agent tasks after R8/R10 this week if capacity allows; neither needs the CEO.
+
+| ID | Task | Done when | Verified by | Status |
+|---|---|---|---|---|
+| R11 | Coverage list: the 40 most-visited Milan venues, each with its site, a source (or "none") and a robots/terms note. Check the unverified gaps: Gallerie d'Italia, PAC, Feltrinelli, Ambrosiana, Stelline | `company/coverage.md` exists; T4 baseline stated | review by `data-editor` | ready |
 | R6 | Per-source scrape report: rows found / upserted / failed per source, printed by `refresh.sh` | each nightly run shows per-source counts | workflow log | ready |
-| R7 | Fix the degraded scrape sources (see `DEPLOY.md`), one per task | source returns ≥ its venue's current shows | `/data-health` + unit test on a saved HTML fixture | ready |
-| R8 | Shareable URLs: every show and venue has its own route (`/e/:id`, `/v/:id`) with title/description/OG tags | a pasted link opens the show and previews in WhatsApp/Telegram | client test + manual paste | ready |
-| R9 | Privacy page + cookie-free analytics statement, matching what telemetry actually collects | page linked from the app; reviewed by `legal-privacy` | review | review (https://github.com/JimmyGla/artbeat/pull/21) |
-| R10 | Web reminders: check whether the current local reminders work on the web; if not, fall back to "add to calendar" (.ics) | a user can get reminded of a closing show on web | client test + phone check | ready |
-
-## Next — worth opening twice
-
-| ID | Task | Done when | Verified by | Status |
-|---|---|---|---|---|
-| R11 | Coverage list: the 40 most-visited Milan venues with a source for each (or "none") | `company/coverage.md` exists | review | ready |
-| R12 | "This weekend" and "Closing soon" views | both filters in the list and on the map | client tests + phone check | ready |
-| R13 | Retention metric in `telemetry:report` (week-1 → week-2 return) | report prints T3 | server test | ready |
+| R17 | Count permanent collection entries separately from temporary shows in `/data-health` and `auditData`, so T4 isn't padded | report prints temporary vs permanent per venue | server test | ready |
+| R18 | `auditData` alerts: venues with zero current shows (today Deodato Arte, Galleria Crédit Agricole, GióMARCONI, Rotonda della Besana) and shows missing `artForms` (20 of 79) | alerts appear in the nightly log | server test | ready |
+| R7 | Per-venue source adapters, one venue per task (R7a, R7b ... created from R11's ranked gaps). Each: check robots/terms and flag to `legal-privacy` before writing; saved HTML fixture + unit test. Thin today: Palazzo Reale 4, Fondazione Prada 3, Hangar 3, MUDEC 2 (MUDEC and Prada block us, PR #16, so likely "none") | source returns at least its venue's current shows | `/data-health` + fixture test | blocked (needs R11) |
+| R12 | "This weekend" and "Closing soon" views | both filters in list and on map | client tests + phone check | ready |
+| R13 | Retention metric in `telemetry:report` (week-1 to week-2 return) | report prints T3 | server test | ready |
 | R14 | Italian/English UI parity | every string in both languages | client test for missing keys | ready |
-| R15 | SEO basics: indexable pages for venues and current shows, sitemap | sitemap lists current shows; pages render meaningful HTML | build check | ready |
+| R15 | SEO basics: sitemap of current shows and venues; meaningful HTML for them (can share the R8 function) | sitemap lists current shows | build check | blocked (needs R8) |
+| R19 | Uptime: GitHub's cron runs `uptime.yml` about every 6 h, not 30 min, and `refresh-data` fires about 13:00 UTC, not 04:15. Set up a free external pinger on `/health` (CEO account) and decide whether the refresh time matters | pinger shows checks every 5-15 min | pinger dashboard | ceo (inbox #6) |
 
 ## Later
 

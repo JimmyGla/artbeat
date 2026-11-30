@@ -38,6 +38,15 @@ _Last rewritten: 2026-11-28 (week 48); watch list refreshed 2026-11-29._
    contact (your choice of email or repo URL). **Default:** the team uses the
    repo URL `https://github.com/JimmyGla/artbeat`. · 1 min.
 
+6. **(2026-11-30) Pinger and dashboards.** (a) Create a free external pinger
+   (UptimeRobot or similar) on `/health`: GitHub's cron runs `uptime.yml` about
+   every 6 h, not every 30 min. (b) Glance at the Render and Supabase
+   dashboards and advisors; the team can't reach them.
+   · **Default:** nothing changes. · 10 min.
+7. **(2026-11-30) Merge PR #24 (R4 PWA) and do the Cloudflare connect (R3b).**
+   R3 and R9 are merged; these two are what stand between us and M1 (14 Dec).
+   · **Default:** M1 slips. · 10 min each.
+
 ## Being watched (no action yet)
 
 - **Nightly data refresh (R1):** done. Scheduled runs #66, #68 and #70

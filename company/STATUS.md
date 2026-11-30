@@ -3,7 +3,7 @@
 **Start here.** One page, rewritten by `/sprint-plan` (Monday) and
 `/weekly-review` (Friday). Details live in the files linked below.
 
-_Last updated: 2026-11-29 (weekly review refresh)_
+_Last updated: 2026-11-30 (sprint plan, week 49)_
 
 ## Where we're going
 
@@ -14,34 +14,34 @@ _Last updated: 2026-11-29 (weekly review refresh)_
 
 | Target | Goal | Now | |
 |---|---|---|---|
-| T1 Web app live & shareable | public URL, installable | host chosen (Cloudflare Pages), setup is R3 | 🔴 |
+| T1 Web app live & shareable | public URL, installable | hosting config and privacy page merged; waiting on your Cloudflare connect (R3b) and the PWA PR #24; not confirmed live | 🔴 |
 | T2 Weekly active users | ≥ 100 | unknown: telemetry not read yet | ⚪ |
 | T3 Week-2 return rate | ≥ 25% | not measured yet (R13) | ⚪ |
-| T4 Coverage of the top 40 venues | ≥ 80% | not measured yet (R11); 82 shows live | ⚪ |
-| T5 Fresh data every night | 6 of 7 nights | scheduled refresh green 3 nights running (27, 28, 29 Nov) | 🟢 |
+| T4 Coverage of the top 40 venues | ≥ 80% | not measured yet (R11); 79 shows at 39 venues (55 venues listed) | ⚪ |
+| T5 Fresh data every night | 6 of 7 nights | 0 expired of 79 shows; last 5 refreshes green (latest 29 Nov); per-source report still missing (R6) | 🟡 |
 
 🟢 on track · 🟡 at risk · 🔴 not started / blocked · ⚪ unknown
 
 ## Launch progress
 
-`███░░░░░░░` **3 of 10** launch blockers done ([ROADMAP.md](ROADMAP.md), "Now")
+`█████░░░░░` **5 of 10** launch items done ([ROADMAP.md](ROADMAP.md), "Now")
 
 | Done | In progress | Next up |
 |---|---|---|
-| R1 nightly refresh · R2 auto-deploy · R5 ended shows hidden | none | R3 free web host · R4 PWA · R6 per-source scrape report |
+| R1 nightly refresh · R2 auto-deploy · R3 hosting config · R5 ended shows hidden · R9 privacy page | R4 installable app (PR #24, waiting for your merge) | R3b Cloudflare connect (you) · R8 share previews · R10 reminders · R11 coverage list · R6 scrape report |
 
 ## What happened recently
 
+- **30 Nov:** sprint plan. R3 and R9 merged; R4 PWA open as PR #24. Site liveness couldn't be checked from the planning sandbox. GitHub's schedule runs the 30-minute uptime check only about every 6 hours.
 - **29 Nov:** show-page crash, "free entry" label, Discover date chips and Triennale scraping fixed (PRs #13 to #18). Nightly refresh green 3 days in a row; deploy matches `main`.
 - **28 Nov:** weekly review. Arte.it venue and geocoding fixes merged (PRs #10, #11); a scheduled data refresh ran green on 27 Nov. Risks: no privacy page yet, web host not set up (R3).
 - **27 Nov:** the agent team was set up (PRs #6, #7). Strategy: web app first, €0 budget. Targets confirmed; Cloudflare Pages chosen.
-- **26–27 Nov:** `DATABASE_URL` secret added; two manual data refreshes succeeded; 79 Milan shows live.
 - **Earlier:** the arte.it scraper now crawls the whole Milan listing (PR #5); the refresh workflow fixed (PRs #3, #4).
 
 ## What we need from you
 
-See [CEO_INBOX.md](CEO_INBOX.md): 5 small items, mostly defaults. Biggest: the privacy page the app links to doesn't exist yet, and the Cloudflare Pages connect (~10 min) once the R3 PR lands.
+See [CEO_INBOX.md](CEO_INBOX.md): 7 items, about 40 minutes in all, mostly defaults. The two that decide the 14 Dec launch: do the Cloudflare Pages connect (R3b, ~10 min) and merge PR #24 after a phone check. Also: a free external uptime pinger, and a look at the Render and Supabase dashboards (we can't see them).
 
 ## Production right now
 
-API 🟢 up · DB 🟢 ready · last scheduled data refresh 29 Nov 13:19 UTC ✅ · deployed `cdbe6c8` = `main`
+API 🟢 up · DB 🟢 ready · last data refresh 29 Nov 15:57 UTC ✅ · deployed `14ab0eb` = `main` · Render and Supabase dashboards not checked (not reachable)
