@@ -72,6 +72,7 @@ describe('privacy page content', () => {
       'Where your data is stored',
       'How long we keep it',
       'Your rights',
+      'Content from other websites',
     ]) {
       expect(html).toContain(heading)
     }
@@ -84,6 +85,13 @@ describe('privacy page content', () => {
     expect(html).toContain(`Region: ${RENDER_REGION}.`)
     // No placeholder token may leak through unfilled.
     expect(html).not.toMatch(/\{(controller|email|supabaseRegion)\}/)
+  })
+
+  it('tells source websites how to ask for removal, at the contact address', () => {
+    const section = privacyEn.sections.find((s) => s.id === 'content-sources')
+    const text = JSON.stringify(section)
+    expect(text).toContain('removed')
+    expect(text).toContain('{email}')
   })
 
   it('names every telemetry event the app is allowed to send', () => {
