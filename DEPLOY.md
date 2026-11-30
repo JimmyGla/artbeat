@@ -135,6 +135,20 @@ builds are unchanged.
 Branch previews (`<hash>.artbeat.pages.dev`) build too, but their API calls
 fail CORS — only the production URL is in `CLIENT_URL`.
 
+**Share-link previews (R8).** `client/functions/` holds two Cloudflare Pages
+Functions, `/e/:id` and `/v/:id`. They fetch the show or venue from the
+public API (no key) and put its title, dates · venue and image into the
+Open Graph tags of `index.html`, so a link pasted into WhatsApp or Telegram
+previews properly. Pages finds `functions/` in the root directory (`client`)
+and deploys it with the site — no setting to change. They read
+`VITE_API_URL` from the same environment variables at runtime (falling back
+to `https://artbeat-server.onrender.com`). Only those two paths run a
+function; everything else stays static. Free plan: 100,000 function
+requests/day. If the API is asleep the page still loads at once with the
+generic tags (lookup gives up after 3 s for crawlers, 1 s for people).
+Try it locally: `npm run build` then `npx wrangler pages dev dist` in
+`client/`, and `curl -A WhatsApp http://127.0.0.1:8788/e/<id>`.
+
 **Verify:** open `https://artbeat.pages.dev/discover` directly (not via the
 home page) — shows load. The first load after ~15 min idle can take ~50 s
 while the free Render instance wakes up.

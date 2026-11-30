@@ -3,7 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
-    <meta name="description" content="ArtBeat – Discover art events near you" />
+    <!-- Link previews (R8). Generic site tags; for /e/:id and /v/:id the
+         Pages Functions in functions/ replace them with the show's or venue's
+         (keep in step with src/lib/shareMeta.ts). Absolute URLs: crawlers
+         don't resolve relative ones. -->
+    <title>ArtBeat – art exhibitions in Milan</title>
+    <meta name="description" content="What's on in Milan's museums and galleries, on a map." />
+    <meta property="og:site_name" content="ArtBeat" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ArtBeat – art exhibitions in Milan" />
+    <meta property="og:description" content="What's on in Milan's museums and galleries, on a map." />
+    <meta property="og:image" content="https://artbeat.pages.dev/og-default.png" />
+    <meta property="og:url" content="https://artbeat.pages.dev/" />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- Map tiles and venue images are loaded from other sites: send them the
          origin only, never the page path (see the privacy page). -->
     <meta name="referrer" content="strict-origin-when-cross-origin" />
@@ -17,7 +29,6 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="ArtBeat" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <title>ArtBeat</title>
   </head>
   <body>
     <div id="root"></div>

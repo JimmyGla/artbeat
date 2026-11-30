@@ -20,7 +20,7 @@ Status: `ready` · `in-progress (PR link)` · `review (PR link)` · `blocked (wh
 | R5 | Hide shows past their end date everywhere in the API | no exhibition with `endsOn < today` in `/api/cities/milan/exhibitions` | server test + live check | done (already in `cities.ts`, opt-in `includeEnded`; live check 2026-11-27: 0 of 79 expired) |
 | R6 | Per-source scrape report: rows found / upserted / failed per source, printed by `refresh.sh` | each nightly run shows per-source counts | workflow log | ready |
 | R7 | Fix the degraded scrape sources (see `DEPLOY.md`), one per task | source returns ≥ its venue's current shows | `/data-health` + unit test on a saved HTML fixture | ready |
-| R8 | Shareable URLs: every show and venue has its own route (`/e/:id`, `/v/:id`) with title/description/OG tags | a pasted link opens the show and previews in WhatsApp/Telegram | client test + manual paste | ready |
+| R8 | Shareable URLs: every show and venue has its own route (`/e/:id`, `/v/:id`) with title/description/OG tags | a pasted link opens the show and previews in WhatsApp/Telegram | client test + manual paste | review (PR pending) |
 | R9 | Privacy page + cookie-free analytics statement, matching what telemetry actually collects | page linked from the app; reviewed by `legal-privacy` | review | done (merged, PR #21) |
 | R10 | Web reminders: check whether the current local reminders work on the web; if not, fall back to "add to calendar" (.ics) | a user can get reminded of a closing show on web | client test + phone check | ready |
 

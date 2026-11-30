@@ -213,11 +213,7 @@ export default function ExhibitionDetailPage() {
 
     // Never share window.location.href: in the WebView that is
     // capacitor://localhost/... and useless to the recipient.
-    const url = shareTarget(exhibition.id, exhibition.ticketUrl)
-    if (!url) {
-      showToast('Nothing to share for this one yet')
-      return
-    }
+    const url = shareTarget('exhibition', exhibition.id)
 
     if (navigator.share) {
       try { await navigator.share({ title, url }) } catch { /* dismissed */ }
