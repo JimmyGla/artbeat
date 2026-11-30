@@ -1,0 +1,19 @@
+{
+  // Cloudflare Pages Functions (R8). Typechecked separately from the app:
+  // they run in the Workers runtime, not the browser, so they get Workers
+  // types instead of the DOM. Cloudflare bundles them itself at deploy time.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022"],
+    "types": ["@cloudflare/workers-types"],
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  },
+  "include": ["./**/*.ts"]
+}

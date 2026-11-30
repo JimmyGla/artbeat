@@ -28,7 +28,7 @@ _Last updated: 2026-11-30 (sprint plan, week 49)_
 
 | Done | In progress | Next up |
 |---|---|---|
-| R1 nightly refresh · R2 auto-deploy · R3 hosting config · R4 installable app (PR #24) · R5 ended shows hidden · R9 privacy page | none | R3b Cloudflare connect (you) · R8 share previews · R10 reminders · R11 coverage list · R6 scrape report |
+| R1 nightly refresh · R2 auto-deploy · R3 hosting config · R4 installable app (PR #24) · R5 ended shows hidden · R9 privacy page | R8 share links (PR #27, waiting for your merge) | R3b Cloudflare connect (you) · R10 reminders · R11 coverage list · R6 scrape report |
 
 ## What happened recently
 

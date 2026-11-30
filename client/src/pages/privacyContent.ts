@@ -179,6 +179,16 @@ export const privacyEn: PrivacyCopy = {
     },
 
     {
+      id: 'content-sources',
+      heading: 'Content from other websites',
+      blocks: [
+        { kind: 'p', text: 'Most listings come from public exhibition pages on other websites, which our listings tool (it identifies itself as "ArtBeatBot") visits once a night. From each page we keep the facts — title, dates, venue, price, links — and at most a short opening excerpt of its description (up to 320 characters). We read the rest of the text only to work out the art form, and do not store it.' },
+        { kind: 'p', text: 'Every excerpt is shown with a "Source" link to the page it came from.' },
+        { kind: 'p', text: 'If you run one of these websites or own rights in its text and want an excerpt, a listing or a picture removed, or want our tool to stop visiting your site, email {email}.' },
+      ],
+    },
+
+    {
       id: 'children',
       heading: 'Children',
       blocks: [

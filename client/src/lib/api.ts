@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core'
+import { PUBLIC_WEB_ORIGIN, shareUrl, type ShareKind } from './shareMeta'
 
 const devUrl  = import.meta.env.VITE_API_URL      || 'http://localhost:3001'
 const prodUrl = import.meta.env.VITE_PROD_API_URL || devUrl
@@ -10,22 +11,19 @@ export const API_BASE: string = Capacitor.isNativePlatform() ? prodUrl : devUrl
  *
  * Sharing used to send `window.location.href`, which inside the Capacitor
  * WebView is `capacitor://localhost/...` — a dead link for whoever receives it.
- * Set VITE_SHARE_BASE_URL once the web build is deployed.
- *
- * Empty is handled deliberately rather than producing a broken link: callers
- * fall back to sharing the source page instead. See `shareTarget`.
+ * VITE_SHARE_BASE_URL overrides it (e.g. a custom domain); unset, links go to
+ * the deployed web app, so native builds share working links too.
  */
-export const SHARE_BASE: string = (import.meta.env.VITE_SHARE_BASE_URL as string | undefined) ?? ''
+export const SHARE_BASE: string =
+  (import.meta.env.VITE_SHARE_BASE_URL as string | undefined) || PUBLIC_WEB_ORIGIN
 
 /**
- * What to actually share for an exhibition.
- *
- * Prefers our own canonical URL; with no public origin configured it shares the
- * source listing, which at least resolves. Never shares a capacitor:// URL.
+ * The link to share for a show or venue: the short `/e/:id` or `/v/:id` on
+ * the public web origin, which previews in WhatsApp and Telegram (R8).
+ * Never a capacitor:// URL.
  */
-export function shareTarget(id: string, fallbackUrl?: string | null): string | null {
-  if (SHARE_BASE) return `${SHARE_BASE.replace(/\/$/, '')}/exhibition/${id}`
-  return fallbackUrl ?? null
+export function shareTarget(kind: ShareKind, id: string): string {
+  return shareUrl(SHARE_BASE, kind, id)
 }
 
 /**

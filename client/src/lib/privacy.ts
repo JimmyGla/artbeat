@@ -10,7 +10,7 @@
 export const PRIVACY_PATH = '/privacy'
 
 /** Bump whenever the policy text changes in substance. ISO date. */
-export const PRIVACY_LAST_UPDATED = '2026-11-29'
+export const PRIVACY_LAST_UPDATED = '2026-11-30'
 
 /** Shown wherever a fact is still waiting on the CEO. Never guess these. */
 export const TO_BE_CONFIRMED = '[to be confirmed]'
