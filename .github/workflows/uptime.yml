@@ -2,8 +2,15 @@ name: Uptime
 
 # Every 30 minutes: is the API up, and can it reach the database?
 #
-# - A failure turns this run red, and GitHub emails whoever last edited this
-#   file's schedule. Make sure that's you, with Actions notifications on.
+# When it runs: the Cloudflare Worker in ops/scheduler starts it every 30
+# minutes through workflow_dispatch. GitHub's own schedule below ran it only
+# about every 6 hours, so it is now just the fallback for when the Worker is
+# down. An extra run is harmless.
+#
+# - A failure turns this run red. GitHub emails whoever triggered it: the
+#   owner of the Worker's GITHUB_TOKEN for dispatched runs, and whoever last
+#   edited this file's schedule for scheduled ones. Make sure that's you, with
+#   Actions notifications on.
 # - /ready runs a real query, which also counts as database activity, so the
 #   free Supabase plan doesn't pause the project after a quiet week.
 #

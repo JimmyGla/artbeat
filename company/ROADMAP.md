@@ -40,7 +40,7 @@ R11 and R6 are the first agent tasks after R8/R10 this week if capacity allows; 
 | R13 | Retention metric in `telemetry:report` (week-1 to week-2 return) | report prints T3 | server test | ready |
 | R14 | Italian/English UI parity | every string in both languages | client test for missing keys | ready |
 | R15 | SEO basics: sitemap of current shows and venues; meaningful HTML for them (can share the R8 function) | sitemap lists current shows | build check | blocked (needs R8) |
-| R19 | Uptime: GitHub's cron runs `uptime.yml` about every 6 h, not 30 min, and `refresh-data` fires about 13:00 UTC, not 04:15. Set up a free external pinger on `/health` (CEO account) and decide whether the refresh time matters | pinger shows checks every 5-15 min | pinger dashboard | ceo (inbox #6) |
+| R19 | Uptime: GitHub's cron runs `uptime.yml` about every 6 h, not 30 min, and `refresh-data` fires about 13:00 UTC, not 04:15. Fix: Cloudflare Worker `ops/scheduler` dispatches both on time (PR pending); the CEO then does the one-time setup in `DEPLOY.md` §6 (token + connect, ~10 min) | Uptime runs every 30 min, refresh at ~04:15 UTC | Actions tab: `workflow_dispatch` runs on schedule | review (PR pending), then ceo (`DEPLOY.md` §6) |
 
 ## Later
 
