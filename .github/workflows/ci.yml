@@ -110,9 +110,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Node 22, not 20 like the other jobs: wrangler 4 refuses to run on
+      # anything older than 22.12. Node 22 still ships npm 10, which made the
+      # lockfile.
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
           cache-dependency-path: ops/scheduler/package-lock.json
 

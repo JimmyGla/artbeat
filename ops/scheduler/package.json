@@ -2,6 +2,7 @@
   "name": "artbeat-scheduler",
   "private": true,
   "version": "0.1.0",
+  "engines": { "node": ">=22.12" },
   "description": "Cloudflare Worker cron that starts the scheduled GitHub workflows on time.",
   "type": "module",
   "scripts": {
