@@ -2,12 +2,14 @@ import { useState, FormEvent } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { signInWithGoogle } from '../lib/oauth'
+import { useTitle } from '../hooks/useTitle'
 
 export default function LoginPage() {
   const navigate                = useNavigate()
   const [searchParams]          = useSearchParams()
   const redirect                = searchParams.get('redirect') ?? '/'
   const { login }               = useAuth()
+  useTitle('Sign in')
 
   const [email,    setEmail]    = useState('')
   const [password, setPassword] = useState('')

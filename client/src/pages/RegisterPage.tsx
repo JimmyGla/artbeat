@@ -3,12 +3,14 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { signInWithGoogle } from '../lib/oauth'
 import { PRIVACY_PATH } from '../lib/privacy'
+import { useTitle } from '../hooks/useTitle'
 
 export default function RegisterPage() {
   const navigate                = useNavigate()
   const [searchParams]          = useSearchParams()
   const redirect                = searchParams.get('redirect') ?? '/favorites'
   const { register }            = useAuth()
+  useTitle('Create account')
 
   const [name,     setName]     = useState('')
   const [email,    setEmail]    = useState('')
