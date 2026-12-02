@@ -10,6 +10,7 @@ import { LocalNotifications } from '@capacitor/local-notifications'
 import { ensurePermission, syncReminders, pendingCount } from '../lib/reminders'
 import { track, hasOptedOut, setOptedOut } from '../lib/telemetry'
 import { PRIVACY_PATH, PRIVACY_CONTACT } from '../lib/privacy'
+import { useTitle } from '../hooks/useTitle'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -204,6 +205,7 @@ export default function ProfilePage() {
   const { user, loading, logout, authFetch, updateUser } = useAuth()
   const { counts }                       = useSaved()
   const { allCities, citySlug, setCity } = useCity()
+  useTitle('Profile')
 
   // ── Closing reminders ─────────────────────────────────────────────────────
   //
