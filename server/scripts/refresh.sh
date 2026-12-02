@@ -54,6 +54,10 @@ if [ "${1:-}" != "--skip-scrape" ]; then
   # A failing scrape should not stop the repair/audit stages: partial data still
   # benefits from repair, and the audit is how we learn how bad things are.
   run_stage "scrape"         npm run --silent scrape          || FAILED=1
+  # Per-source found / upserted / failed counts, in the job output and not
+  # just the log file. Absent if the scraper died before reaching the report.
+  REPORT="$(sed -n '/^Per-source scrape report$/,/^   TOTAL /p' "$LOG")"
+  if [ -n "$REPORT" ]; then echo "$REPORT"; else log "   (no per-source scrape report in this run)"; fi
 else
   log "── scrape skipped (--skip-scrape)"
 fi

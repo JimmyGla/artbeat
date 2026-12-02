@@ -14,6 +14,7 @@ import { parsePrice, matchFormat, looksFree, isValidEventTitle, isUsefulDescript
 import { matchArtForms } from './artFormMatcher'
 import { setArtForms } from './artFormTags'
 import { SOURCES, type SourceDetailHints } from './sources'
+import { buildSourceReport, formatSourceReport, type UpsertOutcome } from './scrapeReport'
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') })
 
@@ -516,7 +517,7 @@ async function upsertEvent(
   scraped: ScrapedEvent,
   city: { id: string; name: string; lat: number; lng: number },
   stats: UpsertStats,
-) {
+): Promise<UpsertOutcome> {
   try {
     if (!scraped.venue) stats.unresolvedVenue++
 
@@ -594,6 +595,7 @@ async function upsertEvent(
       })
       await tagArtForms(existing.id, scraped)
       stats.updated++
+      return 'updated'
     } else {
       const created = await prisma.exhibition.create({
         data: {
@@ -615,10 +617,12 @@ async function upsertEvent(
       })
       await tagArtForms(created.id, scraped)
       stats.inserted++
+      return 'inserted'
     }
   } catch (err) {
     console.warn(`  ⚠ Skipped "${scraped.title}": ${(err as Error).message}`)
     stats.skipped++
+    return 'failed'
   }
 }
 
@@ -672,8 +676,12 @@ async function main() {
 
   const stats: UpsertStats = { inserted: 0, updated: 0, skipped: 0, unresolvedVenue: 0 }
 
+  const outcomes = new Map<string, UpsertOutcome[]>()
   for (const event of uniqueEvents) {
-    await upsertEvent(event, city, stats)
+    const outcome = await upsertEvent(event, city, stats)
+    const list = outcomes.get(event.source) ?? []
+    list.push(outcome)
+    outcomes.set(event.source, list)
   }
 
   const mappable = uniqueEvents.length - stats.unresolvedVenue
@@ -687,6 +695,13 @@ async function main() {
     console.log(`   ⚠ ${stats.unresolvedVenue} event(s) have no confirmed venue —`)
     console.log(`     listed in Discover, withheld from the map.`)
   }
+
+  // found / upserted / failed per source; `refresh.sh` echoes this block.
+  const report = buildSourceReport(
+    [...perSource].map(([label, r]) => ({ label, linkCount: r.linkCount, events: r.events })),
+    outcomes,
+  )
+  console.log(`\n${formatSourceReport(report)}`)
 
   // Two distinct failures, two distinct fixes:
   //   no links      → listing didn't render, or the link pattern is stale
