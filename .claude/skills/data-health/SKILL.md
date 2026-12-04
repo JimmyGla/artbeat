@@ -12,6 +12,9 @@ doesn't show, and what does ArtBeat show that's wrong?
    (expired, no end date, no venue, echoed descriptions, missing art form),
    and coverage against `company/coverage.md` (create or refresh it; sample
    at least the 15 busiest venues this week, rotating through the rest).
+   Count temporary shows and permanent collection entries separately per
+   venue (`npm run db:audit` prints both); only temporary shows count toward
+   T4 coverage.
 2. If it proposes a new scrape source or a site whose terms are unclear,
    delegate a quick check to `legal-privacy` (robots.txt + terms for that
    site only).
