@@ -78,7 +78,7 @@ export const MILAN_VENUES: VenueEntry[] = [
   // Same name and address as the ambrosiana source's venue (sources.ts), so an
   // aggregator's copy of a show lands on the same row and reconcile merges it.
   // The crypt is the Ambrosiana's second exhibition space, on the same ticket.
-  { name: 'Pinacoteca Ambrosiana',            address: 'Piazza Pio XI 2, 20123 Milano',        type: VenueKind.MUSEUM,  aliases: ['pinacoteca ambrosiana', 'cripta di san sepolcro'] },
+  { name: 'Pinacoteca Ambrosiana',            address: 'Piazza Pio XI 2, 20123 Milano',        type: VenueKind.MUSEUM,  aliases: ['pinacoteca ambrosiana', 'cripta di san sepolcro'], website: 'https://www.ambrosiana.it/' },
 ]
 
 /**

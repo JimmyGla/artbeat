@@ -84,6 +84,21 @@ export function splitListingTitle(raw: string): { title: string; city?: string; 
   return { title: m[1].trim(), city: m[2].trim() || undefined, venue: m[3].trim() || undefined }
 }
 
+/**
+ * The run a source's own pages stated for a show, kept as a pair: the
+ * listing's when it gives either date, otherwise the detail page's. When
+ * `stated`, a missing end stays missing: filling it from the page body (or
+ * from the other page) would mix two sources, and on a page without years
+ * parseDate falls back to the current year — a guess.
+ */
+export function statedRun(
+  listed?: { start?: Date; end?: Date },
+  page?: { start?: Date; end?: Date },
+): { start?: Date; end?: Date; stated: boolean } {
+  const from = listed?.start || listed?.end ? listed : page?.start || page?.end ? page : undefined
+  return from ? { start: from.start, end: from.end, stated: true } : { stated: false }
+}
+
 /** Reject listing-page headings that are not actually event titles. */
 export function isValidEventTitle(title: string): boolean {
   if (!title || title.length < 8) return false

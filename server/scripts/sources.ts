@@ -164,6 +164,8 @@ export const SOURCES: Source[] = [
       'Shows in the Cripta di San Sepolcro (same ticket, entrance on Piazza San ' +
       'Sepolcro) are pinned to the Pinacoteca. Only the current month is ' +
       'listed, so a show opening next month appears when its month starts. ' +
+      'Price is left unknown on purpose: pages say "inclusa nel biglietto ' +
+      'd\'ingresso" without a figure, and the ticket price is not the show\'s. ' +
       'robots.txt allows all but /wp-content/immagini-opere/; the footer ' +
       'forbids using the content to train generative AI (we do not).',
   },

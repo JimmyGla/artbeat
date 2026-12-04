@@ -4,6 +4,7 @@ import * as path from 'path'
 import { readAmbrosianaListing, readAmbrosianaDetail, htmlText } from '../ambrosiana'
 import { SOURCES } from '../sources'
 import { matchKnownVenue } from '../venues'
+import { statedRun } from '../extractors'
 
 // Pages saved from ambrosiana.it on 2026-12-04 (see the comment at the top of
 // each file). The adapter must never depend on the live site in tests.
@@ -79,6 +80,27 @@ describe('readAmbrosianaDetail', () => {
   it('rules out a page whose type line is not "Mostra"', () => {
     // Its og:description wrongly opens with "Mostra"; the type line says Concerto.
     expect(readAmbrosianaDetail(fixture('ambrosiana-detail-concerto.html'))).toBeNull()
+  })
+})
+
+describe('statedRun', () => {
+  const d = (s: string) => new Date(`${s}T00:00:00Z`)
+
+  it('keeps a listing that gives only a start as start-only: no end is borrowed or looked for', () => {
+    const run = statedRun({ start: d('2026-11-27') }, { start: d('2026-11-01'), end: d('2027-02-09') })
+    expect(day(run.start)).toBe('2026-11-27')
+    expect(run.end).toBeUndefined()
+    // `stated` is what stops scrapeDetailPage reading the page body for an end.
+    expect(run.stated).toBe(true)
+  })
+
+  it("uses the detail page's pair when the listing gives no date", () => {
+    const run = statedRun({}, { start: d('2026-10-01'), end: d('2027-01-12') })
+    expect([day(run.start), day(run.end), run.stated]).toEqual(['2026-10-01', '2027-01-12', true])
+  })
+
+  it('states nothing when neither page gave a date, so the generic fallbacks run', () => {
+    expect(statedRun(undefined, {})).toEqual({ stated: false })
   })
 })
 

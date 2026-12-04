@@ -10,7 +10,7 @@ import * as fs from 'fs'
 import { parseDate, parseDateRange, parseUntil } from './dateParser'
 import { resolveVenue, inferVenueKind, parseLabelledVenue, ResolvedVenue } from './venues'
 import { geocodeVenue } from './geocode'
-import { parsePrice, matchFormat, looksFree, isValidEventTitle, isUsefulDescription, splitListingTitle, joinTitleLines, excerpt } from './extractors'
+import { parsePrice, matchFormat, looksFree, isValidEventTitle, isUsefulDescription, splitListingTitle, joinTitleLines, excerpt, statedRun } from './extractors'
 import { matchArtForms } from './artFormMatcher'
 import { setArtForms } from './artFormTags'
 import { SOURCES, type SourceDetailHints, type Source, type ListingItem, type PageFacts } from './sources'
@@ -219,8 +219,9 @@ async function scrapeDetailPage(
       if (!facts) return null
       own = facts
     }
-    // Dates as a pair, listing first: never one end from each.
-    const run = listed?.start || listed?.end ? listed : own
+    // Dates as a pair, listing first: never one end from each, and never
+    // topped up from the page body (see statedRun).
+    const run = statedRun(listed, own)
 
     const [jsonLd, meta] = await Promise.all([extractJsonLd(page), extractMeta(page)])
 
@@ -263,15 +264,16 @@ async function scrapeDetailPage(
       if (isUsefulDescription(para, title)) description = para
     }
 
-    let startDate = parseDate(jsonLd?.['startDate'] as string) || run?.start || parseDate(meta.ogDescription)
-    let endDate = parseDate(jsonLd?.['endDate'] as string) || run?.end
+    let startDate = parseDate(jsonLd?.['startDate'] as string) || run.start || parseDate(meta.ogDescription)
+    let endDate = parseDate(jsonLd?.['endDate'] as string) || run.end
 
     // The body-text range parse used to be gated on `!startDate`, so whenever
     // JSON-LD supplied a start date we never looked for an end date anywhere
     // else — leaving long-running exhibitions with a null endDate, which the
     // "still on" filter then treats as a one-off and hides. Read the body
-    // whenever either date is still missing.
-    if (!startDate || !endDate) {
+    // whenever either date is still missing — unless the source's own pages
+    // stated the run, in which case a missing end is a known unknown.
+    if ((!startDate || !endDate) && !run.stated) {
       // A hinted date element is far less ambiguous than the whole page body,
       // which can contain any number of unrelated dates.
       const hintedDates = await firstMatch(page, hints?.dates)
