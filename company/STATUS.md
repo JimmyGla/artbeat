@@ -3,7 +3,7 @@
 **Start here.** One page, rewritten by `/sprint-plan` (Monday) and
 `/weekly-review` (Friday). Details live in the files linked below.
 
-_Last updated: 2026-11-30 (sprint plan, week 49)_
+_Last updated: 2026-12-04 (weekly review, week 49)_
 
 ## Where we're going
 

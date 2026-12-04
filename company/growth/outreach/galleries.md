@@ -2,7 +2,7 @@
 
 **Audience:** gallery managers / press contacts of small and mid-size Milan galleries (start with venues already in our data: 29 venues live, see R11 coverage list when it exists).
 **Message:** we already list your current show for free, from your public site. Check it, tell us if anything is wrong, and link to it if you like. No fee, no account.
-**Where it goes:** the CEO sends from the company address, one email per gallery, personalised line filled in by hand. Send from ~10 Dec (needs the public URL, R3). Do not send before the link works.
+**Where it goes:** the CEO sends from the company address, one email per gallery, personalised line filled in by hand. **Gated on R3b:** do not send until the pages.dev URL loads on a phone and a pasted `/e/ID` link shows a preview in WhatsApp/Telegram. First batch: 10 galleries from the 29-39 venues in our data (use real venue counts from STATUS on the day), ideally small ones with a current show we list correctly; check each listing against the venue's own site the day you send. Use the `/e/ID` form of the link (the function in `client/functions/e` serves previews there); add `?ref=gallery` only once telemetry records it.
 **Success signal (analyst):** replies count; visits to `/e/:id` with a referrer or `?ref=gallery` from galleries; number of corrections received. Target: 5 replies and 3 galleries linking by 31 Jan.
 **Prerequisite:** R8 (per-show URLs). Pick a real show for each email and check the listing is correct first. Never claim visitor numbers; we have none yet.
 

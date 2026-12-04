@@ -3,7 +3,8 @@
 **Audience:** students and young professionals (Brera, Politecnico, Bocconi, IULM, NABA groups), r/milano, expat groups.
 **Message:** a free, no-account web app to find exhibitions in Milan this week; tell us what's missing.
 **Where it goes:** CEO posts from 15 Dec, one community per day, not all at once. BEFORE posting each one, read that group's self-promotion rules; r/milano in particular often limits self-promotion, so check the sidebar and consider messaging the mods first. If a group forbids it, skip it. Post as yourself and say you built it.
-**Success signal (analyst):** weekly active users from `telemetry:report` (T2 target 100); link visits with `?ref=<group>` (reddit, brera, polimi, bocconi, iulm, naba, expat). Reply count and feedback items logged.
+**Success signal (analyst):** weekly active users from `telemetry:report` (T2 target 100). `?ref=<group>` tags are NOT recorded by telemetry yet (`ref` is not read in `client/src`; only `share_opened` exists), so either ask product-manager for an allowlisted scalar `ref` before 15 Dec or judge each post by visits in the 48 h after it. Reply count and feedback items logged.
+**Before posting:** send the moderator asks in `outreach/mods-prelaunch.md` first and post only where answered yes or the rules clearly allow it. Gated on R3b.
 **Prerequisites:** public URL (R3), share previews (R8), installable PWA (R4). Facts to confirm before posting: how many shows and venues are live (currently 79 shows / 29 venues; update to the day), and that free-entry filtering exists. Remove any line that isn't true on the day.
 
 ## Italiano (gruppi studenti / r/milano)
