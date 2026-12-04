@@ -107,6 +107,14 @@ describe('bibliotecabraidense', () => {
   })
 })
 
+describe('images', () => {
+  it('are not stored for any Grande Brera source until legal-privacy decides', () => {
+    for (const label of ['pinacotecabrera', 'palazzocitterio', 'bibliotecabraidense']) {
+      expect(source(label).detail?.skipImage).toBe(true)
+    }
+  })
+})
+
 describe('site parsers on a page from another template', () => {
   it('return nothing, leaving the generic path to decide', () => {
     expect(parseGrandeBreraDetail(fixture('bibliotecabraidense-detail.html'))).toEqual({})

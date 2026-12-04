@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { overlaps, similarity, titleKey, TITLE_SIMILARITY, sameShow, wordOverlap, clusterShows } from '../dedupe'
+import { overlaps, similarity, titleKey, TITLE_SIMILARITY, sameShow, wordsContained, clusterShows } from '../dedupe'
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`)
 const run = (startsOn: string | null, endsOn: string | null) => ({
@@ -75,7 +75,21 @@ describe('sameShow', () => {
   })
 
   it('does not trust shared words in very short titles', () => {
-    expect(wordOverlap('Picasso', 'Picasso. Opere su carta')).toBe(0)
+    expect(wordsContained('Picasso', 'Picasso. Opere su carta')).toBe(false)
+  })
+
+  it('keeps apart sister shows that differ by one content word, even with the same run', () => {
+    const pairs: [string, string][] = [
+      ['Il ritratto di Lucio Fontana', 'Il paesaggio di Lucio Fontana'],
+      ['Brera incontra il Museo Egizio', 'Brera incontra il Museo Poldi'],
+      ['Opere su carta di Picasso', 'Opere su tela di Picasso'],
+    ]
+    for (const [a, b] of pairs) {
+      expect(sameShow(show(a, '2026-10-06', '2027-02-14'), show(b, '2026-10-08', '2027-02-14'))).toBe(false)
+    }
+    // The word rule keeps these apart too; the older edit-distance rule still
+    // scores them 0.90 and merges them (a known limit, not changed here).
+    expect(wordsContained('Premio Arte Milano 2026 sezione pittura', 'Premio Arte Milano 2026 sezione scultura')).toBe(false)
   })
 })
 

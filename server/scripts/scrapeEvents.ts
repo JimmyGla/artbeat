@@ -303,7 +303,7 @@ async function scrapeDetailPage(
       if (looksFree(priceText)) isFree = true
     }
 
-    const imageUrl = meta.ogImage?.startsWith('http') ? meta.ogImage : undefined
+    const imageUrl = !hints?.skipImage && meta.ogImage?.startsWith('http') ? meta.ogImage : undefined
 
     // Venue: structured data → single-venue source → known institution named
     // in the page.  `null` means unknown, and stays unknown — see venues.ts.

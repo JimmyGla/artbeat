@@ -31,6 +31,11 @@ export interface SourceDetailHints {
    * saved fixture, which a selector is not.
    */
   parse?: (html: string) => DetailFields
+  /**
+   * Don't store the page's og:image. For sites whose terms reserve image
+   * reproduction, until legal-privacy has decided whether showing it is fine.
+   */
+  skipImage?: boolean
 }
 
 export interface Source {
@@ -144,6 +149,7 @@ export const SOURCES: Source[] = [
       'is not a /news/mostra/ page and is not listed here.',
     detail: {
       parse: parseGrandeBreraDetail,
+      skipImage: true,   // Note legali reserve images; pending legal-privacy
       title: ['#mostre-title h1'],
       dates: ['#mostre-title h1 + span'],
     },
@@ -162,6 +168,7 @@ export const SOURCES: Source[] = [
       'licensed on request.',
     detail: {
       parse: parseGrandeBreraDetail,
+      skipImage: true,   // images licensed on request; pending legal-privacy
       title: ['#mostre-title h1'],
       dates: ['#mostre-title h1 + span'],
     },
@@ -181,6 +188,7 @@ export const SOURCES: Source[] = [
       'and book exhibitions. robots.txt (Yoast): allow all. No legal-notes page.',
     detail: {
       parse: parseBraidenseDetail,
+      skipImage: true,   // same owner (MiC) and agency; pending legal-privacy
       title: ['.mostre-archive-content h1'],
       dates: ['.mostre-archive-content .dates'],
     },
