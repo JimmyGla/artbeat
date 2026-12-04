@@ -10,6 +10,7 @@
 import { PrismaClient } from '@prisma/client'
 import * as dotenv from 'dotenv'
 import * as path from 'path'
+import { countRunsByVenue, formatRunBreakdown } from './runBreakdown'
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') })
 
@@ -119,6 +120,8 @@ async function main() {
     console.log(`   formats              ${spread((e) => e.format)}`)
     console.log(`   runs                 ${spread((e) => e.run)}`)
     console.log(`   sources              ${spread((e) => e.sourceName ?? '(none)')}`)
+    console.log()
+    formatRunBreakdown(countRunsByVenue(events.map((e) => ({ venue: e.venue.name, run: e.run })))).forEach((l) => console.log(l))
     console.log()
   }
 
