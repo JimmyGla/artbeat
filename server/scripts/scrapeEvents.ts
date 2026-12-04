@@ -211,10 +211,14 @@ async function scrapeDetailPage(
     await sleep(1500)
 
     const [jsonLd, meta] = await Promise.all([extractJsonLd(page), extractMeta(page)])
+    // A site parser reads the HTML itself (siteParsers.ts); what it misses
+    // falls through to the selectors below.
+    const parsed = hints?.parse ? hints.parse(await page.content()) : {}
 
     // Per-source selectors first; JSON-LD and og: tags are the fallback, not
     // the other way round, because a site that needs hints needs them to win.
     const rawTitle =
+      parsed.title ||
       joinTitleLines(await firstMatch(page, hints?.title, true)) ||
       (jsonLd?.['name'] as string) || meta.ogTitle ||
       await page.$eval('h1, .title, article h1', el => el.textContent?.trim() ?? '').catch(() => '')
@@ -261,7 +265,7 @@ async function scrapeDetailPage(
     if (!startDate || !endDate) {
       // A hinted date element is far less ambiguous than the whole page body,
       // which can contain any number of unrelated dates.
-      const hintedDates = await firstMatch(page, hints?.dates)
+      const hintedDates = parsed.dates || await firstMatch(page, hints?.dates)
       const dateText = hintedDates || await page.evaluate(() => document.body.innerText).catch(() => '')
       const range = parseDateRange(dateText)
       if (range) {
