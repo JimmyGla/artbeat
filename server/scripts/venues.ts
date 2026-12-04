@@ -75,6 +75,10 @@ export const MILAN_VENUES: VenueEntry[] = [
   { name: 'Galleria Crédit Agricole',         address: 'Via Armorari 4, 20123 Milano',         type: VenueKind.GALLERY, aliases: ['credit agricole'] },
   { name: 'Biblioteca Nazionale Braidense',   address: 'Via Brera 28, 20121 Milano',           type: VenueKind.OTHER,   aliases: ['biblioteca nazionale braidense', 'braidense'], website: 'https://www.braidense.it/' },
   { name: 'BASE Milano',                      address: 'Via Bergognone 34, 20144 Milano',      type: VenueKind.OTHER,   aliases: ['base milano'], website: 'https://base.milano.it/' },
+  // Same name and address as the ambrosiana source's venue (sources.ts), so an
+  // aggregator's copy of a show lands on the same row and reconcile merges it.
+  // The crypt is the Ambrosiana's second exhibition space, on the same ticket.
+  { name: 'Pinacoteca Ambrosiana',            address: 'Piazza Pio XI 2, 20123 Milano',        type: VenueKind.MUSEUM,  aliases: ['pinacoteca ambrosiana', 'cripta di san sepolcro'] },
 ]
 
 /**

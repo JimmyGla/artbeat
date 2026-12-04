@@ -13,7 +13,7 @@ import { geocodeVenue } from './geocode'
 import { parsePrice, matchFormat, looksFree, isValidEventTitle, isUsefulDescription, splitListingTitle, joinTitleLines, excerpt } from './extractors'
 import { matchArtForms } from './artFormMatcher'
 import { setArtForms } from './artFormTags'
-import { SOURCES, type SourceDetailHints } from './sources'
+import { SOURCES, type SourceDetailHints, type Source, type ListingItem, type PageFacts } from './sources'
 import { MILAN_LAT, MILAN_LNG, ensureMilanCity } from './milanCity'
 import { buildSourceReport, formatSourceReport, type UpsertOutcome } from './scrapeReport'
 
@@ -205,16 +205,29 @@ async function scrapeDetailPage(
   source: string,
   fallbackVenue?: ResolvedVenue,
   hints?: SourceDetailHints,
+  listed?: ListingItem,
+  readDetail?: Source['readDetail'],
 ): Promise<ScrapedEvent | null> {
   try {
-    await page.goto(detailUrl, { waitUntil: 'domcontentloaded', timeout: 30000 })
+    const response = await page.goto(detailUrl, { waitUntil: 'domcontentloaded', timeout: 30000 })
     await sleep(1500)
+
+    // A source's own reader sees the server's HTML and can rule the page out.
+    let own: PageFacts = {}
+    if (readDetail) {
+      const facts = readDetail((await response?.text()) ?? '')
+      if (!facts) return null
+      own = facts
+    }
+    // Dates as a pair, listing first: never one end from each.
+    const run = listed?.start || listed?.end ? listed : own
 
     const [jsonLd, meta] = await Promise.all([extractJsonLd(page), extractMeta(page)])
 
     // Per-source selectors first; JSON-LD and og: tags are the fallback, not
     // the other way round, because a site that needs hints needs them to win.
     const rawTitle =
+      own.title ||
       joinTitleLines(await firstMatch(page, hints?.title, true)) ||
       (jsonLd?.['name'] as string) || meta.ogTitle ||
       await page.$eval('h1, .title, article h1', el => el.textContent?.trim() ?? '').catch(() => '')
@@ -250,8 +263,8 @@ async function scrapeDetailPage(
       if (isUsefulDescription(para, title)) description = para
     }
 
-    let startDate = parseDate(jsonLd?.['startDate'] as string) || parseDate(meta.ogDescription)
-    let endDate = parseDate(jsonLd?.['endDate'] as string)
+    let startDate = parseDate(jsonLd?.['startDate'] as string) || run?.start || parseDate(meta.ogDescription)
+    let endDate = parseDate(jsonLd?.['endDate'] as string) || run?.end
 
     // The body-text range parse used to be gated on `!startDate`, so whenever
     // JSON-LD supplied a start date we never looked for an end date anywhere
@@ -349,10 +362,35 @@ export async function scrapeGeneric(
   fallbackVenue?: ResolvedVenue,
   hints?: SourceDetailHints,
   maxLinks: number = MAX_PER_SOURCE,
+  readers: Pick<Source, 'readListing' | 'readDetail'> = {},
 ): Promise<SourceResult> {
   const results: ScrapedEvent[] = []
   let linkCount = 0
   try {
+    if (readers.readListing) {
+      // The source reads its own listing from the server's HTML: no grid to
+      // wait for, and it decides which entries are shows.
+      const response = await page.goto(listingUrl, { waitUntil: 'domcontentloaded', timeout: 45000 })
+      const items = readers.readListing((await response?.text()) ?? '')
+        .filter((item) => linkRegex.test(item.url.split('?')[0].split('#')[0]))
+        .slice(0, maxLinks)
+      if (items.length === 0) {
+        console.warn(`  ⚠ ${source}: 0 shows on the listing — its markup has likely changed`)
+      } else {
+        console.log(`  ${source}: ${items.length} shows on the listing`)
+      }
+      linkCount = items.length
+      for (const item of items) {
+        await sleep(DELAY_MS)
+        const event = await scrapeDetailPage(page, item.url, source, fallbackVenue, hints, item, readers.readDetail)
+        if (event) {
+          results.push(event)
+          console.log(`    ✓ ${event.title} | ${event.startDate?.toISOString().slice(0, 10) ?? '?'} → ${event.endDate?.toISOString().slice(0, 10) ?? '?'}`)
+        }
+      }
+      return { events: results, linkCount, maxLinks }
+    }
+
     // Listing pages on these sites render their event grids client-side, so
     // `domcontentloaded` fires before any event link exists — which is why
     // three of five sources silently returned zero. Wait for the network to
@@ -644,7 +682,7 @@ async function main() {
 
   for (const src of SOURCES) {
     console.log(`🌐 Scraping ${src.label}...`)
-    const result = await scrapeGeneric(page, src.url, src.linkRe, src.label, src.venue, src.detail, src.maxLinks)
+    const result = await scrapeGeneric(page, src.url, src.linkRe, src.label, src.venue, src.detail, src.maxLinks, src)
     perSource.set(src.label, result)
     allScraped.push(...result.events)
   }
