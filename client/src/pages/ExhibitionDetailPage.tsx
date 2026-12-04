@@ -13,6 +13,7 @@ import {
 } from '../lib/format'
 import { useCity } from '../context/CityContext'
 import { API_BASE, shareTarget } from '../lib/api'
+import { canAddToCalendar, calendarSupported, downloadIcs } from '../lib/calendar'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -223,6 +224,20 @@ export default function ExhibitionDetailPage() {
     }
   }, [exhibition, showToast])
 
+  // Web stand-in for the apps' closing reminders: the user's calendar reminds.
+  const handleAddToCalendar = useCallback(() => {
+    if (!exhibition) return
+    const ok = downloadIcs({
+      exhibitionId: exhibition.id,
+      title:        exhibition.title,
+      venueName:    exhibition.venue.name,
+      address:      exhibition.venue.address,
+      endsOn:       exhibition.endsOn,
+      url:          shareTarget('exhibition', exhibition.id),
+    })
+    showToast(ok ? 'Calendar event downloaded' : 'No closing date to add')
+  }, [exhibition, showToast])
+
   // ── Render guard ──────────────────────────────────────────────────────────
   if (loading) return <Skeleton />
   if (notFound || !exhibition) return <NotFound onBack={() => navigate(-1)} />
@@ -373,6 +388,20 @@ export default function ExhibitionDetailPage() {
               </div>
             )}
           </div>
+
+          {/* Only with a real closing date still ahead; never a guessed one. */}
+          {calendarSupported() && canAddToCalendar(exhibition.endsOn) && (
+            <button
+              type="button"
+              onClick={handleAddToCalendar}
+              className="w-full h-10 flex items-center justify-center gap-1.5 border border-gray-200 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              <svg className="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" />
+              </svg>
+              Remind me before it closes
+            </button>
+          )}
 
           <div className="border-t border-gray-100" />
 
