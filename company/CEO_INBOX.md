@@ -6,58 +6,49 @@ CEO, in one place, so a week's decisions take one sitting.
 Each item: what's asked · the team's recommendation · **what happens if you
 don't answer** · time it takes you.
 
-_Last rewritten: 2026-11-28 (week 48); watch list refreshed 2026-11-29._
+_Last rewritten: 2026-12-04 (week 49)._
 
 ## Open
 
-1. **Privacy page before launch (R9).** The app links to
-   `https://artbeat.app/privacy`, but no privacy page exists in the client or
-   in `company/legal/`. Needs to be live by ~14 Dec.
-   · Recommend: let `legal-privacy` draft it and the engineer serve it at
-   `/privacy` on the free `*.pages.dev` URL (and point the in-app link there).
-   · **Default:** the team does exactly that; you review the PR. · 10 min.
-2. **Cloudflare Pages "connect repo" (R3).** Nobody has built R3 yet, so the
-   web launch (14 Dec) is the tightest item. When the R3 PR lands, the
-   one-time connect takes you ~10 min following `DEPLOY.md`.
-   · Recommend: merge R3 as soon as it's reviewed.
-   · **Default:** nothing for you to do until the PR exists; the nightly
-   engineer builds R3 next. · 10 min (later).
-3. **Gallery outreach and student-group posts (drafts ready).** Drafts are in
-   `company/growth/`. They need the public URL, so earliest send is ~10 Dec;
-   emails go from you.
-   · Recommend: approve sending the gallery emails once R3 + R8 are live.
-   · **Default:** nothing is sent. · 5 min to read.
-4. **Telemetry numbers (T2, T3).** Routines have no `DATABASE_URL`, so weekly
-   active users and return rate can't be measured by the team.
-   · Recommend: once a week run `npm run telemetry:report` in `server/` on
-   your machine and paste the output in a PR comment or to the team.
-   · **Default:** T2 and T3 stay "unknown". · 3 min/week.
-5. **Replace the Nominatim contact (engineer task).** The geocoder's
-   User-Agent contact is the placeholder `https://github.com/artbeat`; the
-   Nominatim policy wants a real contact. Recommend using a real project
-   contact (your choice of email or repo URL). **Default:** the team uses the
-   repo URL `https://github.com/JimmyGla/artbeat`. · 1 min.
-
-6. **(2026-11-30) Pinger and dashboards.** (a) Create a free external pinger
-   (UptimeRobot or similar) on `/health`: GitHub's cron runs `uptime.yml` about
-   every 6 h, not every 30 min. (b) Glance at the Render and Supabase
-   dashboards and advisors; the team can't reach them.
+1. **Confirm the Cloudflare Pages site (R3b) and `CLIENT_URL` on Render.**
+   Update 4 Dec: the Pages project `artbeat` appears connected (a preview
+   deploy for PR #36 succeeded), so the connect may already be done. Still
+   unverified: that the production URL loads with data, and `CLIENT_URL` on
+   Render (CORS). See `DEPLOY.md` §2b. We can't confirm the site is
+   live: our sandbox can't reach `artbeat.pages.dev`.
+   · Recommend: do it this weekend, then phone-check the installed app (R4) and
+   paste one show link into WhatsApp (R8 preview).
+   · **Default:** M1 slips; all growth posts stay unsent. · 20 min.
+2. **Agent PRs.** #28, #29, #30 and #31 were merged on 4 Dec, so no agent
+   code PRs are open and the nightly engineer can resume. Only this review
+   (#36) waits.
+   · **Default:** merge #36 when convenient; nothing else. · 5 min.
+3. **Free external pinger and dashboards (R19).** GitHub's cron runs the
+   uptime check every ~6 h, not 30 min, and no refresh ran on 2 Dec. A free
+   UptimeRobot-style pinger on `/health` fixes the first without code. Also
+   glance at the Render and Supabase dashboards (we can't see them).
+   · Recommend: create the pinger (5 min) and skip #30 if it feels heavy.
    · **Default:** nothing changes. · 10 min.
-7. **(2026-11-30) Phone-check the PWA (PR #24, merged) and do the Cloudflare connect (R3b).**
-   R3 and R9 are merged; these two are what stand between us and M1 (14 Dec).
-   · **Default:** M1 slips. · 10 min each.
+4. **Telemetry numbers (T2, T3).** No `DATABASE_URL` in routines. Run
+   `npm run telemetry:report` in `server/` once a week and paste the output.
+   · **Default:** T2 and T3 stay "unknown". · 3 min/week.
+5. **Small confirmations.** (a) The top-40 venue list in `company/coverage.md`
+   is a judgment list; skim and correct it. (b) Confirm the privacy page shows
+   a real controller name and email on the live site. (c) Nominatim contact in
+   `server/scripts/geocode.ts` is still the placeholder
+   `https://github.com/artbeat`.
+   · **Default:** the engineer uses `https://github.com/JimmyGla/artbeat`
+   and the list stands as is. · 5 min.
+
+Waiting (not needed this week): gallery emails and student posts, drafted in
+`company/growth/`, need item 1 first.
 
 ## Being watched (no action yet)
 
-- **Nightly data refresh (R1):** done. Scheduled runs #66, #68 and #70
-  succeeded on 27, 28 and 29 Nov (3 in a row). The standup keeps watching.
-- **Auto-deploy (R2):** done. `/health` reported `cdbe6c8`, the same as
-  `main` HEAD, on 29 Nov.
-- **Can routines open PRs themselves?** This run has GitHub tools, so yes.
+- **Nightly refresh:** green on 3 and 4 Dec; no scheduled run on 2 Dec (see item 3).
+- **Deploy:** `/health` reports `94b402c` = `main` HEAD on 4 Dec; `/ready` ok.
 
 ## Answered
 
-- 2026-11-27 — Charter targets T1–T5: confirmed as proposed.
-- 2026-11-27 — Web host: Cloudflare Pages.
-- 2026-11-27 — Merge the `agent-team` PR and create the routines: done (PR #6, five routines live).
-- 2026-11-27 — Faster plan (web launch by 14 Dec, PR limit 3): merged (PR #9).
+- 2026-12-04: Privacy page (R9), Cloudflare Pages config (R3), PWA (R4), share links (R8), R6 scrape report and R17 permanent-vs-temporary: all merged (PRs #21, #22, #24, #27, #34, #35).
+- 2026-11-27: Charter targets T1–T5 confirmed; web host Cloudflare Pages; agent team and routines created; faster plan merged (PRs #6, #9).
