@@ -15,8 +15,8 @@ could be checked.
   `curl` as our bot (`ArtBeatBot/1.0`, the `USER_AGENT` in
   `scrapeEvents.ts`). That's 1 to 4 requests per site, 1.5 s apart, with no
   browser and no attempt to get past a block. "On site" means shows open on
-  2026-12-04 by the dates the page gives. Pages that only render in a browser
-  were not counted.
+  2026-12-04 by the dates the page gives. Pages whose shows could only be read in a
+  browser were not counted.
 - **robots.txt:** fetched for every venue. "Terms" means the site's terms of
   use. They were **not** reviewed one by one. `legal-privacy` reviews them
   before each R7 adapter, as R7 requires.
@@ -152,7 +152,7 @@ has no named rules anywhere).
 | 32 | Fondazione Arnaldo Pomodoro | fondazionearnaldopomodoro.it | /mostre-eventi/ | 1 | 1 | 0 | arte.it | Yoast, allow all |
 | 33 | MEET Digital Culture Center | meetcenter.it | /it/agenda/ + event page | 1 | 0 | **1** | none | allow all except `/wp-admin/` |
 | 34 | BASE Milano | base.milano.it | /agenda/ (renders in browser) | n/v | 0 (venue listed) | n/v | none | Yoast, allow all |
-| 35 | Fondazione Sozzani | fondazionesozzani.org | not reached | n/v: this machine's antivirus (Avast WebShield) blocked the domain as "URL:Botnet"; not retried | 0 | n/v | none | not read. Check the domain is clean before anyone adds it |
+| 35 | Fondazione Sozzani | fondazionesozzani.org | not reached | n/v: blocked as malicious by local antivirus; not retried | 0 | n/v | none | not read. Check the domain is clean before anyone adds it |
 | 36 | Fondazione Pirelli | fondazionepirelli.org | not reached | n/v: timeout | 0 | n/v | none | not reached (same as HangarBicocca) |
 | 37 | Fondazione ICA Milano | icamilano.it | /it/mostre | 2 | 0 | **2** | none | Drupal default, listings allowed |
 | 38 | Massimo De Carlo | massimodecarlo.com | /exhibitions (current) | 1 in Milan | 0 | **1** | none | allow all (blocks MJ12bot only) |

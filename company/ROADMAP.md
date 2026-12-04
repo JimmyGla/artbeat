@@ -31,7 +31,7 @@ R11 and R6 are the first agent tasks after R8/R10 this week if capacity allows; 
 
 | ID | Task | Done when | Verified by | Status |
 |---|---|---|---|---|
-| R11 | Coverage list: the 40 most-visited Milan venues, each with its site, a source (or "none") and a robots/terms note. Check the unverified gaps: Gallerie d'Italia, PAC, Feltrinelli, Ambrosiana, Stelline | `company/coverage.md` exists; T4 baseline stated | review by `data-editor` | review (https://github.com/JimmyGla/artbeat/pull/31) |
+| R11 | Coverage list: the 40 most-visited Milan venues, each with its site, a source (or "none") and a robots/terms note. Check the unverified gaps: Gallerie d'Italia, PAC, Feltrinelli, Ambrosiana, Stelline | `company/coverage.md` exists; T4 baseline stated | review by `data-editor` | review (PR #31; CEO merges) |
 | R6 | Per-source scrape report: rows found / upserted / failed per source, printed by `refresh.sh` | each nightly run shows per-source counts | workflow log | review (PR #34; CEO merges) |
 | R17 | Count permanent collection entries separately from temporary shows in `/data-health` and `auditData`, so T4 isn't padded | report prints temporary vs permanent per venue | server test | review (PR #35; CEO merges) |
 | R18 | `auditData` alerts: venues with zero current shows (today Deodato Arte, Galleria Crédit Agricole, GióMARCONI, Rotonda della Besana) and shows missing `artForms` (20 of 79) | alerts appear in the nightly log | server test | ready |
@@ -43,7 +43,7 @@ R11 and R6 are the first agent tasks after R8/R10 this week if capacity allows; 
 | R7e | Fondazione Luigi Rovati adapter (`/it/appuntamenti-e-mostre/mostre/`, robots crawl-delay 3). 4 current, 0 in ArtBeat | 4 shows listed | fixture test | ready |
 | R7f | **legal-privacy:** may we take gallery show facts (title, dates, gallery, link) from artaround.info (37 current Milan gallery shows, 3 in ArtBeat)? No terms page found; it's an independent editorial project, so likely ask the editors | written yes/no in `coverage.md`; adapter task only if yes | `legal-privacy` note | ready |
 | R7g | **legal-privacy + data-editor:** Comune di Milano sites (Castello, Novecento, GAM, Fabbrica del Vapore, Archeologico, Boschi Di Stefano, comune.milano.it) return 403 to ArtBeatBot, robots.txt included. Ask the Comune to allow the bot, or find an open-data / YesMilano feed of civic shows | a permitted source for civic shows, or a documented "no" | `coverage.md` update | ready |
-| R11b | Re-run the `coverage.md` table monthly in `/data-health` (T4 baseline 2026-12-04: 25/49 = 51%) and request per-venue visit figures from Regione Lombardia and the Comune to firm up the top-40 ranking | T4 re-measured with the same method | `/data-health` output | ready |
+| R11b | Add the T4 re-count to `/data-health`, using the `coverage.md` method (baseline 2026-12-04: 25/49 = 51%). Asking Regione Lombardia and the Comune for per-venue visit figures is a separate `ceo` call | `/data-health` prints T4 with the coverage.md method | `/data-health` output | ready |
 | R12 | "This weekend" and "Closing soon" views | both filters in list and on map | client tests + phone check | ready |
 | R13 | Retention metric in `telemetry:report` (week-1 to week-2 return) | report prints T3 | server test | ready |
 | R14 | Italian/English UI parity | every string in both languages | client test for missing keys | ready |
