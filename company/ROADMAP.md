@@ -5,6 +5,7 @@ Owned by `product-manager`. Each task fits one Claude Code session and says how
 
 Status: `ready` · `in-progress (PR link)` · `review (PR link)` · `blocked (why)` · `done (PR link)` · `ceo` (needs the CEO, not code)
 
+> w50 visible work added 2026-12-04 (see below).
 > Re-planned 2026-11-30 (week 49) against `origin/main` and the live API.
 > Strategy: **web app first, €0 budget** (`CHARTER.md`).
 
@@ -15,7 +16,7 @@ Order for week 2026-w49 is the order below. Verified 2026-11-30: `origin/main` =
 | ID | Task | Done when | Verified by | Status |
 |---|---|---|---|---|
 | R3b | **CEO:** one-time Cloudflare Pages "connect repo" following `DEPLOY.md` §2b, then set `CLIENT_URL` on Render to the pages.dev URL | the pages.dev URL loads the map with data on a phone | phone check; `curl -I` on the URL; no CORS errors | ceo (inbox #2) |
-| R4 | Installable PWA: manifest, icons, service worker, saved list for Render cold starts | installable on Android Chrome and iOS Safari; map never blank on a cold API | Lighthouse PWA + client test + phone check | done (PR #24, merged 2026-11-30; phone check still pending) |
+| R4 | Installable PWA: manifest, icons, service worker, saved list for Render cold starts | installable on Android Chrome and iOS Safari; map never blank on a cold API | Lighthouse PWA + client test + phone check | done (PR #24, merged 2026-11-30); the "map never blank on a cold API" part is not met in practice (designer, 2026-12-04: ~20 s spinner), reopened as R38 |
 | R8 | Shareable links with previews. Routes `/exhibition/:id`, `/event/:id`, `/venue/:id` already exist; missing are per-page title/description/OG tags that WhatsApp/Telegram can read (the SPA serves one static `index.html`). Use a Cloudflare Pages Function (or equivalent, free) that injects OG tags for those routes | pasting a show link in WhatsApp/Telegram shows title, description, image | function unit test + manual paste on the live URL | review (PR #27; CEO merges) |
 | R10 | Web reminders: check whether current local reminders work on the web; if not, fall back to "add to calendar" (.ics) | a user can get reminded of a closing show on web | client test + phone check | review (PR #29) |
 | R16 | Refresh `company/STATUS.md` (still lists R3 as next up) and run a post-deploy smoke check: pages.dev URL 200, `/privacy` 200, API CORS header for that origin | STATUS matches ROADMAP; smoke check passes | `/launch-check` from a session with network access | blocked (needs R3b) |
@@ -24,6 +25,24 @@ Order for week 2026-w49 is the order below. Verified 2026-11-30: `origin/main` =
 | R1 | Nightly refresh green on its schedule | 3 consecutive green scheduled runs | Actions history | done (#66, #68, #70; last 5 runs green, latest 29 Nov) |
 | R2 | Render auto-deploy; `/health.commit` = `main` | commit matches | `curl /health` | done (2026-11-30: `14ab0eb` = `main` HEAD) |
 | R5 | Hide shows past their end date | none with `endsOn < today` | server test + live check | done (2026-11-30 metrics: 0 expired of 79) |
+
+## Visible work — week 2026-w50 (added 2026-12-04)
+
+The CEO opened the live app and saw little change from w49: that sprint shipped mostly invisible work. These tasks come from the designer's review of the live app at 375x812 and are what a first-time visitor sees. **They rank ahead of everything under "Next" for w50; the launch blockers above still come first** (R8 and R10 need merging, R3b is the CEO's, R16 follows it). Same-file tasks are ordered to avoid conflicts: build R34, R35, R36 in sequence. Each is one session, one small PR.
+
+| ID | Task (size) | Done when | Verified by | Status |
+|---|---|---|---|---|
+| R34 | Discover opens on what's on: sort temporary shows first (closing soonest, then newest start), permanent collections behind a "Permanent collections" chip/section; the count counts what's shown, e.g. "68 exhibitions" (S) | first screen of Discover on a 375 px viewport shows only temporary shows with photos; permanent ones appear only after choosing the chip; count matches the list | client test on the sort and count + phone check against live data | ready |
+| R35 | Compact Discover header: one row of quick chips; medium, date and Near me move into a Filters sheet like the map's; header hides on scroll down; search placeholder fits (not "Search wha"); tap targets 44 px (S) | sticky header is under ~200 px tall at 375x812 (today ~520 of 1015); filters still reachable and work; no truncated placeholder | client test + phone screenshot | ready (after R34) |
+| R36 | Cards are real links: each card an anchor to `/exhibition/:id` (long-press, open in new tab, crawlers can follow); Save is its own 44 px target and doesn't navigate (S). Supports R8 and R15 | a card is an `<a href>` in the DOM; Save toggles without leaving the list; keyboard focus order sane | client test (role link, href) + phone check | ready (after R35) |
+| R12 | "This weekend" and "Closing soon" quick chips on Discover (Sat-Sun of the current week, Milan time; ends within 7 days); put the date-range helper in a shared module for R37 (M) | both chips filter the list correctly; weekend logic tested at Friday, Sunday and Monday | client tests with fixed dates + phone check | ready (after R35: chips live in its chip row) |
+| R38 | Map never blank on a cold API (reopens R4's promise): paint cached shows or a skeleton at once; "Tap a pin" hint; label pins or add a small legend; shrink the diagnostics notice to a small non-blocking strip (it covers the bottom third today) (M) | with the API asleep, the map shows cached shows or a skeleton within 1 s and a friendly "waking up" line, never an empty spinner; the notice covers under ~10% of the screen | client test with a mocked slow API + phone check on a cold Render | ready |
+| R39 | Compact map pin sheet: photo as a thumbnail, title, dates, price, distance if known, Save and "View details" all visible without scrolling (sheet under ~40% of the screen) (S) | on 375x812 the sheet shows dates, price and "View details" in view; Save works from it | client test + phone screenshot | ready (after R38) |
+| R14 | Italian UI, part 1: i18n layer, language switch (default from the browser), `<html lang>` follows, every string on Discover, map, cards and exhibition detail in both languages (M) | switching language changes those screens; no raw keys visible; `lang` attribute updates | client test for missing keys + phone check | ready (after R36 so new strings are not translated twice) |
+
+Not in w50, queued behind it: **R37** map "This weekend" / "Closing soon" chips (S, after R12 and R38; map has no date filter today); **R40** i18n part 2: venue, event, saved, settings, privacy, error strings (M, after R14); **R41** login-free saving, **blocked on the CEO decision** in `CEO_INBOX.md` (decision A, 2026-12-04).
+
+**What w50 displaces:** R13 (retention metric: needed for T3 only at M4, late Jan; the CEO can run `telemetry:report` meanwhile), R18, R11b and the remaining R7c-R7e adapters (content tasks that keep their order, but start after the visible work unless the CEO says otherwise). R7a, R7b, R11, R6 and R17 are already in review and are unaffected. The places work (R20-R33, PR #38) is not scheduled against these; R25 (places layer) should wait for R38 and R39 so the map files are not changed twice.
 
 ## Next — content you can trust (M2 = 2026-12-21) and worth opening twice
 
@@ -44,9 +63,7 @@ R11 and R6 are the first agent tasks after R8/R10 this week if capacity allows; 
 | R7f | **legal-privacy:** may we take gallery show facts (title, dates, gallery, link) from artaround.info (37 current Milan gallery shows, 3 in ArtBeat)? No terms page found; it's an independent editorial project, so likely ask the editors | written yes/no in `coverage.md`; adapter task only if yes | `legal-privacy` note | ready |
 | R7g | **legal-privacy + data-editor:** Comune di Milano sites (Castello, Novecento, GAM, Fabbrica del Vapore, Archeologico, Boschi Di Stefano, comune.milano.it) return 403 to ArtBeatBot, robots.txt included. Ask the Comune to allow the bot, or find an open-data / YesMilano feed of civic shows | a permitted source for civic shows, or a documented "no" | `coverage.md` update | ready |
 | R11b | Add the T4 re-count to `/data-health`, using the `coverage.md` method (baseline 2026-12-04: 25/49 = 51%). Asking Regione Lombardia and the Comune for per-venue visit figures is a separate `ceo` call | `/data-health` prints T4 with the coverage.md method | `/data-health` output | ready |
-| R12 | "This weekend" and "Closing soon" views | both filters in list and on map | client tests + phone check | ready |
 | R13 | Retention metric in `telemetry:report` (week-1 to week-2 return) | report prints T3 | server test | ready |
-| R14 | Italian/English UI parity | every string in both languages | client test for missing keys | ready |
 | R15 | SEO basics: sitemap of current shows and venues; meaningful HTML for them (can share the R8 function) | sitemap lists current shows | build check | blocked (needs R8) |
 | R19 | Uptime: GitHub's cron runs `uptime.yml` about every 6 h, not 30 min, and `refresh-data` fires about 13:00 UTC, not 04:15. Fix: Cloudflare Worker `ops/scheduler` dispatches both on time (PR pending); the CEO then does the one-time setup in `DEPLOY.md` §6 (token + connect, ~10 min) | Uptime runs every 30 min, refresh at ~04:15 UTC | Actions tab: `workflow_dispatch` runs on schedule | review (PR pending), then ceo (`DEPLOY.md` §6) |
 
