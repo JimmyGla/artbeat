@@ -13,6 +13,6 @@
     // need the DOM lib the server build deliberately omits.
     "lib": ["ES2020", "DOM", "DOM.Iterable"]
   },
-  "include": ["scripts"],
+  "include": ["scripts", "prisma/seed.ts"],
   "exclude": ["node_modules", "dist"]
 }

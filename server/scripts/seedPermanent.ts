@@ -20,11 +20,9 @@ import * as fs from 'fs'
 import { MILAN_VENUES, normalizeForMatch } from './venues'
 import { geocode } from './geocode'
 import { setArtForms } from './artFormTags'
+import { ensureMilanCity } from './milanCity'
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') })
-
-const prisma = new PrismaClient()
-const DRY = process.argv.includes('--dry')
 
 export const CURATED_SOURCE = 'curated'
 
@@ -37,16 +35,22 @@ interface CollectionSeed {
   priceCents?:  number
 }
 
-async function main() {
-  console.log(`🏛  Seeding permanent collections${DRY ? ' (dry run)' : ''}\n`)
+/**
+ * Upserts every curated collection. Also used by `prisma/seed.ts`, which is why
+ * it creates Milan when missing: on an empty database nothing else has yet.
+ */
+export async function seedPermanentCollections(prisma: PrismaClient, dry = false) {
+  console.log(`🏛  Seeding permanent collections${dry ? ' (dry run)' : ''}\n`)
 
   const file = path.resolve(__dirname, '../data/permanent-collections.json')
   const { collections } = JSON.parse(fs.readFileSync(file, 'utf8')) as { collections: CollectionSeed[] }
 
   // Curated collections are Milan-only for now; when Rome opens this becomes a
   // per-city file.
-  const city = await prisma.city.findFirst({ where: { slug: 'milan' } })
-  if (!city) { console.error('✗ Milan not in the database.'); process.exitCode = 1; return }
+  const city = dry
+    ? await prisma.city.findFirst({ where: { slug: 'milan' } })
+    : await ensureMilanCity(prisma)
+  if (!city) { console.log('  would create city  Milan (dry run stops here: no venues to match yet)'); return }
 
   const artForms = await prisma.artForm.findMany({ select: { id: true, slug: true } })
   const artFormId = new Map(artForms.map((a) => [a.slug, a.id]))
@@ -71,13 +75,13 @@ async function main() {
       )
       if (!known) { unmatchedVenues.push(c.venue); continue }
 
-      const coords = DRY ? null : await geocode(known.address)
-      if (!DRY && !coords) {
+      const coords = dry ? null : await geocode(known.address)
+      if (!dry && !coords) {
         // No coordinates means no honest pin. Record it rather than placing one.
         unmatchedVenues.push(`${c.venue} (geocoding failed)`)
         continue
       }
-      if (DRY) { console.log(`  would create venue  ${known.name}`); }
+      if (dry) { console.log(`  would create venue  ${known.name}`); }
       else {
         venue = await prisma.venue.create({
           data: {
@@ -91,7 +95,7 @@ async function main() {
         })
         console.log(`  + venue  ${known.name}`)
       }
-      if (DRY) continue
+      if (dry) continue
     }
 
     const data = {
@@ -115,7 +119,7 @@ async function main() {
       where: { venueId: venue!.id, title: { equals: c.title, mode: 'insensitive' } },
     })
 
-    if (DRY) {
+    if (dry) {
       console.log(`  ${existing ? 'update' : 'create'}  ${c.venue} → ${c.title.slice(0, 46)}`)
       existing ? updated++ : created++
       continue
@@ -150,6 +154,10 @@ async function main() {
   console.log('─────────────────────────────────────────')
 }
 
-main()
-  .catch((err) => { console.error('Fatal error:', err); process.exitCode = 1 })
-  .finally(() => prisma.$disconnect())
+// Run directly (`npm run db:seed-permanent`), not when imported by the seed.
+if (require.main === module) {
+  const prisma = new PrismaClient()
+  seedPermanentCollections(prisma, process.argv.includes('--dry'))
+    .catch((err) => { console.error('Fatal error:', err); process.exitCode = 1 })
+    .finally(() => prisma.$disconnect())
+}

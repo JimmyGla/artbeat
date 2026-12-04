@@ -14,6 +14,7 @@ import { parsePrice, matchFormat, looksFree, isValidEventTitle, isUsefulDescript
 import { matchArtForms } from './artFormMatcher'
 import { setArtForms } from './artFormTags'
 import { SOURCES, type SourceDetailHints } from './sources'
+import { MILAN_LAT, MILAN_LNG, ensureMilanCity } from './milanCity'
 import { buildSourceReport, formatSourceReport, type UpsertOutcome } from './scrapeReport'
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') })
@@ -33,9 +34,6 @@ const USER_AGENT = 'ArtBeatBot/1.0 (+https://artbeat.app/bot; listings aggregato
 const DELAY_MS = 2000
 /** Default per-source link cap; a source can raise it with `maxLinks`. */
 const MAX_PER_SOURCE = 20
-
-const MILAN_LAT = 45.4654
-const MILAN_LNG = 9.1859
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface ScrapedEvent {
@@ -427,14 +425,6 @@ export async function scrapeGeneric(
 
 
 // ─── DB Helpers ───────────────────────────────────────────────────────────────
-async function getMilanCity() {
-  return prisma.city.upsert({
-    where: { slug: 'milan' },
-    update: {},
-    create: { name: 'Milan', slug: 'milan', country: 'Italy', lat: MILAN_LAT, lng: MILAN_LNG, isActive: true }
-  })
-}
-
 /** Single per-city bucket for events whose location we could not establish. */
 /**
  * Art-form ids by slug, loaded once. Tagging happens at write time so new rows
@@ -634,7 +624,7 @@ async function main() {
   // separates 'seen this run' from 'not seen'.
   const runStartedAt = new Date()
 
-  const city = await getMilanCity()
+  const city = await ensureMilanCity(prisma)
   console.log(`✓ City: ${city.name} (${city.id})\n`)
 
   const browser = await chromium.launch({ headless: true })

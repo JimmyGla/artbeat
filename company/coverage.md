@@ -1,64 +1,535 @@
-# Coverage: top 40 Milan venues (T4)
+# Coverage list: top 40 Milan venues (R11)
 
-Refreshed 2026-12-02 by data-editor (unattended run, no secrets).
+Owner: `data-editor`. Checked 2026-12-04 from a machine with network access.
+Replaces the 2026-12-01 sandbox draft, in which nothing on the venues' own sites
+could be checked.
 
-## How to read this
+## How this was checked
 
-- **Venue list.** The repo has no visitor data, so the 40 are a judgment list (major museums, foundations, galleries), not ranked by visits. The CEO or growth should confirm it. Rows are ordered by importance as judged, with the 8 candidates absent from ArtBeat's venue list last.
-- **In ArtBeat** = current shows from `GET /api/cities/milan/exhibitions` on 2026-12-02 (82 shows), as total (temporary + permanent). Permanent-collection entries are not coverage (see R17).
-- **On site** = shows on the venue's own current-exhibitions page. **Not reachable this run**: the agent egress proxy returns 403 for every venue site tried (triennale.org, palazzorealemilano.it, fondazioneprada.org, mudec.it, hangarbicocca.org, pinacotecabrera.org, gallerieditalia.com and 13 more) and for arte.it. Nothing is guessed, so every gap is "unknown".
-- **Source.** The public API does not expose `sourceName`, so per-venue source is not reachable. `server/scripts/sources.ts` has arte.it (aggregator, carries almost all coverage) and a single-venue Triennale adapter. MUDEC and Fondazione Prada block our crawler (ROADMAP R7, PR #16).
-- **Venue website.** The API returns `website: null` for all 55 venues, so no site URL is stored for any venue.
+- **ArtBeat side:** the production API
+  (`https://artbeat-server.onrender.com/api/cities/milan/exhibitions` and
+  `/venues`, live commit `94b402c`). 84 entries, 59 venues. "ArtBeat" below
+  counts **temporary shows open today**. Permanent collections and shows that
+  have not opened yet are left out (R17).
+- **Venue side:** each venue's own current-exhibitions page, fetched with
+  `curl` as our bot (`ArtBeatBot/1.0`, the `USER_AGENT` in
+  `scrapeEvents.ts`). That's 1 to 4 requests per site, 1.5 s apart, with no
+  browser and no attempt to get past a block. "On site" means shows open on
+  2026-12-04 by the dates the page gives. Pages whose shows could only be read in a
+  browser were not counted.
+- **robots.txt:** fetched for every venue. "Terms" means the site's terms of
+  use. They were **not** reviewed one by one. `legal-privacy` reviews them
+  before each R7 adapter, as R7 requires.
+- **MUDEC and Fondazione Prada:** one polite request each (robots.txt), as
+  agreed. Source "none". Their on-site counts are not verified.
 
-## Table
+## Ranking: how the top 40 was chosen
 
-| # | Venue | On site | In ArtBeat (total / temporary) | Gap | Source / health |
-|---|---|---|---|---|---|
-| 1 | Palazzo Reale | not reachable | 4 / 4 | unknown | arte.it presumed; not reachable |
-| 2 | Triennale Milano | not reachable | 6 / 5 | unknown | arte.it presumed; not reachable |
-| 3 | Pinacoteca di Brera | not reachable | 3 / 2 | unknown | arte.it presumed; not reachable |
-| 4 | Fondazione Prada | not reachable | 3 / 2 | unknown | arte.it presumed; not reachable |
-| 5 | Pirelli HangarBicocca | not reachable | 3 / 2 | unknown | arte.it presumed; not reachable |
-| 6 | Gallerie d'Italia | not reachable | 3 / 3 | unknown | arte.it presumed; not reachable |
-| 7 | MUDEC – Museo delle Culture | not reachable | 3 / 2 | unknown | arte.it presumed; not reachable |
-| 8 | Museo del Novecento | not reachable | 2 / 1 | unknown | arte.it presumed; not reachable |
-| 9 | Castello Sforzesco | not reachable | 2 / 1 | unknown | arte.it presumed; not reachable |
-| 10 | Museo Poldi Pezzoli | not reachable | 2 / 1 | unknown | arte.it presumed; not reachable |
-| 11 | GAM – Galleria d'Arte Moderna | not reachable | 2 / 1 | unknown | arte.it presumed; not reachable |
-| 12 | PAC – Padiglione d'Arte Contemporanea | not reachable | 1 / 1 | unknown | arte.it presumed; not reachable |
-| 13 | Museo Diocesano Carlo Maria Martini | not reachable | 3 / 2 | unknown | arte.it presumed; not reachable |
-| 14 | Museo Nazionale Scienza e Tecnologia | not reachable | 1 / 0 | unknown | arte.it presumed; not reachable |
-| 15 | Palazzo Citterio | not reachable | 5 / 4 | unknown | arte.it presumed; not reachable |
-| 16 | Fabbrica del Vapore | not reachable | 4 / 4 | unknown | arte.it presumed; not reachable |
-| 17 | Museo del Duomo di Milano | not reachable | 1 / 1 | unknown | arte.it presumed; not reachable |
-| 18 | Villa Necchi Campiglio | not reachable | 1 / 0 | unknown | arte.it presumed; not reachable |
-| 19 | Museo Bagatti Valsecchi | not reachable | 2 / 1 | unknown | arte.it presumed; not reachable |
-| 20 | ADI Design Museum | not reachable | 1 / 0 | unknown | arte.it presumed; not reachable |
-| 21 | Armani/Silos | not reachable | 1 / 1 | unknown | arte.it presumed; not reachable |
-| 22 | Fondazione Arnaldo Pomodoro | not reachable | 1 / 1 | unknown | arte.it presumed; not reachable |
-| 23 | BASE Milano | not reachable | 1 / 1 | unknown | arte.it presumed; not reachable |
-| 24 | Galleria San Fedele | not reachable | 1 / 1 | unknown | arte.it presumed; not reachable |
-| 25 | Leica Galerie Milano | not reachable | 1 / 1 | unknown | arte.it presumed; not reachable |
-| 26 | MIC - Museo Interattivo del Cinema | not reachable | 1 / 1 | unknown | arte.it presumed; not reachable |
-| 27 | Museo della Permanente | not reachable | 1 / 1 | unknown | arte.it presumed; not reachable |
-| 28 | Acquario Civico I Museo di Storia Naturale | not reachable | 1 / 1 | unknown | arte.it presumed; not reachable |
-| 29 | Museo Nazionale di Fotografia | not reachable | 1 / 1 | unknown | arte.it presumed; not reachable |
-| 30 | Biblioteca Nazionale Braidense | not reachable | 2 / 2 | unknown | arte.it presumed; not reachable |
-| 31 | Rotonda della Besana | not reachable | 0 (venue is in ArtBeat, no current show) | unknown | not reachable |
-| 32 | GióMARCONI | not reachable | 0 (venue is in ArtBeat, no current show) | unknown | not reachable |
-| 33 | Pinacoteca Ambrosiana | not reachable | not in ArtBeat venue list | possible gap, unverified | none known |
-| 34 | Fondazione Giangiacomo Feltrinelli | not reachable | not in ArtBeat venue list | possible gap, unverified | none known |
-| 35 | Fondazione Stelline | not reachable | not in ArtBeat venue list | possible gap, unverified | none known |
-| 36 | Cenacolo Vinciano (Santa Maria delle Grazie) | not reachable | not in ArtBeat venue list | possible gap, unverified | none known |
-| 37 | Museo Teatrale alla Scala | not reachable | not in ArtBeat venue list | possible gap, unverified | none known |
-| 38 | Museo Archeologico di Milano | not reachable | not in ArtBeat venue list | possible gap, unverified | none known |
-| 39 | Museo Astronomico di Brera | not reachable | not in ArtBeat venue list | possible gap, unverified | none known |
-| 40 | Fondazione ICA Milano | not reachable | not in ArtBeat venue list | possible gap, unverified | none known |
+No public source ranks Milan venues by visits. Figures exist only per
+institution, cover different years, and none exist for most foundations and
+galleries. The order below therefore uses:
 
-## T4 baseline
+1. Published visit figures where they exist (table below, newest found).
+2. Otherwise, stated reasoning: a venue's role as a city exhibition venue,
+   its size, how many shows it runs and its press weight. Rows ranked this
+   way say "no figure" and should be read as a judgment call.
 
-- **T4 coverage of sampled venues: not measurable this run.** 0 of 40 venues could be compared with their own site, so no percentage is stated. Re-run from a session with open egress.
-- Context only, not coverage: 27 of the 40 listed venues have at least one temporary show in ArtBeat. 2 listed venues are in ArtBeat with no current show (Rotonda della Besana, GióMARCONI) and 8 candidates are absent from the venue list.
-- Venues in the API with zero current shows (6): Cinema Anteo, Deodato Arte, Galleria Crédit Agricole, GióMARCONI, Gruppo Gattinoni, Rotonda della Besana.
-- R11 unverified gaps: Gallerie d'Italia (3 shows) and PAC (1) are present. Feltrinelli, Ambrosiana and Stelline are absent from the venue list: probable gap, unverified.
-- robots.txt and terms per site: not checked (unreachable). Flag to `legal-privacy` before any new adapter.
+| Venue | Figure | Year | Source |
+|---|---|---|---|
+| Museo del Duomo | ~765,000 (includes the cathedral roof circuit) | 2023 | [Il Giorno](https://www.ilgiorno.it/musei-lombardi-visitatori-dieci-milioni-in-un-anno-milano-brescia-garda-db7cu3on) |
+| MUDEC | ~660,000 | 2023 | same |
+| Triennale Milano | ~600,000 | 2023 | same |
+| Museo Scienza e Tecnologia | >600,000 | 2024 | [Il Giorno](https://www.ilgiorno.it/cultura/milano-e-brera-le-mete-6f23887e) |
+| Pinacoteca di Brera + Palazzo Citterio | >500,000 | 2024 | [Brera press release](https://pinacotecabrera.org/wp-content/uploads/2025/01/Cs_-Brera-un-anno-da-record.pdf) |
+| Castello Sforzesco museums | ~500,000 | 12 months to Jul 2026 | Il Giorno (castello-sforzesco-orario-prolungato) |
+| Pinacoteca Ambrosiana | ~500,000 (+50% on 2024) | 2025 | [Il Giorno, 3 Jan 2026](https://www.ilgiorno.it/cultura/ora-lambrosiana-vola-mezzo-milione-54d9f8a1) |
+| Gallerie d'Italia | ~750,000 across 4 cities (no Milan split) | 2025 | Intesa Sanpaolo sustainability report |
+| Palazzo Reale | no venue total; Casorati 79,607, Art Déco 73,984 | 2025 | [Comune Annual Report via Finestre sull'Arte](https://www.finestresullarte.info/attualita/milano-presenta-primo-report-cultura-2025) |
+| Fabbrica del Vapore | Tim Burton's Labyrinth 152,849 (one show) | 2025 | same |
+| Museo del Novecento | Rauschenberg 75,322 (one show) | 2025 | same |
+| Museo Diocesano | >91,000 | 2025 | [Il Giorno](https://www.ilgiorno.it/cultura/il-record-del-museo-diocesano-e0bff281) |
+| Civic system total | 1,774,510 museums + 949,812 at 72 temporary shows | 2025 | Comune Annual Report (headline only) |
+
+Not found: per-venue totals for Fondazione Prada, HangarBicocca, GAM, PAC and
+every smaller venue. Regione Lombardia's per-museum PDF (2024) is image-based,
+and the Comune's 2025 Annual Report PDF is behind the same firewall that
+blocks our bot (see Castello below). Both are worth asking for directly.
+
+**Out of scope (one line):** churches, architecture, public and street art,
+and shops in the partner's list. They don't run dated temporary shows. The
+Cenacolo Vinciano (483,231 visits in 2023, per MiC) is left out for the same
+reason: it shows one permanent work.
+
+## T4 baseline (2026-12-04)
+
+T4 = at least 80% of current shows at the 40 venues listed in ArtBeat.
+
+The denominator uses only venues whose own page could be read and counted (24
+of 40, three of them with zero shows). The other 16 are blocked, time out or
+render only in a browser. Their ArtBeat shows (for example Fondazione Prada 3,
+MUDEC 2, Fabbrica del Vapore 3, HangarBicocca 2) are **not** in the
+numerator either, so nothing is counted that couldn't be checked.
+
+| Venue | On site | Also in ArtBeat |
+|---|---|---|
+| Palazzo Reale | 5 | 5 |
+| Triennale Milano | 4 | 4 |
+| Pinacoteca di Brera | 3 | 1 |
+| Palazzo Citterio | 3 | 3 |
+| Gallerie d'Italia | 3 | 3 |
+| Museo Diocesano | 3 | 2 |
+| Museo Teatrale alla Scala | 3 | 0 |
+| Museo della Permanente | 3 | 1 |
+| ADI Design Museum | 4 | 0 |
+| Fondazione Luigi Rovati | 4 | 0 |
+| Pinacoteca Ambrosiana | 2 | 0 |
+| MUNAF | 2 | 1 |
+| Fondazione ICA | 2 | 0 |
+| Museo del Duomo | 1 | 1 |
+| PAC | 1 | 1 |
+| Museo Poldi Pezzoli | 1 | 1 |
+| Museo Bagatti Valsecchi | 1 | 1 |
+| Fondazione Arnaldo Pomodoro | 1 | 1 |
+| MEET | 1 | 0 |
+| Massimo De Carlo | 1 | 0 |
+| Giò Marconi | 1 | 0 |
+| Villa Necchi, Feltrinelli, Stelline | 0 | 0 |
+| **Total** | **49** | **25** |
+
+**T4 baseline = 25 / 49 = 51.0%** (target 80%; 15 more shows are needed at
+these venues alone: 0.8 × 49 = 39.2, so 40).
+
+- Where arte.it covers a venue well, ArtBeat is complete (Palazzo Reale,
+  Triennale, Citterio, Gallerie d'Italia, PAC: 16 of 16). Most misses are
+  venues arte.it does not carry at all (Scala, ADI, Rovati, Ambrosiana, ICA,
+  MEET, two galleries: 0 of 18).
+- Two ArtBeat entries at these venues don't appear on the venue's current
+  list: Brera's "Mantegna e Bellini visti da Ermanno Olmi" (2013 to 2030, a
+  permanent display labelled as a temporary show) and Palazzo Citterio's
+  "Mario Schifano. The Ultimate" (opens 2027-01-29, correctly upcoming).
+
+## Table: the top 40
+
+Columns: **On site** = current temporary shows on the venue's page today (n/v
+= not verified, with the reason). **ArtBeat** = temporary shows open today in
+the API (permanent entries noted as +P). **Source** = how ArtBeat gets them
+today, or "none". **robots.txt** = what the fetched file says for `*` (our bot
+has no named rules anywhere).
+
+| # | Venue | Own site (loads) | Current-shows page | On site | ArtBeat | Gap | Source | robots.txt / note |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Museo del Duomo | duomomilano.it | duomomilano.it/duomottocento-mostra-museo-del-duomo/ (home page links the one show) | 1 | 1 | 0 | arte.it | Yoast, allow all |
+| 2 | MUDEC | mudec.it (robots only) | not fetched | n/v (one request only) | 2 +P | n/v | arte.it; direct "none" | robots.txt now served: `*` with `Crawl-delay: 20`, no disallow. Earlier pages were behind a Cloudflare challenge (sources.ts). Ask `legal-privacy` before any retry |
+| 3 | Triennale Milano | triennale.org | triennale.org/program/mostre (renders in browser; shows read from the page payload) | 4 | 4 +P | 0 | triennale + arte.it | robots.txt path serves the app (no rules) |
+| 4 | Museo Nazionale Scienza e Tecnologia | museoscienza.org | (Angular app) | n/v: browser-only page | 0 +P | n/v | none | robots.txt path serves the app (no rules) |
+| 5 | Palazzo Reale | palazzorealemilano.it | /mostre/mostre-in-corso | 5 | 5 | 0 | arte.it | allow all |
+| 6 | Pinacoteca di Brera | pinacotecabrera.org | /mostre-ed-eventi/mostre/ | 3 | 2 (1 matches) | **2** | arte.it | Yoast, allow all |
+| 7 | Castello Sforzesco | milanocastello.it | blocked | n/v: 403 | 0 +P | n/v (likely gap) | none | **403 to our bot on robots.txt** (Comune di Milano Azure gateway). Treat as no permission |
+| 8 | Pinacoteca Ambrosiana | ambrosiana.it | /eventi/tutti-gli-eventi/ (type "Mostra") | 2 | 0 | **2** | none | allow all except `/wp-content/immagini-opere/` |
+| 9 | Gallerie d'Italia (Milano) | gallerieditalia.com/it/milano/ | /it/milano/mostre-e-iniziative/ | 3 | 3 | 0 | arte.it | allows listings; disallows ticket and search paths |
+| 10 | Palazzo Citterio | palazzocitterio.org | /mostre-ed-eventi/mostre/ | 3 | 3 (+1 upcoming) +P | 0 | arte.it | Yoast, allow all (same site build as Brera) |
+| 11 | Museo del Novecento | museodelnovecento.org | blocked | n/v: 403 | 1 +P | n/v | arte.it | 403 (Comune gateway) |
+| 12 | Fondazione Prada (+ Osservatorio) | fondazioneprada.org (robots only) | not fetched | n/v (one request only) | 2 + 1 Osservatorio +P | n/v | arte.it; direct "none" | robots allows all but `/wp-admin/`; the site still answers our bot "you have been blocked" on /project/ (sources.ts) |
+| 13 | Pirelli HangarBicocca | pirellihangarbicocca.org | not reached | n/v: timeout (2 tries) | 2 +P | n/v | arte.it | not reached (connection timed out, twice) |
+| 14 | Fabbrica del Vapore | fabbricadelvapore.org | blocked | n/v: 403 | 3 | n/v | arte.it | 403 (Comune gateway) |
+| 15 | GAM | gam-milano.com | blocked | n/v: 403 | 1 +P | n/v | arte.it | 403 (Comune gateway) |
+| 16 | PAC (named gap) | pacmilano.it | /mostre/mostre-in-corso/ | 1 | 1 | 0, **settled** | arte.it | allow all except `/wp-admin/` |
+| 17 | Museo Diocesano | museodiocesano.it | /mostre/ | 3 | 2 +P | **1** | arte.it | allow all except filter query strings |
+| 18 | Museo Poldi Pezzoli | museopoldipezzoli.it | /scopri/mostre-ed-eventi/ | 1 | 1 +P | 0 | arte.it | Yoast, allow all |
+| 19 | Museo Archeologico | museoarcheologicomilano.it | blocked | n/v: 403 | 0 | n/v (likely gap) | none | 403 (Comune gateway) |
+| 20 | ADI Design Museum | adidesignmuseum.org | /mostre/mostre-temporanee/ | 4 | 0 +P | **4** | none | allow all except `/bin/`, `/web/`, `/static/template/` |
+| 21 | Museo Teatrale alla Scala | museoscala.org | /it/mostre.html ("Mostre in corso") | 3 | 0 | **3** | none | allow all except `/api/`, `/web/` |
+| 22 | Villa Necchi Campiglio (FAI) | fondoambiente.it/luoghi/villa-necchi-campiglio | same page | 0 (last show ended 18 Oct) | 0 +P | 0 | arte.it | allow all except `/laravel/`, `/wordpress/` |
+| 23 | Museo Bagatti Valsecchi | museobagattivalsecchi.org | /en/exhibitions (renders in browser; home page links the one show) | 1 | 1 +P | 0 | arte.it | Cloudflare content-signals preamble, no rules or signals set |
+| 24 | Armani/Silos | armanisilos.com | not read | n/v: redirect loop without cookies | 1 | n/v | arte.it | allow all |
+| 25 | Museo della Permanente | lapermanente.it | /category/mostre/ | 3 | 1 | **2** | arte.it | Yoast, allow all |
+| 26 | Fondazione Luigi Rovati | fondazioneluigirovati.org | /it/appuntamenti-e-mostre/mostre/ | 4 | 0 | **4** | none | allow all, `Crawl-delay: 3` |
+| 27 | MUNAF Museo Nazionale di Fotografia (Cinisello Balsamo) | munaf.it | /mostre/ | 2 at the museum (+2 touring elsewhere) | 1 | **1** | arte.it | no standard rules (one `ATmap:` line) |
+| 28 | Palazzo Morando | comune.milano.it | blocked | n/v: 403 | 0 | n/v | none | 403 (Comune gateway) |
+| 29 | Casa Museo Boschi Di Stefano | casamuseoboschidistefano.it | blocked | n/v: 403 | 0 | n/v | none | 403 (Comune gateway) |
+| 30 | Fondazione Giangiacomo Feltrinelli (named gap) | fondazionefeltrinelli.it | home and /i-contenuti/ | 0 physical shows (only online "mostre digitali") | 0 | 0, **settled** | none | Yoast, allow all |
+| 31 | Fondazione Stelline (named gap) | stelline.it | /mostre/mostre-in-corso/ | 0 ("Non ci sono mostre in corso"; closed for works until mid-2027) | 0 | 0, **settled** | none | Yoast, allow all |
+| 32 | Fondazione Arnaldo Pomodoro | fondazionearnaldopomodoro.it | /mostre-eventi/ | 1 | 1 | 0 | arte.it | Yoast, allow all |
+| 33 | MEET Digital Culture Center | meetcenter.it | /it/agenda/ + event page | 1 | 0 | **1** | none | allow all except `/wp-admin/` |
+| 34 | BASE Milano | base.milano.it | /agenda/ (renders in browser) | n/v | 0 (venue listed) | n/v | none | Yoast, allow all |
+| 35 | Fondazione Sozzani | fondazionesozzani.org | not reached | n/v: blocked as malicious by local antivirus; not retried | 0 | n/v | none | not read. Check the domain is clean before anyone adds it |
+| 36 | Fondazione Pirelli | fondazionepirelli.org | not reached | n/v: timeout | 0 | n/v | none | not reached (same as HangarBicocca) |
+| 37 | Fondazione ICA Milano | icamilano.it | /it/mostre | 2 | 0 | **2** | none | Drupal default, listings allowed |
+| 38 | Massimo De Carlo | massimodecarlo.com | /exhibitions (current) | 1 in Milan | 0 | **1** | none | allow all (blocks MJ12bot only) |
+| 39 | Lia Rumma | liarumma.com | /mostre | n/v: HTTP 500 (artaround lists 1) | 0 | n/v | none | no robots.txt (404) |
+| 40 | Giò Marconi | giomarconi.com | /en/exhibitions/current | 1 | 0 (venue exists with 0 shows, see R18) | **1** | none | allow all |
+
+### The five named gaps, settled
+
+- **Gallerie d'Italia:** 3 of 3 current shows are in ArtBeat via arte.it. No
+  gap.
+- **PAC:** 1 of 1 (Sheila Hicks) is in ArtBeat. No gap.
+- **Feltrinelli:** runs no physical temporary shows right now (only online
+  "mostre digitali"). No gap. Keep it on the list in case that changes.
+- **Ambrosiana:** a real gap. 2 current shows, 0 in ArtBeat, about 500,000
+  visits a year. robots.txt allows it. Adapter candidate (R7b).
+- **Stelline:** "no current exhibitions". The venue is closed for works until
+  mid-2027. No gap until it reopens.
+
+### Comune di Milano venues: our bot is blocked
+
+Seven civic venues (Castello Sforzesco, Museo del Novecento, GAM, Fabbrica del
+Vapore, Museo Archeologico, Boschi Di Stefano, and comune.milano.it for
+Palazzo Morando) answer `403 Forbidden` to ArtBeatBot from a Microsoft Azure
+Application Gateway, **robots.txt included**. Palazzo Reale, also civic but on
+its own domain, is open. Together these are some of the busiest venues in the
+city (Castello about 500,000 visits), and ArtBeat has no temporary show at
+Castello, Archeologico, Morando or Boschi Di Stefano. We don't work around
+the block. Options are in R7g.
+
+## Gaps worth an R7 adapter (ranked)
+
+Ranked by missing shows × visits, and only where robots.txt allows. Terms are
+checked by `legal-privacy` before each adapter is written.
+
+| Rank | Venue | Missing today | Why this rank | robots.txt |
+|---|---|---|---|---|
+| 1 | Pinacoteca di Brera + Palazzo Citterio (one WordPress build, likely Braidense too) | 2 (+ 1 stale entry to drop) | >500,000 visits; one adapter covers 2 or 3 venues; also replaces arte.it's stale Olmi row | allow all |
+| 2 | Pinacoteca Ambrosiana | 2 | ~500,000 visits; 0 in ArtBeat | allow all |
+| 3 | Museo Teatrale alla Scala | 3 | major tourist museum; 0 in ArtBeat | allowed (`/api/` off limits) |
+| 4 | ADI Design Museum | 4 | design city; frequent short shows | allowed |
+| 5 | Fondazione Luigi Rovati | 4 | 4 shows, 0 in ArtBeat | allowed, crawl-delay 3 |
+| 6 | Museo della Permanente | 2 | popular shows (Wildlife Photographer) | allow all |
+| 7 | Fondazione ICA Milano | 2 | contemporary; 0 in ArtBeat | allowed |
+| 8 | Museo Diocesano | 1 | 91,000 visits; arte.it misses some shows | allowed |
+
+Not adapter material yet: Comune venues (blocked, R7g), MUDEC and Prada
+(they block us), HangarBicocca and Fondazione Pirelli (timeouts: find out
+whether that's a block before trying again), Museo Scienza, BASE and
+Triennale-style browser-only pages (Playwright can read them, but check
+robots and terms first).
+
+## Galleries (~145 in the partner's list): aggregator candidates
+
+ArtBeat has 7 gallery shows open today (Building Gallery, M77, Tornabuoni,
+BKV Fine Art, AreaB, Studio Del Lauro, Casa Gregotti). artaround.info lists
+**37 current Milan gallery shows** today across about 35 galleries. Only 3 of
+those (Building Gallery, M77, Tornabuoni) are in ArtBeat, so 34 are missing.
+This is the largest single gap,
+but writing one adapter per gallery doesn't scale.
+
+| Aggregator | robots.txt (fetched) | Terms | Lists current Milan gallery shows? | Verdict |
+|---|---|---|---|---|
+| artaround.info | Drupal default: listings allowed (`/search/`, `/admin/` etc. disallowed) | No terms-of-use page found (only privacy and "chi siamo"). It's an independent editorial project with its own texts and installation photos | **Yes.** `/mostre-d-arte-moderna-contemporanea/milano`, 2 pages, 42 rows today, 37 current, with dates and gallery names | Best candidate. Ask `legal-privacy`, and probably the editors themselves, before any adapter. Use facts and links only, never its texts or images |
+| exibart.com | `*` allowed except search; **disallows GPTBot, ClaudeBot, Google-Extended, Amazonbot** | Terms page not found in the home page links | Not as a Milan list. It's a news magazine with show reviews and a national "mostre in città" page | Not a fit. The AI-bot disallow signals intent; leave it alone |
+| museomilano.org | Yoast, allow all | not checked | **No.** It's a directory of museums and works, with no exhibition calendar | Not a show source |
+| luoghidelcontemporaneo.cultura.gov.it | not reached (connection failed twice) | not checked | not verified (MiC map of contemporary spaces, no dates expected) | Retry from another network; likely a venue directory, not a calendar |
+
+## Recurring events (not in the top 40)
+
+Fairs and festivals that bring temporary shows and gallery openings: miart and
+Milano Art Week (April), MIA Photo Fair (spring), Salone del Mobile /
+Fuorisalone and Milano Design Week (April), Milano Drawing Week, AMART
+antiques (November), REA! fair, (un)fair, Museo City, Premio Cairo (October,
+at the Permanente). They're best handled as dated events, not venues.
+Brocantage and Milano Fashion&Jewels are trade fairs and out of scope.
+
+## Proposed roadmap tasks (for `product-manager`)
+
+Added to `ROADMAP.md` as R7a to R7g and R11b:
+
+- **R7a** Grande Brera adapter (Pinacoteca + Citterio + Braidense).
+- **R7b** Ambrosiana adapter.
+- **R7c** Museo Teatrale alla Scala adapter.
+- **R7d** ADI Design Museum adapter.
+- **R7e** Fondazione Luigi Rovati adapter.
+- **R7f** `legal-privacy`: may we use artaround.info for gallery shows (or ask
+  its editors)? If yes, build a facts-only adapter.
+- **R7g** `legal-privacy` + `data-editor`: ask the Comune di Milano
+  (c.mostre@comune.milano.it is public on palazzorealemilano.it) to allow
+  ArtBeatBot, or find an open-data or YesMilano feed for civic shows.
+- **R11b** Re-run this table monthly in `/data-health`, re-counting T4, and
+  ask Regione Lombardia and the Comune for their per-venue visit figures to
+  firm up the ranking.
+
+## Appendix: in-scope venues from the partner's list (cleaned)
+
+250 places in the categories that host temporary shows (Musei, Case Museo,
+Fondazioni, Gallerie, Centri culturali e spazi indipendenti). Duplicates were
+merged (Archeologico, Museo Teatrale alla Scala, Boschi Di Stefano, Casa del
+Manzoni, Triennale, Castiglioni). Names were fixed (Rossana Orlandi, Spazio
+Cabinet, Terzo Paesaggio). Cuccagna and Pantera Studio are split into two
+rows. Tracking parameters (`utm_source=chatgpt.com`, `srsltid`) were removed.
+Rows marked "aggregator link" or "Instagram only" still need the venue's own
+site. **Sites in this appendix are as given in the list. Only the top-40 rows
+above were checked to load.**
+
+**Museo**
+
+| Name | Site | Note |
+|---|---|---|
+| Museo del Novecento | www.museodelnovecento.org |  |
+| Pinacoteca Ambrosiana | www.ambrosiana.it |  |
+| Pinacoteca di Brera | pinacotecabrera.org |  |
+| Palazzo Reale | www.palazzorealemilano.it |  |
+| Museo Civico Archeologico | www.museoarcheologicomilano.it |  |
+| Museo Teatrale alla Scala | www.museoscala.org |  |
+| Casa Museo Boschi Di Stefano | www.casamuseoboschidistefano.it | also fondazioneboschidistefano.it (listed twice) |
+| MUDEC | www.mudec.it |  |
+| Museo Diocesano | museodiocesano.it |  |
+| Museo Bagatti Valsecchi | museobagattivalsecchi.org |  |
+| Museo del Duomo di Milano | www.duomomilano.it/cultura-e-arte/museo-del-duomo |  |
+| Museo del Risorgimento | www.comune.milano.it/web/civiche-raccolte-storiche/museo-del-risorgimento |  |
+| Palazzo Morando | www.comune.milano.it/web/palazzo-morando |  |
+| GAM - Galleria d’Arte Moderna | www.gam-milano.com |  |
+| Triennale Milano | triennale.org |  |
+| Pinacoteca Castello Sforzesco | www.milanocastello.it/i-musei/pinacoteca |  |
+| Museo d’Arte e Scienza | www.museoartescienza.com |  |
+| Pirelli HangarBicocca | pirellihangarbicocca.org |  |
+| Museo d’Arte Antica - Castello Sforzesco | www.milanocastello.it/i-musei/museo-d-arte-antica-e-armeria |  |
+| Museo Popoli e Culture | museopopolieculture.it |  |
+| Gallerie d’Italia | gallerieditalia.com/it/milano |  |
+| Museo Martinitt e Stelline | museomartinittestelline.it |  |
+| ADI Design Museum | www.adidesignmuseum.org |  |
+| Museo del Cenacolo Vinciano | cenacolovinciano.org |  |
+| MUNAF Museo Nazionale di Fotografia | munaf.it | Cinisello Balsamo |
+| Museo Francesco Messina ex Chiesa di San Sisto al Carrobbio | www.studiomuseofrancescomessina.it |  |
+| Mediateca Santa Teresa | www.arte.it/guida-arte/milano/in-citta/libreria/mediateca-santa-teresa-1466 | aggregator link; own site not in list |
+| Istituto Svizzero | www.istitutosvizzero.it/it |  |
+
+**Casa museo**
+
+| Name | Site | Note |
+|---|---|---|
+| Villa Necchi Campiglio | fondoambiente.it/luoghi/villa-necchi-campiglio |  |
+| Casa del Manzoni | www.casadelmanzoni.it | listed twice |
+| Museo Poldi Pezzoli | museopoldipezzoli.it |  |
+| Museo Mangini Bonomi | www.museomanginibonomi.it |  |
+| Casa delle Arti - Spazio Alda Merini (via Magolfa 30) | www.spazioaldamerini.com |  |
+| Fondazione Achille Castiglioni (Studio Museo) | www.fondazioneachillecastiglioni.it | listed twice |
+| Casa Gregotti | casagregotti.com |  |
+
+**Fondazione/archivio**
+
+| Name | Site | Note |
+|---|---|---|
+| Fondazione Stelline | stelline.it |  |
+| Memoriale della Shoah | memorialeshoah.it |  |
+| Fondazione Marconi | www.fondazionemarconi.org/en |  |
+| Fondazione Arnaldo Pomodoro | www.fondazionearnaldopomodoro.it |  |
+| Fondazione Giangiacomo Feltrinelli | fondazionefeltrinelli.it |  |
+| Fondazione Adolfo Pini | fondazionepini.it |  |
+| Fondazione Mudima | www.mudima.net |  |
+| Fondazione Prada | www.fondazioneprada.org |  |
+| Fondazione Nicola Trussardi | www.fondazionenicolatrussardi.com/en |  |
+| Fondazione Sozzani | fondazionesozzani.org/it |  |
+| Fondazione ICA Milano | www.icamilano.it |  |
+| Fondazione Luigi Rovati | www.fondazioneluigirovati.org/it |  |
+| Fondazione Galleria Milano | www.fondazionegalleriamilano.it |  |
+| Fondazione Antonio Mazzotta | www.museionline.info/musei/fondazione-antonio-mazzotta | aggregator link; own site not in list |
+| Fondazione Corriere della Sera | www.fondazionecorriere.corriere.it |  |
+| Fondazione Pirelli | www.fondazionepirelli.org/it |  |
+| Fondazione Forma per la Fotografia | museomilano.org/museo/fondazione-forma-per-la-fotografia | aggregator link; own site not in list |
+| Fondazione Franco Albini | www.fondazionefrancoalbini.com |  |
+| Fondazione Studio Museo Vico Magistretti | www.vicomagistretti.it/it/homepage |  |
+| Fondazione Aem | fondazioneaem.it |  |
+| Fondazione Villa Mirabello | fondazionevillamirabello.it |  |
+| OPOS | opos.it |  |
+| Fondazione Luciana Matalon | www.fondazionematalon.org |  |
+| Fondazione Elpis | fondazioneelpis.org |  |
+| Archivio Vincenzo Agnetti | www.vincenzoagnetti.com |  |
+| Gabinetto dei Disegni del Castello Sforzesco | www.milanocastello.it/gli-archivi-e-le-biblioteche/gabinetto-dei-disegni |  |
+| Fondazione Terzoluogo | terzoluogo.org |  |
+| PAC Milano | www.pacmilano.it |  |
+| Museo della Permanente | www.lapermanente.it/en |  |
+| Archivio Storico Civico e Biblioteca Trivulziana | www.milanocastello.it/gli-archivi-e-le-biblioteche/archivio-storico-civico-e-biblioteca-trivulziana |  |
+| Fototeca Storica Nazionale Ando Gilardi | archivio.fototeca-gilardi.com/home |  |
+| Archivio Piero Bottoni | www.archiviobottoni.polimi.it |  |
+| Archivio Aldo Mondino | www.aldomondino.it |  |
+| Archivio Bonalumi | www.archiviobonalumi.com |  |
+| Fondazione Enrico Castellani | www.fondazioneenricocastellani.it/fondazione/archivio |  |
+| Fondazione Lucio Fontana | www.fondazioneluciofontana.it/en |  |
+| Fondazione Fausto Melotti | www.fondazionefaustomelotti.org/it/fondazione |  |
+| Archivio Storico Ricordi | www.archivioricordi.com/en |  |
+| Fondazione Marcello Morandini | www.fondazionemarcellomorandini.com/collezione |  |
+| Fondazione Cariplo - MEET Digital Arts Center | www.meetcenter.it/en |  |
+
+**Galleria**
+
+| Name | Site | Note |
+|---|---|---|
+| 29 Arts In Progress gallery | 29artsinprogress.com |  |
+| A arte Invernizzi | aarteinvernizzi.it |  |
+| A.MORE | www.a-more.gallery |  |
+| ABC–ARTE ONE OF | www.abc-arte.com |  |
+| Aa29 Project Room | aa29.it |  |
+| Alessandro Albanese via Stoppani | alessandroalbanese.it |  |
+| Amy d Arte Spazio | www.amyd.it |  |
+| Antonia Jannone | antoniajannone.it |  |
+| Antonio Battaglia | galleriaantoniobattaglia.com |  |
+| Antonio Colombo | colomboarte.com |  |
+| Area 35 Art Gallery | area35artgallery.com |  |
+| Area B | areab.org |  |
+| ArtNoble | artnoble.it |  |
+| Arte Cortina | www.artaround.info/gallerie/arte-cortina/milano/731 | aggregator link; own site not in list |
+| BKV Fine Art | bkvfineart.com |  |
+| Babs Art Gallery | babsartgallery.it |  |
+| Barbara Frigerio | barbarafrigeriogallery.com |  |
+| Boccanera | boccaneragallery.com |  |
+| Building Gallery | building-gallery.com |  |
+| C+N Gallery Canepaneri | www.canepaneri.com/it/index.html |  |
+| Ca' di Fra' | cadifra.weebly.com |  |
+| Cadogan Gallery | cadogangallery.com |  |
+| Candy Snake Gallery | candysnakegallery.com |  |
+| Cardi | cardigallery.com |  |
+| Carlocinque gallery | carlocinquegallery.com |  |
+| Cassina Projects | cassinaprojects.com |  |
+| Castiglioni | castiglionifinearts.com |  |
+| Christian Stein | galleriachristianstein.it |  |
+| Ciaccia Levi | ciaccialevi.com |  |
+| Clima | climagallery.com |  |
+| Consonni Radziszewski | www.artaround.info/gallerie/consonni-radziszewski/milano/13881 | aggregator link; own site not in list |
+| Cortesi gallery | cortesigallery.com |  |
+| Dellupi Arte | dellupi.com |  |
+| Dep Art | depart.it |  |
+| Design gallery Milano | www.designgallerymilano.com |  |
+| Eastcontemporary | www.east-contemporary.org |  |
+| Eduardo Secci contemporary via Zenale | eduardosecci.com |  |
+| Era Gallery | eragallery.it |  |
+| FL Gallery (Wizard) | wizardgallery.com |  |
+| Fanta–MLN | fanta-mln.it |  |
+| Federico Rui | federicorui.com |  |
+| Federico Vavassori | federicovavassori.com |  |
+| Francesca Minini | francescaminini.it |  |
+| Francesco Pantaleone | fpac.it |  |
+| Gaburro Boxart | galleriagaburro.com |  |
+| Galera San Soda | www.exibart.com/museo-galleria-arte/galera-san-soda | aggregator link; own site not in list |
+| Galerie Gregor Staiger | galerie.gregorstaiger.com |  |
+| Galleria 10 A.M. Art | 10amart.it |  |
+| Galleria Photology | www.photology.com |  |
+| Galleria 70 | galleria70.eu |  |
+| Galleria Clivio | galleriaclivio.it |  |
+| Galleria Conceptual | www.conceptualfinearts.com/cfa/it |  |
+| Galleria Fumagalli | galleriafumagalli.com |  |
+| Galleria Giampaolo Abbondio | giampaoloabbondio.com |  |
+| Galleria Gracis | galleriagracis.com |  |
+| Galleria Il Milione | galleriailmilione.it |  |
+| Galleria Rubin | galleriarubin.com |  |
+| Galleria Six | galleriasix.it |  |
+| Galleria Tonelli | galleriatonelli.it |  |
+| Galleria d'Arte Frediano Farsetti | galleriafredianofarsetti.it |  |
+| Giovanni Bonelli | galleriagiovannibonelli.com |  |
+| Giò Marconi | giomarconi.com |  |
+| Gluck 50 | www.instagram.com/gluck50_milano | Instagram only |
+| Il Mappamondo | ilmappamondo.com |  |
+| Ipercubo Nuova sede | ipercubo.eu |  |
+| Kaufmann Repetto | kaufmannrepetto.com |  |
+| LIS10gallery | lis10gallery.com |  |
+| LUPO Gallery | lupo.gallery |  |
+| Lattuada Studio | www.lattuadagallery.com/it |  |
+| Le Case d'Arte | lecasedarte.com |  |
+| Lia Rumma | liarumma.com |  |
+| Loom gallery | loomgallery.com |  |
+| Lorenzelli Arte | lorenzelliarte.com |  |
+| Luca Tommasi Project Room | www.lucatommasi.it |  |
+| M77 | m77gallery.com |  |
+| MATTA | mattamatta.it |  |
+| ML Fine Art – Matteo Lampertico | mlfineart.com |  |
+| Maab gallery | maabgallery.com |  |
+| Marcorossi artecontemporanea | marcorossiartecontemporanea.net |  |
+| Martina Simeti | martinasimeti.com |  |
+| Massimo De Carlo | massimodecarlo.com |  |
+| Mazzoleni Milano | mazzoleniart.com |  |
+| Menhir | menhirarte.com |  |
+| Mimmo Scognamiglio | mimmoscognamiglio.com |  |
+| Monica De Cardenas | monicadecardenas.com |  |
+| Monopoli | galleriamonopoli.com |  |
+| Montrasio Arte | montrasioarte.it |  |
+| NOVO – Milano | www.artaround.info/gallerie/novo-%E2%80%93-milano/milano/9236 | aggregator link; own site not in list |
+| Nashira Gallery | nashiragallery.com |  |
+| Ncontemporary | ncontemporary.com |  |
+| Nilufar | nilufar.com |  |
+| Nowhere gallery | www.artaround.info/gallerie/nowhere-gallery/milano/768 | aggregator link; own site not in list |
+| Nuova galleria Morone | nuovagalleriamorone.com |  |
+| Officine Saffi | officinesaffi.org |  |
+| Officine dell'immagine | officinedellimmagine.com |  |
+| Osart gallery | osartgallery.com |  |
+| Other Size Gallery | workness.it/en/services/other-size-gallery-art-culture-events | aggregator link; own site not in list |
+| Otto Zoo | ottozoo.com |  |
+| Patricia Armocida | galleriapatriciaarmocida.com |  |
+| Paula Seegy Gallery | paulaseegygallery.com |  |
+| Peres Projects | peresprojects.com |  |
+| Plain Gallery | www.artaround.info/gallerie/plain-gallery/milano/9688 | aggregator link; own site not in list |
+| Poggiali | galleriapoggiali.com |  |
+| Primo Marella | primomarellagallery.com |  |
+| Progettoarte Elm | progettoarte-elm.com |  |
+| Prometeo gallery | prometeogallery.com |  |
+| Raffaella Cortese | raffaellacortese.com |  |
+| Raffaella De Chirico Via Monte di Pietà | dechiricogalleriadarte.com |  |
+| Raucci/Santamaria Studio Project | www.instagram.com/galleriarauccisantamaria | Instagram only |
+| Renata Fabbri | renatafabbri.it |  |
+| Ribot | ribotgallery.com |  |
+| Riccardo Crespi | riccardocrespi.com |  |
+| Rita Urso-Artopia | artopiagallery.net |  |
+| Robilant+Voena | robilantvoena.com |  |
+| Salamon Fine Art | salamonfineart.com |  |
+| Scaramouche loves Aline | scaramouchegallery.com |  |
+| Schiavo Zoppelli gallery | schiavozoppelli.com |  |
+| Secci - Milano via Olmetto | seccigallery.com |  |
+| Studio Gariboldi | studiogariboldi.com |  |
+| Studio Guastalla Arte Moderna e Contemporanea | guastalla.com |  |
+| Studio Visconti | www.artaround.info/gallerie/studio-visconti/milano/780 | aggregator link; own site not in list |
+| Studio d'arte Cannaviello | cannaviello.net |  |
+| Studiolo Project | studioloproject.com |  |
+| Tega | galleriatega.it |  |
+| Tempesta gallery | tempestagallery.com/it |  |
+| Thaddaeus Ropac | ropac.net |  |
+| The Flat - Massimo Carasi | theflatbymassimocarasi.it |  |
+| The Lone T | www.artaround.info/gallerie/lone-t/milano/2516 | aggregator link; own site not in list |
+| Theca gallery | www.theca.gallery |  |
+| Tommaso Calabro | www.tommasocalabro.com |  |
+| Tornabuoni Arte | tornabuoniart.com |  |
+| Twenty 14 | www.twenty14contemporary.com/projects |  |
+| Viasaterna | viasaterna.it |  |
+| Vistamare | vistamare.com |  |
+| Wunderkammern | www.wunderkammern.art/ita |  |
+| Galleria Zero | galleriazero.it |  |
+| Pananti Atelier | atelier.pananti.com |  |
+| Galleria Rossana Orlandi | www.rossanaorlandi.com |  |
+| Galleria Luisa delle piane | www.gallerialuisadellepiane.it |  |
+| Galleria Michela Cattai Art + Design | www.michelacattai.it |  |
+| Galleria Rossella Colombari | www.galleriarossellacolombari.com |  |
+| Dimoregallery | www.dimoregallery.com |  |
+| Moiré Gallery | www.moiregallery.com |  |
+| Oxilia Gallery | www.oxiliagallery.com |  |
+| ATTERRAGE Gallery | www.instagram.com/atterragegallery | Instagram only |
+
+**Centro/spazio indipendente**
+
+| Name | Site | Note |
+|---|---|---|
+| Viafarini | viafarini.org |  |
+| Casa degli artisti | www.casadegliartisti.org |  |
+| BASE Milano | base.milano.it/residenze |  |
+| Residenza Open Care | opencare.it/it/residenza-per-artisti |  |
+| Fabbrica del Vapore | www.fabbricadelvapore.org |  |
+| MASADA MILANO centro culturale | www.masadamilano.it |  |
+| Assab One | www.assab-one.org |  |
+| Careof sede: Fabbrica del Vapore | careof.org |  |
+| OPA | www.opaopaopa.it |  |
+| FM Centro per l’Arte Contemporanea | www.fmcca.it/en |  |
+| ORDET | www.ordet.org |  |
+| Zona K Associazione Culturale | www.zonak.it |  |
+| Terzo Paesaggio - Padiglione Chiaravalle | terzopaesaggio.org |  |
+| Mare Culturale Urbano | maremilano.org |  |
+| Cascina Cuccagna | www.cuccagna.org |  |
+| Pantera Studio | www.panterastudio.it |  |
+| Aedicola Lambrate | www.instagram.com/aedicola_lambrate | Instagram only |
+| Fucine Vulcano | www.fucinevulcano.org |  |
+| Fondazione CASVA | www.fondazioneamicidelcasva.it |  |
+| Raccolta delle Stampe Achille Bertarelli | www.milanocastello.it/gli-archivi-e-le-biblioteche/raccolta-delle-stampe-achille-bertarelli |  |
+| Stecca3 | www.lastecca.org |  |
+| MARS Milan Artist Run Space | luoghidelcontemporaneo.cultura.gov.it/esplora/mars-milan-artist-run-space | aggregator link; own site not in list |
+| FuturDome | www.futurdome.org |  |
+| Spazio Cabinet | www.spaziocabinet.com |  |
+| CURRENT | www.currentproject.it/about.html |  |
+| Pelagica | www.pelagica.org |  |
+| Spazio Nour | www.spazionour.com |  |
+| Spazio Serra | www.spazioserra.org |  |
+| Settantaventidue | www.settantaventidue.net |  |
+| Spazio Maiocchi | www.spaziomaiocchi.com |  |

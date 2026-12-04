@@ -2,6 +2,18 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "server",
+      "runtimeExecutable": "npm.cmd",
+      "runtimeArgs": ["--prefix", "server", "run", "dev"],
+      "port": 3001
+    },
+    {
+      "name": "client",
+      "runtimeExecutable": "npm.cmd",
+      "runtimeArgs": ["--prefix", "client", "run", "dev", "--", "--port", "5173", "--strictPort"],
+      "port": 5173
+    },
+    {
       "name": "client-prod-api",
       "runtimeExecutable": "npm.cmd",
       "runtimeArgs": ["--prefix", "client", "run", "dev", "--", "--mode", "prodapi", "--port", "5173", "--strictPort"],

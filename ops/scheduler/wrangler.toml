@@ -1,0 +1,19 @@
+# Cloudflare Worker that starts the scheduled GitHub workflows on time.
+# See src/index.ts for why, and DEPLOY.md §6 for the one-time setup.
+name = "artbeat-scheduler"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# No HTTP endpoint: this Worker only runs on cron.
+workers_dev = false
+preview_urls = false
+
+[triggers]
+# UTC. Keep in sync with WORKFLOW_FOR_CRON in src/index.ts (a test checks).
+crons = ["*/30 * * * *", "15 4 * * *"]
+
+[vars]
+GITHUB_REPO = "JimmyGla/artbeat"
+
+# Secret, set in the dashboard or with `npx wrangler secret put GITHUB_TOKEN`:
+#   GITHUB_TOKEN — fine-grained token, this repo only, Actions: read and write.

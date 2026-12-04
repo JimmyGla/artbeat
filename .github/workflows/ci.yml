@@ -99,6 +99,37 @@ jobs:
         if: always()
         run: docker logs api || true
 
+  # The Cloudflare Worker that starts the scheduled workflows on time. The
+  # dry run bundles it exactly as a deploy would, without uploading anything.
+  scheduler:
+    name: scheduler — typecheck + tests + bundle
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ops/scheduler
+    steps:
+      - uses: actions/checkout@v4
+
+      # Node 22, not 20 like the other jobs: wrangler 4 refuses to run on
+      # anything older than 22.12. Node 22 still ships npm 10, which made the
+      # lockfile.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ops/scheduler/package-lock.json
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Bundle (dry run)
+        run: npx wrangler deploy --dry-run --outdir dist
+
   client:
     name: client — typecheck + lint + tests + build
     runs-on: ubuntu-latest
