@@ -180,7 +180,91 @@ Application Gateway, **robots.txt included**. Palazzo Reale, also civic but on
 its own domain, is open. Together these are some of the busiest venues in the
 city (Castello about 500,000 visits), and ArtBeat has no temporary show at
 Castello, Archeologico, Morando or Boschi Di Stefano. We don't work around
-the block. Options are in R7g.
+the block. What we found and the route chosen: "R7g: civic sources" below.
+
+## R7g: civic sources (checked 2026-12-04)
+
+Owner: `data-editor`, for `legal-privacy` to confirm. Research only, no
+scraper code. Every request below was made with our honest `USER_AGENT`
+(`ArtBeatBot/1.0`), 1.5 to 2 s apart. No browser, no other user agent, no
+proxy, and nothing on a host that blocks us.
+
+**Verdict: no permitted source for now. Request drafted, not sent**
+(`company/legal/R7g-comune-milano-request.md`, to `c.mostre@comune.milano.it`).
+arte.it stays the only route for civic shows, and it doesn't cover
+Castello, Archeologico, Morando or Boschi Di Stefano.
+
+### What was checked
+
+| Route | Reachable by our bot? | What it has | Licence / terms | Verdict |
+|---|---|---|---|---|
+| Civic museum sites (milanocastello.it, museodelnovecento.org, gam-milano.com, fabbricadelvapore.org, museoarcheologicomilano.it, casamuseoboschidistefano.it, comune.milano.it incl. `/eventi`) | **No.** `403`, `Server: Microsoft-Azure-Application-Gateway/v2`, robots.txt included (re-checked today; same as R11). planetariodimilano.it is behind the same gateway | n/v | n/v (can't read the terms either) | Blocked. Ask (drafted) |
+| **dati.comune.milano.it**, Comune open-data portal (CKAN) | Web pages and robots.txt: **403** (same gateway). CKAN API (`/api/3/action/package_search`): **200** | All **2,624** datasets searched by title and description (mostre, esposizioni, eventi, palinsesto, agenda, calendario, Castello, Novecento, Vapore...). **No exhibitions or events calendar.** Museum datasets are statistics or collections only: visitors per museum up to 2017 (`ds575`, frequency "never"), Milano Musei Card (`ds2727`), works and finds in civic museums (`ds617`, `ds609`). The only events set is Milano Digital Week 2023 (`ds2468`) | CC BY 4.0 / CC0 per dataset | **No dataset to use.** Even if one appears, robots.txt is unreadable (403) on that host, so `legal-privacy` must say whether the API counts as permitted before we use it |
+| **dati.lombardia.it**, Regione open data (Socrata) | **Yes** (200). robots.txt: `*` with `Crawl-delay: 1`, only `/browse?...` filter pages disallowed | Catalog API searched (mostre, eventi, musei, esposizioni, manifestazioni, turismo). Event sets exist only for small comuni (Bianzano, Pavia 2019, Barzio...) and Villa Monastero (Lecco). **Nothing for Milan exhibitions.** Useful as venue registries only: "Musei riconosciuti da Regione Lombardia" (`3syc-54zf`), "CITTA METROPOLITANA MILANO - Musei riconosciuti" (`seen-dpws`), "Beni culturali siti nel Comune di Milano" (`c23i-gtvh`) | Mostly CC0 | No show data |
+| **E015** (`e015.regione.lombardia.it`, Regione's API catalog) | **Yes** (200). robots.txt allows all | ~165 APIs across 14 catalog pages. No Comune di Milano or YesMilano API. **"EDT - Eventi in Lombardia v2.1"** (Regione Lombardia's tourism events API, `api-detail?id=376`) says it is "richiedibile unicamente da enti pubblici e DMO" | Restricted | **Not open to us** (we're neither a public body nor a DMO). Milan-related APIs are other organisations' event feeds (MIND, MiCo) |
+| **YesMilano** (`www.yesmilano.it`, Milano&Partners for the Comune) | **No.** `403` on `/`, `/robots.txt`, `/sitemap.xml`, `/rss.xml`, `/jsonapi`, `/eventi`, `/en/events`, same Azure gateway | n/v | Terms not readable as our bot; not found by web search | Blocked. Search results also show a `yesmilano-test.ecaas.comune.milano.it` host. It's a test site, **not** a sanctioned route, and we didn't touch it |
+| museicivici feeds | `museicivicimilano.it` and `museicivici.comune.milano.it` don't resolve (DNS) | none | n/a | No such feed |
+| milanocastello.it feeds | 403 (whole host) | n/v | n/v | Blocked |
+| palazzorealemilano.it | **Yes** (200), robots allow all | `/mostre/mostre-in-corso` page and `/sitemap.xml`. `/feed` and `/rss.xml` are 404. Lists only Palazzo Reale's own shows. Publishes `c.mostre@comune.milano.it` | n/a | Palazzo Reale only (already 5 of 5 via arte.it). Source of the contact address |
+| arte.it (existing source) | Yes, robots allow all | See per-venue table | as R11 | Covers 4 civic venues. See below |
+
+### Does arte.it carry these venues' shows, and does ArtBeat drop any?
+
+The arte.it Milan listing (`/calendario-arte/milano`, fetched today) was
+compared with the production API (`/api/cities/milan/exhibitions`, 83 entries
+today). For every civic venue, **ArtBeat lists exactly what arte.it lists:
+reconcile drops nothing.** The gap is upstream: arte.it carries nothing for
+Castello, Archeologico, Morando or Boschi Di Stefano.
+
+### Per-venue table: what each route covers
+
+"Opens/known" comes from web search results, not the venue's own site
+(blocked), so it is **unverified**.
+
+| Venue | Own site | dati.comune | dati.lombardia | E015 / EDT | YesMilano | arte.it today | ArtBeat today (temporary) | Opens/known (unverified) |
+|---|---|---|---|---|---|---|---|---|
+| Castello Sforzesco | 403 | no shows | venue only | closed to us | 403 | 0 | 0 (+P) | Enrico Cattaneo retrospective, 11 Dec 2026 to 2 May 2027 (finestresullarte.info). Not on arte.it yet |
+| Museo del Novecento | 403 | no shows | venue only | closed to us | 403 | 1 | 1 (+P), Tommaso Trini | n/v |
+| GAM | 403 | no shows | venue only | closed to us | 403 | 1 | 1 (+P), Shilpa Gupta | n/v |
+| Fabbrica del Vapore | 403 | no shows | no | closed to us | 403 | 3 | 3 | n/v |
+| Museo Archeologico | 403 | no shows (finds dataset only) | venue only | closed to us | 403 | 0 | 0 | none found |
+| Palazzo Morando | 403 (comune.milano.it) | no shows | venue only | closed to us | 403 | 0 | 0 | none found. Last show seen ("Fata Morgana") ended 4 Jan 2026 |
+| Casa Museo Boschi Di Stefano | 403 | no shows | venue only | closed to us | 403 | 0 | 0 | none found |
+| Palazzo Reale (control) | **200** | no shows | venue only | closed to us | 403 | 5 | 5 | covered |
+| Acquario Civico / Storia Naturale | robots 200 (not used) | no shows | venue only | closed to us | 403 | 1 | 1 | covered via arte.it |
+| PAC | 200 (aruba) | no shows | venue only | closed to us | 403 | 1 | 1 | covered via arte.it |
+
+So the "likely gap" in R11 is smaller than feared right now. Searches found
+no current show at Archeologico, Morando or Boschi, and Castello's next show
+opens on 11 Dec. But we can't **see** any of these four, so the next show at
+each will also be missed unless arte.it picks it up.
+
+### Route chosen
+
+1. **Now:** keep arte.it. Nothing changes in the scraper. No R7h: there is no
+   permitted feed to build an adapter for.
+2. **Ask** (drafted, CEO sends): the Comune's exhibitions office
+   (`c.mostre@comune.milano.it`, public on palazzorealemilano.it), asking
+   them to forward it to the museum-sites team and the open-data portal
+   (Direzione Innovazione Tecnologica e Digitale runs dati.comune.milano.it).
+   We ask either to allow ArtBeatBot on the "mostre in corso" pages, or to
+   publish the civic exhibitions calendar as open data (CC BY 4.0). If they
+   allow the bot, add per-venue adapter tasks. If they publish a dataset, add
+   R7h (CKAN adapter).
+3. **Meanwhile (manual, optional):** for each new civic show that arte.it
+   misses (first one: Castello, Cattaneo, 11 Dec), the CEO could tell arte.it
+   or add it by hand from the Comune's press release. Unknown hours stay
+   unknown.
+
+### Not verified
+
+- The civic sites' own current-show lists and their terms (403).
+- YesMilano's terms of use and whether it offers a partner feed (403; not
+  found by search). Its privacy notice gives `info@yesmilano.it`, seen only
+  in a search result.
+- An open-data office mailbox for dati.comune.milano.it: its contact page is
+  403 to our bot. A person has to look it up in a browser.
+- The Cattaneo dates (one secondary source).
 
 ## Gaps worth an R7 adapter (ranked)
 
