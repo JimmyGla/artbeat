@@ -47,15 +47,6 @@ _Last rewritten: 2026-11-28 (week 48); watch list refreshed 2026-11-29._
    R3 and R9 are merged; these two are what stand between us and M1 (14 Dec).
    · **Default:** M1 slips. · 10 min each.
 
-## Product decision (2026-12-04, from the designer's review of the live app)
-
-**A. Let people save shows without an account?** Today the heart sends a new visitor to `/login`. For a first visit that is the biggest drop-off we can see by eye (we have no measured number: T2 and T3 are still "unknown").
-- Option 1: keep saving behind login (nothing to build; hearts stay rare).
-- Option 2: **local-first saves**: the heart works at once and stores the list on the device; sign-in becomes optional and later syncs the list. Needs no new service and collects nothing new, so the telemetry privacy boundary is unchanged; `legal-privacy` reviews the PR. Risk: a cleared browser loses the list until the user signs in.
-- Recommend: **Option 2.** It makes "closing soon" reminders (R10) usable on first visit and fits "real users, minimal friction".
-- **Default (if you say nothing by Mon 8 Dec):** Option 2; the team builds R41 after R14 (~1 session for local saves, sync is a later task).
-- 2 min to answer.
-
 ## Being watched (no action yet)
 
 - **Nightly data refresh (R1):** done. Scheduled runs #66, #68 and #70
@@ -66,6 +57,7 @@ _Last rewritten: 2026-11-28 (week 48); watch list refreshed 2026-11-29._
 
 ## Answered
 
+- 2026-12-04 — Save shows without an account (decision A): yes, local-first saves; sign-in sync later (R41).
 - 2026-11-27 — Charter targets T1–T5: confirmed as proposed.
 - 2026-11-27 — Web host: Cloudflare Pages.
 - 2026-11-27 — Merge the `agent-team` PR and create the routines: done (PR #6, five routines live).

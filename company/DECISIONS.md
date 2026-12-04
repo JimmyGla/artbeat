@@ -3,6 +3,16 @@
 Newest first. One entry per decision: date, decision, why, who decided. Agents
 append here when the CEO answers something in `CEO_INBOX.md`.
 
+## 2026-12-04 — Save shows without an account
+
+- **Decision:** the heart works with no account: saved shows are stored on
+  the device (local-first). Sign-in becomes optional and later syncs the
+  list. Built as R41 after R14.
+- **Why:** sending a first-time visitor to `/login` is the biggest visible
+  drop-off, and "closing soon" reminders (R10) should work on a first visit.
+  Nothing new is collected, so the telemetry privacy boundary is unchanged.
+- **Decided by:** CEO.
+
 ## 2026-11-27 — Fast plan: web launch by 14 Dec
 
 - **Decision:** web launch (M1) by 2026-12-14, user targets (T2, T3) by late
