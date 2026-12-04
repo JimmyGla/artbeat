@@ -3,6 +3,33 @@
 Newest first. One entry per decision: date, decision, why, who decided. Agents
 append here when the CEO answers something in `CEO_INBOX.md`.
 
+## 2026-12-04 — Every place on the master list goes into ArtBeat
+
+- **Decision:** CEO, in their words: "if artbeat is missing something that's in
+  my gf's list then artbeat should be made to have it." The list is committed
+  verbatim as `company/luoghi.md` ("the master list": 387 lines, about 400
+  Milan places in 11 sections). Everything on it ends up in ArtBeat.
+- **What it means:**
+  - ArtBeat's scope is now **dated shows and the permanent art places of
+    Milan**: museums, house museums, foundations, galleries, independent
+    spaces, churches with art, architecture, public art, street art, shops with
+    artworks. Fairs and prizes become dated events when their dates are
+    published. Until now the product was a map of exhibitions only.
+  - `company/master-list-tracking.md` tracks every row (in ArtBeat / planned /
+    blocked / duplicate). Duplicates are merged, never dropped.
+  - Roadmap tasks R20 to R33 build it. Places are **venue records** (new kinds
+    `PUBLIC_ART` and `ARCHITECTURE`), not `PERMANENT` shows, so they cannot
+    flood What's on; the map gets a places layer after launch (R24, R25).
+  - **Sequencing:** the 14 Dec launch (M1) is not moved. Before it: only the
+    invisible schema change (R20) and the seeder with the 17 museums and house
+    museums (R21), plus wave-1 data (R22, R23) if capacity allows. After it:
+    the places layer, then galleries, churches, architecture, public art,
+    fairs.
+  - Charter wording ("decide which exhibition to see") no longer covers this;
+    the edit is proposed in `CEO_INBOX.md` (#8). The charter targets (T1 to T5)
+    are unchanged: T4 still counts current shows at the 40 top venues.
+- **Decided by:** CEO.
+
 ## 2026-11-27 — Fast plan: web launch by 14 Dec
 
 - **Decision:** web launch (M1) by 2026-12-14, user targets (T2, T3) by late

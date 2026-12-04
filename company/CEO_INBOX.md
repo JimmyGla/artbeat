@@ -47,6 +47,25 @@ _Last rewritten: 2026-11-28 (week 48); watch list refreshed 2026-11-29._
    R3 and R9 are merged; these two are what stand between us and M1 (14 Dec).
    · **Default:** M1 slips. · 10 min each.
 
+8. **(2026-12-04) Charter wording after the master-list decision.** The
+   charter's mission says "decide which exhibition to see this week"; ArtBeat
+   now also holds permanent places (churches, architecture, public art...).
+   · Proposed edit to `CHARTER.md` Mission: "Be the app people in Milan open to
+   decide what art to see: which exhibition this week, and which museums,
+   galleries, churches and public works are worth a visit." Targets T1 to T5
+   unchanged. (`CLAUDE.md`'s first line, "Map of art exhibitions in Milan",
+   would follow.)
+   · Recommend: approve.
+   · **Default:** the charter keeps its old wording; the plan in `ROADMAP.md`
+   still runs. · 2 min.
+9. **(2026-12-04) Metro-area rule (R33).** A few master-list places are just
+   outside Milan: MUNAF (Cinisello Balsamo), Museo dei Giovani Artisti
+   (Idroscalo), and fairs at Rho (Salone del Mobile) and Novegro (Brocantage).
+   · Recommend: Milan comune only for places; fairs marketed as Milan events
+   are listed with their real venue.
+   · **Default:** as recommended; those rows stay `blocked` in
+   `master-list-tracking.md` until you say otherwise. · 1 min.
+
 ## Being watched (no action yet)
 
 - **Nightly data refresh (R1):** done. Scheduled runs #66, #68 and #70
