@@ -1,5 +1,6 @@
 import { VenueKind } from '@prisma/client'
 import type { ResolvedVenue } from './venues'
+import { readAmbrosianaListing, readAmbrosianaDetail } from './ambrosiana'
 
 /**
  * One entry per source, with its own selectors.
@@ -26,11 +27,37 @@ export interface SourceDetailHints {
   price?: string[]
 }
 
+/** Facts a source's own page states about one show, read without a browser. */
+export interface PageFacts {
+  title?: string
+  start?: Date
+  end?: Date
+}
+
+/** One show a listing page links to, with whatever the listing says about it. */
+export interface ListingItem extends PageFacts {
+  url: string
+}
+
 export interface Source {
   label: string
   url: string
   /** Matches detail-page URLs on the listing page. */
   linkRe: RegExp
+  /**
+   * Pick the shows from the listing's server HTML, instead of taking every
+   * link that matches `linkRe`. For listings that mix shows with concerts,
+   * talks and tours under the same URL pattern, where only the listing says
+   * which is which. Pure, so it is tested on a saved page. `linkRe` still
+   * applies to what it returns.
+   */
+  readListing?: (html: string) => ListingItem[]
+  /**
+   * Read a detail page's server HTML. Return null when the page is not a show;
+   * facts it returns win over the generic extractors. Dates from the listing
+   * win over dates from here.
+   */
+  readDetail?: (html: string) => PageFacts | null
   /** Single-venue sites: every listing belongs to this venue. */
   venue?: ResolvedVenue
   /** Per-site selector hints; the generic extractors are the fallback. */
@@ -53,6 +80,11 @@ export interface Source {
 // so the venue is known without resolving anything.
 const TRIENNALE_VENUE: ResolvedVenue = {
   name: 'Triennale Milano', address: 'Viale Alemagna 6, 20121 Milano', type: VenueKind.MUSEUM,
+}
+// Name and address as venues.ts has them, so arte.it's copy of a show lands
+// on the same venue row and reconcile can merge the two.
+const AMBROSIANA_VENUE: ResolvedVenue = {
+  name: 'Pinacoteca Ambrosiana', address: 'Piazza Pio XI 2, 20123 Milano', type: VenueKind.MUSEUM,
 }
 
 export const SOURCES: Source[] = [
@@ -105,6 +137,37 @@ export const SOURCES: Source[] = [
       // Never the page body: a "fino al 30 novembre" promo banner is on every page.
       dates: ['main div.space-y-3 > div.text-fire:not(.uppercase)'],
     },
+  },
+  {
+    label: 'ambrosiana',
+    // The site's own "all events" calendar (WordPress + Modern Events
+    // Calendar, monthly view of the current month, server-rendered).
+    url: 'https://www.ambrosiana.it/eventi/tutti-gli-eventi/',
+    // Every event, show or not, lives at /events/<slug>/, so the URL cannot
+    // tell a show from a concert: readListing does that.
+    linkRe: /ambrosiana\.it\/events\/[a-z0-9-]+\/?$/,
+    readListing: readAmbrosianaListing,
+    readDetail: readAmbrosianaDetail,
+    venue: AMBROSIANA_VENUE,
+    detail: {
+      // The run line of the page's facts strip. Only read when neither the
+      // listing nor readDetail had dates; named so the whole page body, full of
+      // unrelated dates ("3 ottobre 1226"), is never scanned instead.
+      dates: ['.et_pb_blurb_1 h4.et_pb_module_header'],
+    },
+    note:
+      'Pinacoteca Ambrosiana, ~500k visits a year, not on arte.it (R7b). The ' +
+      'calendar mixes shows with concerts, talks, guided tours and notices; ' +
+      'each entry\'s tooltip opens with its type, and only "Mostra" is taken. ' +
+      'The tooltip also has the run with years ("Inizia da: 27 Novembre 2026"); ' +
+      'detail pages may not ("27 novembre - 9 febbraio"). No JSON-LD Event. ' +
+      'Shows in the Cripta di San Sepolcro (same ticket, entrance on Piazza San ' +
+      'Sepolcro) are pinned to the Pinacoteca. Only the current month is ' +
+      'listed, so a show opening next month appears when its month starts. ' +
+      'Price is left unknown on purpose: pages say "inclusa nel biglietto ' +
+      'd\'ingresso" without a figure, and the ticket price is not the show\'s. ' +
+      'robots.txt allows all but /wp-content/immagini-opere/; the footer ' +
+      'forbids using the content to train generative AI (we do not).',
   },
 
   // ── Removed ────────────────────────────────────────────────────────────────
