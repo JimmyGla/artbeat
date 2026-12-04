@@ -6,7 +6,7 @@
 - R6 per-source scrape report (#34), R17 permanent vs temporary count (#35)
 - Fixes: source credit (#23), removal requests (#26), audit findings (#32), page titles (#33), plus the Nov 29 batch (#13 to #20)
 
-Waiting for the CEO: #29 R10 reminders, #31 R11 coverage list, #30 R19 Worker, #28 seed fix.
+Also merged on 4 Dec, after this review was drafted: #28 seed fix, #29 R10 reminders, #30 R19 Worker, #31 R11 coverage list. No agent code PRs are open.
 Launch items: 8 of 10 built or merged; R3b (CEO connect) and R10 (in review) remain.
 
 ## Metrics

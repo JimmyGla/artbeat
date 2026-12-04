@@ -19,12 +19,10 @@ _Last rewritten: 2026-12-04 (week 49)._
    · Recommend: do it this weekend, then phone-check the installed app (R4) and
    paste one show link into WhatsApp (R8 preview).
    · **Default:** M1 slips; all growth posts stay unsent. · 20 min.
-2. **Review and merge open agent PRs, in this order:** #29 reminders (R10,
-   clean), #31 coverage list (R11), #30 Cloudflare Worker for uptime and
-   refresh timing (R19, large: 3,739 lines, mostly generated?), #28 seed
-   script fix. Three code PRs is the cap; the nightly engineer is paused.
-   · Recommend: #29 and #31 first; #30 only if you want the Worker.
-   · **Default:** they wait; no new code PRs start. · 30 min.
+2. **Agent PRs.** #28, #29, #30 and #31 were merged on 4 Dec, so no agent
+   code PRs are open and the nightly engineer can resume. Only this review
+   (#36) waits.
+   · **Default:** merge #36 when convenient; nothing else. · 5 min.
 3. **Free external pinger and dashboards (R19).** GitHub's cron runs the
    uptime check every ~6 h, not 30 min, and no refresh ran on 2 Dec. A free
    UptimeRobot-style pinger on `/health` fixes the first without code. Also
