@@ -8,6 +8,12 @@ name: Refresh data
 #
 # Until that secret exists this workflow fails fast with a clear message rather
 # than half-running.
+#
+# When it runs: the Cloudflare Worker in ops/scheduler starts it at 04:15 UTC
+# through workflow_dispatch, because GitHub's own schedule fired it 9–11 hours
+# late. The schedule below stays as a fallback in case the Worker is down; the
+# `gate` job skips it when a refresh already succeeded in the last 20 hours,
+# so the scrapers never crawl the venues twice in a day.
 on:
   schedule:
     # 04:15 UTC daily — outside Italian business hours, and offset from the
@@ -26,8 +32,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Only scheduled (fallback) runs can be skipped; a dispatch always runs.
+  gate:
+    name: already refreshed today?
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: read
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != "schedule" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          since=$(date -u -d '20 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          # If the lookup itself fails, run anyway: a second refresh is
+          # better than none.
+          recent=$(gh api "repos/${{ github.repository }}/actions/workflows/refresh-data.yml/runs?status=success&created=%3E%3D$since&per_page=1" --jq '.total_count' || echo 0)
+          echo "Successful refreshes since $since: $recent"
+          if [ "$recent" -gt 0 ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipped: data was already refreshed in the last 20 hours."
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
   refresh:
     name: scrape → repair → audit
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     # Pinned, not ubuntu-latest: the scraper needs Playwright's Chromium, and
     # Playwright only installs on Ubuntu versions it supports. When
     # ubuntu-latest became 26.04, 1.59.1 refused it ("does not support chromium

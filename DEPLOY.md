@@ -16,8 +16,9 @@ session, so they can't be automated.
 |---|---|
 | `.github/workflows/ci.yml` | On push/PR: typecheck, ESLint, tests, production dependency audit, client build. Also builds the API image and boots it (see below). |
 | Render auto-deploy | After CI passes on `main`, Render builds, runs `prisma migrate deploy`, and switches over once `/health` answers. Needs the two settings in section 2. |
-| `.github/workflows/uptime.yml` | Every 30 min: `/health` and `/ready`. Fails (and emails you) when either is down; also keeps the free Supabase project from pausing. No setup; runs once it's on `main`. |
+| `.github/workflows/uptime.yml` | Every 30 min: `/health` and `/ready`. Fails (and emails you) when either is down; also keeps the free Supabase project from pausing. Started on time by `ops/scheduler` (section 6); GitHub's own schedule is the fallback. |
 | `.github/workflows/refresh-data.yml` | Nightly scrape → repair → audit. Needs `DATABASE_URL` secret. |
+| `ops/scheduler` | Cloudflare Worker that starts `uptime` and `refresh-data` on time, since GitHub's own schedule runs them hours late. Needs the one-time setup in section 6. |
 | `server/Dockerfile` | Multi-stage, non-root, API-only. CI builds it and smoke-tests `/health`, `/ready` and the Prisma CLI on every PR. |
 | `server/.dockerignore` | Excludes `scripts/`, `logs/`, `.env`. |
 | `docker-compose.yml` | Local Postgres + PostGIS and the API image. Reads `server/.env`; migrate and seed from the host (see the file's header). |
@@ -195,6 +196,41 @@ half-running.
 Then trigger it manually once (**Actions → Refresh data → Run workflow**) to
 confirm before trusting the 04:15 UTC schedule. Logs upload as an artifact even
 on failure.
+
+---
+
+## 6 · Make the schedules run on time (Cloudflare Worker) **[you, once]**
+
+GitHub's `schedule:` is best-effort. For this repo it ran `uptime.yml` about
+every 6 hours instead of every 30 minutes, and started `refresh-data.yml`
+around 13:00–15:30 UTC instead of 04:15. `ops/scheduler` is a small Cloudflare
+Worker whose cron triggers fire on time and start both workflows through
+`workflow_dispatch`, which GitHub runs straight away. The free Workers plan
+covers it. The workflows keep their own schedule as a fallback, and
+`refresh-data` skips a fallback run when one already succeeded in the last
+20 hours.
+
+1. **GitHub token.** GitHub → Settings → Developer settings → Fine-grained
+   tokens → Generate. Repository access: only `JimmyGla/artbeat`. Permissions:
+   **Actions: Read and write** (Metadata: read is added automatically).
+   Expiry: up to a year; put the date in your calendar. Alert emails for
+   dispatched runs go to this token's owner, so create it on your own account.
+2. **Connect the Worker.** Cloudflare dashboard → Workers & Pages → Create →
+   Import a repository → `JimmyGla/artbeat`. Root directory: `ops/scheduler`.
+   Build command: none. Deploy command: `npx wrangler deploy`. Production
+   branch: `main`. Like the API, it then redeploys only from merges to `main`.
+3. **Secret.** The Worker → Settings → Variables and Secrets → Add → type
+   *Secret*, name `GITHUB_TOKEN`, value: the token from step 1.
+
+**Verify:** the Worker's Settings → Trigger events lists both crons. Within
+30 minutes, **Actions → Uptime** shows a run whose event is
+`workflow_dispatch`, and from then on one every 30 minutes. The next morning,
+**Refresh data** has a `workflow_dispatch` run starting at about 04:15 UTC, and
+the late scheduled run says "Skipped: data was already refreshed".
+
+**If it breaks** (an expired token, say), the Worker's cron runs show as
+failed in its logs, and both workflows fall back to GitHub's late schedule.
+Nothing else stops.
 
 ---
 
