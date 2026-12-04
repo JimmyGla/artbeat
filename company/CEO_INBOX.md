@@ -10,9 +10,11 @@ _Last rewritten: 2026-12-04 (week 49)._
 
 ## Open
 
-1. **Cloudflare Pages connect (R3b) and `CLIENT_URL` on Render.** The one
-   thing between us and the 14 Dec launch. Follow `DEPLOY.md` §2b, then set
-   `CLIENT_URL` on Render to the pages.dev URL. We can't confirm the site is
+1. **Confirm the Cloudflare Pages site (R3b) and `CLIENT_URL` on Render.**
+   Update 4 Dec: the Pages project `artbeat` appears connected (a preview
+   deploy for PR #36 succeeded), so the connect may already be done. Still
+   unverified: that the production URL loads with data, and `CLIENT_URL` on
+   Render (CORS). See `DEPLOY.md` §2b. We can't confirm the site is
    live: our sandbox can't reach `artbeat.pages.dev`.
    · Recommend: do it this weekend, then phone-check the installed app (R4) and
    paste one show link into WhatsApp (R8 preview).
