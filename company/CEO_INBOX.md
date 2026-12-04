@@ -46,6 +46,13 @@ _Last rewritten: 2026-11-28 (week 48); watch list refreshed 2026-11-29._
 7. **(2026-11-30) Phone-check the PWA (PR #24, merged) and do the Cloudflare connect (R3b).**
    R3 and R9 are merged; these two are what stand between us and M1 (14 Dec).
    · **Default:** M1 slips. · 10 min each.
+8. **(2026-12-04) Send a permission email to Art Around (R7f).** Its Milan
+   list has ~34 gallery shows we lack. It has no terms page, but its curated
+   archive may carry database rights, so we ask before copying. The draft
+   (Italian + English) is in `company/legal/R7f-artaround.md`. Send it from an
+   ArtBeat address to contact@artaround.info, then paste the reply into that note.
+   · Recommend: send it this week; a reply before launch isn't expected.
+   · **Default:** artaround stays out; we launch without its gallery shows. · 5 min.
 
 ## Being watched (no action yet)
 
