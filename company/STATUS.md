@@ -14,7 +14,7 @@ _Last updated: 2026-12-07 (sprint plan, week 50)_
 
 | Target | Goal | Now | |
 |---|---|---|---|
-| T1 Web app live & shareable | public URL, installable | PWA, share links and reminders merged; waiting on your Cloudflare connect (R3b); not confirmed live | 🔴 |
+| T1 Web app live & shareable | public URL, installable | PWA, share links and reminders merged; Cloudflare Pages is connected (a preview build of PR #43 deployed 7 Dec); still to confirm: production URL on a phone and `CLIENT_URL` on Render (R3b) | 🔴 |
 | T2 Weekly active users | ≥ 100 | unknown: telemetry not reachable by the team | ⚪ |
 | T3 Week-2 return rate | ≥ 25% | not measured yet (R13) | ⚪ |
 | T4 Coverage of the top 40 venues | ≥ 80% | 25 of 49 = 51% (first count, 4 Dec) | 🔴 |
@@ -28,7 +28,7 @@ _Last updated: 2026-12-07 (sprint plan, week 50)_
 
 | Done | In progress | Next up |
 |---|---|---|
-| R1 nightly refresh · R2 auto-deploy · R3 hosting config · R4 installable app · R5 ended shows hidden · R8 share links · R9 privacy page · R10 reminders · also R6, R11, R17, R19 | Venue adapters R7a Brera (PR #41), R7b Ambrosiana (PR #40) in review | R3b Cloudflare connect (you) · then R16 launch smoke check · week-50 visible work R34 to R39 (PR #42) |
+| R1 nightly refresh · R2 auto-deploy · R3 hosting config · R4 installable app · R5 ended shows hidden · R8 share links · R9 privacy page · R10 reminders · also R6, R11, R17, R19 | Venue adapters R7a Brera (PR #41), R7b Ambrosiana (PR #40) in review | R3b last steps (you) · then R16 launch smoke check · week-50 visible work R34 to R39 (PR #42) |
 
 ## What happened recently
 
@@ -42,7 +42,7 @@ _Last updated: 2026-12-07 (sprint plan, week 50)_
 
 ## What we need from you
 
-See [CEO_INBOX.md](CEO_INBOX.md) (the Friday version is in PR #36). Launch is 14 Dec and two things decide it: the Cloudflare Pages connect (R3b, ~10 min) and a phone check of the installed app. Then merge the open company PRs (#36, #38, #42) so the inbox and roadmap are current, and do the scheduler setup in `DEPLOY.md` §6 (~10 min).
+See [CEO_INBOX.md](CEO_INBOX.md) (the Friday version is in PR #36). Launch is 14 Dec and two things decide it: the last R3b steps (set `CLIENT_URL` on Render; open the pages.dev URL on a phone) and a phone check of the installed app. Then merge the open company PRs (#36, #38, #42) so the inbox and roadmap are current, and do the scheduler setup in `DEPLOY.md` §6 (~10 min).
 
 ## Production right now
 
