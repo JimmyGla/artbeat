@@ -6,6 +6,8 @@ Owned by `product-manager`. Each task fits one Claude Code session and says how
 Status: `ready` · `in-progress (PR link)` · `review (PR link)` · `blocked (why)` · `done (PR link)` · `ceo` (needs the CEO, not code)
 
 > Re-verified 2026-12-07 (week 50): R6, R8, R10, R11, R17, R19 merged; open agent PRs #36 to #42 wait for the CEO. Week-50 order of work is in PR #42 (visible-work plan R34 to R39); the master list R20 to R33 is in PR #38. Merge those, then this file is the single queue.
+
+> Top 3 gaps, week 50 (by venue visits x missing shows): (1) Grande Brera + Ambrosiana, 4 current shows missing at ~1M visits a year combined: build R7a then R7b; (2) Comune di Milano civic venues (Castello ~500k visits, Novecento, GAM, Fabbrica): blocked, R7g; (3) Scala, ADI, Rovati, 11 current shows, 0 listed: R7c, R7d, R7e. T4 stays at 51% until these ship.
 > Re-planned 2026-11-30 (week 49) against `origin/main` and the live API.
 > Strategy: **web app first, €0 budget** (`CHARTER.md`).
 
@@ -50,6 +52,8 @@ R11 and R6 are the first agent tasks after R8/R10 this week if capacity allows; 
 | R14 | Italian/English UI parity | every string in both languages | client test for missing keys | ready |
 | R15 | SEO basics: sitemap of current shows and venues; meaningful HTML for them (can share the R8 function) | sitemap lists current shows | build check | blocked (needs R8) |
 | R19 | Uptime: GitHub's cron runs `uptime.yml` about every 6 h, not 30 min, and `refresh-data` fires about 13:00 UTC, not 04:15. Fix: Cloudflare Worker `ops/scheduler` dispatches both on time (PR pending); the CEO then does the one-time setup in `DEPLOY.md` §6 (token + connect, ~10 min) | Uptime runs every 30 min, refresh at ~04:15 UTC | Actions tab: `workflow_dispatch` runs on schedule | done (PR #30 merged 2026-12-04), then ceo: one-time setup in `DEPLOY.md` §6 |
+| R20 | Data quality from the w50 audit (`reports/2026-w50-data.md`): 22 of 82 shows lack `artForms` (R18 alerts on it; this fixes the data or the mapper); 5 entries are not EXHIBITION format (a Matisse "workshop" at MUDEC, Brera's "Cento anni" as OPENING, 2 performances, 1 talk) and count in T4 only if they are shows; 3 multi-year "temporary" shows (Morandini 2023-2028, Metrologia 2025-2028, Women for Women 2026-2029) may be permanent | each case decided and fixed or documented; `coverage.md` states which formats count for T4 | server test + `/data-health` | ready |
+| R21 | Re-count T4 from a machine that can reach the venue sites (the w50 sandbox blocks all of them, so on-site counts are still the 12-04 reading). Include Castello, Novecento, GAM and the other blocked venues only if R7g gives permission | `coverage.md` "On site" column dated within 7 days | `/data-health` from a networked session | ready |
 
 ## Later
 

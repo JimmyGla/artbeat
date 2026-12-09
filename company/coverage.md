@@ -4,6 +4,33 @@ Owner: `data-editor`. Checked 2026-12-04 from a machine with network access.
 Replaces the 2026-12-01 sandbox draft, in which nothing on the venues' own sites
 could be checked.
 
+## Refresh 2026-12-09 (week 50, unattended run)
+
+- **ArtBeat side re-counted today** from the production API (live commit
+  `151ec9b`): 82 entries open or upcoming (67 TEMPORARY, 15 PERMANENT), 59
+  venues, 49 with at least one entry. 63 temporary shows are open today (4 more
+  start 2026-12-11 to 2027-01-29). Sources: arte.it 62, triennale 5, curated 15.
+- **Venue side NOT re-checked.** Every venue site is blocked from this sandbox
+  (egress proxy 403, "no rule allows this host"), so "On site" below is the
+  2026-12-04 reading, carried forward, and may be stale. We did not try to get
+  around the block. Re-count from a networked machine (R21).
+- **T4 on the sampled venues: 25 / 49 = 51.0%, unchanged** (carried-forward
+  denominator; today's ArtBeat numerator re-counted with the same method).
+  Top-15 sample (Duomo, Triennale, Brera, Ambrosiana, Palazzo Reale, Gallerie
+  d'Italia, Citterio, Diocesano, Poldi Pezzoli, PAC, ADI, Scala, Bagatti
+  Valsecchi, Permanente, Rovati): 23 of 41 = 56.1%.
+- **Change since 12-04:** Brera's stale "Mantegna e Bellini visti da Ermanno
+  Olmi" row (2013 to 2030) is gone from the API. Brera now shows 1 entry,
+  "Cento anni per Brera", whose format is OPENING (R20 asks whether that counts
+  as a show). Citterio still lists 3 open plus "Mario Schifano" (opens
+  2027-01-29). ADI Design Museum has only its permanent entry.
+- Per venue today (temporary open / permanent): Triennale 4/1, Palazzo Reale
+  5/0, Citterio 3/1, Gallerie d'Italia 3/0, MUDEC 2/1 (+SOIL upcoming),
+  Fabbrica del Vapore 4/0, Diocesano 2/1, Prada 2/1 (+Osservatorio 1/0),
+  HangarBicocca 2/1, GAM 1/1, Novecento 1/1, Brera 1/1, Poldi 1/1, Bagatti
+  1/1, Duomo 1/0, PAC 1/0, Permanente 1/0, Castello 0/1, Scienza 0/1, ADI 0/1,
+  Villa Necchi 0/1. Venues with zero entries: 10 of 59.
+
 ## How this was checked
 
 - **ArtBeat side:** the production API
@@ -123,7 +150,7 @@ has no named rules anywhere).
 | 3 | Triennale Milano | triennale.org | triennale.org/program/mostre (renders in browser; shows read from the page payload) | 4 | 4 +P | 0 | triennale + arte.it | robots.txt path serves the app (no rules) |
 | 4 | Museo Nazionale Scienza e Tecnologia | museoscienza.org | (Angular app) | n/v: browser-only page | 0 +P | n/v | none | robots.txt path serves the app (no rules) |
 | 5 | Palazzo Reale | palazzorealemilano.it | /mostre/mostre-in-corso | 5 | 5 | 0 | arte.it | allow all |
-| 6 | Pinacoteca di Brera | pinacotecabrera.org | /mostre-ed-eventi/mostre/ | 3 | 2 (1 matches) | **2** | arte.it | Yoast, allow all |
+| 6 | Pinacoteca di Brera | pinacotecabrera.org | /mostre-ed-eventi/mostre/ | 3 (12-04) | 1 (w50: stale Olmi row gone) | **2** | arte.it | Yoast, allow all |
 | 7 | Castello Sforzesco | milanocastello.it | blocked | n/v: 403 | 0 +P | n/v (likely gap) | none | **403 to our bot on robots.txt** (Comune di Milano Azure gateway). Treat as no permission |
 | 8 | Pinacoteca Ambrosiana | ambrosiana.it | /eventi/tutti-gli-eventi/ (type "Mostra") | 2 | 0 | **2** | none | allow all except `/wp-content/immagini-opere/` |
 | 9 | Gallerie d'Italia (Milano) | gallerieditalia.com/it/milano/ | /it/milano/mostre-e-iniziative/ | 3 | 3 | 0 | arte.it | allows listings; disallows ticket and search paths |
