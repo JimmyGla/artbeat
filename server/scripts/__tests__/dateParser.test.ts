@@ -46,6 +46,12 @@ describe('parseDateRange', () => {
     expect(iso(r?.end)).toBe('2026-06-15')
   })
 
+  it('parses a numeric "DD.MM YYYY - DD.MM YYYY" range as day.month (Braidense)', () => {
+    const r = parseDateRange('02.10 2026 - 10.01 2027')
+    expect(iso(r?.start)).toBe('2026-10-02')
+    expect(iso(r?.end)).toBe('2027-01-10')
+  })
+
   it('carries the year across when only the end date states it', () => {
     const r = parseDateRange('dal 20 dicembre al 10 gennaio 2027')
     expect(iso(r?.end)).toBe('2027-01-10')

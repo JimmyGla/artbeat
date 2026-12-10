@@ -13,7 +13,7 @@ could be checked.
 - **Venue side NOT re-checked.** Every venue site is blocked from this sandbox
   (egress proxy 403, "no rule allows this host"), so "On site" below is the
   2026-12-04 reading, carried forward, and may be stale. We did not try to get
-  around the block. Re-count from a networked machine (R21).
+  around the block. Re-count from a networked machine (R43).
 - **T4 on the sampled venues: 25 / 49 = 51.0%, unchanged** (carried-forward
   denominator; today's ArtBeat numerator re-counted with the same method).
   Top-15 sample (Duomo, Triennale, Brera, Ambrosiana, Palazzo Reale, Gallerie
@@ -21,7 +21,7 @@ could be checked.
   Valsecchi, Permanente, Rovati): 23 of 41 = 56.1%.
 - **Change since 12-04:** Brera's stale "Mantegna e Bellini visti da Ermanno
   Olmi" row (2013 to 2030) is gone from the API. Brera now shows 1 entry,
-  "Cento anni per Brera", whose format is OPENING (R20 asks whether that counts
+  "Cento anni per Brera", whose format is OPENING (R42 asks whether that counts
   as a show). Citterio still lists 3 open plus "Mario Schifano" (opens
   2027-01-29). ADI Design Museum has only its permanent entry.
 - Per venue today (temporary open / permanent): Triennale 4/1, Palazzo Reale
