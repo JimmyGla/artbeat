@@ -3,6 +3,16 @@
 Newest first. One entry per decision: date, decision, why, who decided. Agents
 append here when the CEO answers something in `CEO_INBOX.md`.
 
+## 2026-12-04 — Save shows without an account
+
+- **Decision:** the heart works with no account: saved shows are stored on
+  the device (local-first). Sign-in becomes optional and later syncs the
+  list. Built as R41 after R14.
+- **Why:** sending a first-time visitor to `/login` is the biggest visible
+  drop-off, and "closing soon" reminders (R10) should work on a first visit.
+  Nothing new is collected, so the telemetry privacy boundary is unchanged.
+- **Decided by:** CEO.
+
 ## 2026-12-04 — Every place on the master list goes into ArtBeat
 
 - **Decision:** CEO, in their words: "if artbeat is missing something that's in
@@ -20,14 +30,17 @@ append here when the CEO answers something in `CEO_INBOX.md`.
   - Roadmap tasks R20 to R33 build it. Places are **venue records** (new kinds
     `PUBLIC_ART` and `ARCHITECTURE`), not `PERMANENT` shows, so they cannot
     flood What's on; the map gets a places layer after launch (R24, R25).
-  - **Sequencing:** the 14 Dec launch (M1) is not moved. Before it: only the
-    invisible schema change (R20) and the seeder with the 17 museums and house
-    museums (R21), plus wave-1 data (R22, R23) if capacity allows. After it:
-    the places layer, then galleries, churches, architecture, public art,
-    fairs.
+  - **Sequencing:** the 14 Dec launch (M1) is not moved. Nothing of this
+    ships before it (see the 2026-12-10 line below). After it: the schema
+    (R20) and the seeder with the 17 museums and house museums (R21), wave-1
+    data (R22, R23), the places layer, then galleries, churches, architecture,
+    public art, fairs.
   - Charter wording ("decide which exhibition to see") no longer covers this;
     the edit is proposed in `CEO_INBOX.md` (#8). The charter targets (T1 to T5)
     are unchanged: T4 still counts current shows at the 40 top venues.
+- **2026-12-10 CEO:** master-list work R20-R23 starts after the 14 Dec launch;
+  launch scope stays as is. No migration and no new seeder before launch.
+  R24 (designer spec) may still start now, as it changes no code.
 - **Decided by:** CEO.
 
 ## 2026-11-27 — Fast plan: web launch by 14 Dec

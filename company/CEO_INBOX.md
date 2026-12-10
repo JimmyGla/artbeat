@@ -76,6 +76,7 @@ _Last rewritten: 2026-11-28 (week 48); watch list refreshed 2026-11-29._
 
 ## Answered
 
+- 2026-12-04 — Save shows without an account (decision A): yes, local-first saves; sign-in sync later (R41).
 - 2026-11-27 — Charter targets T1–T5: confirmed as proposed.
 - 2026-11-27 — Web host: Cloudflare Pages.
 - 2026-11-27 — Merge the `agent-team` PR and create the routines: done (PR #6, five routines live).
