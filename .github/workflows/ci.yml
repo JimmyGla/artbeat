@@ -10,9 +10,13 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Cancel superseded runs on PR branches only. On main every merge must finish
+# CI: Render deploys a commit only after its checks pass, and skips commits
+# that don't touch server/, so a cancelled run on an API change followed by a
+# docs merge would leave that API change undeployed.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # The default token only needs to read the repo.
 permissions:
