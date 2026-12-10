@@ -46,7 +46,26 @@ _Last rewritten: 2026-11-28 (week 48); watch list refreshed 2026-11-29._
 7. **(2026-11-30) Phone-check the PWA (PR #24, merged) and do the Cloudflare connect (R3b).**
    R3 and R9 are merged; these two are what stand between us and M1 (14 Dec).
    · **Default:** M1 slips. · 10 min each.
-8. **(2026-12-04) Send a permission email to Art Around (R7f).** Its Milan
+
+8. **(2026-12-04) Charter wording after the master-list decision.** The
+   charter's mission says "decide which exhibition to see this week"; ArtBeat
+   now also holds permanent places (churches, architecture, public art...).
+   · Proposed edit to `CHARTER.md` Mission: "Be the app people in Milan open to
+   decide what art to see: which exhibition this week, and which museums,
+   galleries, churches and public works are worth a visit." Targets T1 to T5
+   unchanged. (`CLAUDE.md`'s first line, "Map of art exhibitions in Milan",
+   would follow.)
+   · Recommend: approve.
+   · **Default:** the charter keeps its old wording; the plan in `ROADMAP.md`
+   still runs. · 2 min.
+9. **(2026-12-04) Metro-area rule (R33).** A few master-list places are just
+   outside Milan: MUNAF (Cinisello Balsamo), Museo dei Giovani Artisti
+   (Idroscalo), and fairs at Rho (Salone del Mobile) and Novegro (Brocantage).
+   · Recommend: Milan comune only for places; fairs marketed as Milan events
+   are listed with their real venue.
+   · **Default:** as recommended; those rows stay `blocked` in
+   `master-list-tracking.md` until you say otherwise. · 1 min.
+10. **(2026-12-04) Send a permission email to Art Around (R7f).** Its Milan
    list has ~34 gallery shows we lack. It has no terms page, but its curated
    archive may carry database rights, so we ask before copying. The draft
    (Italian + English) is in `company/legal/R7f-artaround.md`. Send it from an
@@ -64,6 +83,7 @@ _Last rewritten: 2026-11-28 (week 48); watch list refreshed 2026-11-29._
 
 ## Answered
 
+- 2026-12-04 — Save shows without an account (decision A): yes, local-first saves; sign-in sync later (R41).
 - 2026-11-27 — Charter targets T1–T5: confirmed as proposed.
 - 2026-11-27 — Web host: Cloudflare Pages.
 - 2026-11-27 — Merge the `agent-team` PR and create the routines: done (PR #6, five routines live).

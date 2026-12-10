@@ -46,7 +46,7 @@ interface VenueEntry {
 export const MILAN_VENUES: VenueEntry[] = [
   { name: 'Palazzo Reale',                    address: 'Piazza del Duomo 12, 20122 Milano',   type: VenueKind.HISTORIC_BUILDING,  aliases: ['palazzo reale'], website: 'https://www.palazzorealemilano.it/' },
   { name: 'Pinacoteca di Brera',              address: 'Via Brera 28, 20121 Milano',           type: VenueKind.MUSEUM,  aliases: ['pinacoteca di brera', 'pinacoteca brera'], website: 'https://pinacotecabrera.org/' },
-  { name: 'Palazzo Citterio',                 address: 'Via Brera 12, 20121 Milano',           type: VenueKind.HISTORIC_BUILDING,  aliases: ['palazzo citterio'] },
+  { name: 'Palazzo Citterio',                 address: 'Via Brera 14, 20121 Milano',           type: VenueKind.HISTORIC_BUILDING,  aliases: ['palazzo citterio'] },
   { name: "Gallerie d'Italia",                address: 'Piazza della Scala 6, 20121 Milano',   type: VenueKind.MUSEUM,  aliases: ["gallerie d'italia", 'gallerie ditalia'], website: 'https://www.gallerieditalia.com/' },
   { name: 'MUDEC – Museo delle Culture',      address: 'Via Tortona 56, 20144 Milano',         type: VenueKind.MUSEUM,  aliases: ['mudec', 'museo delle culture'], website: 'https://www.mudec.it/' },
   { name: 'Triennale Milano',                 address: 'Viale Alemagna 6, 20121 Milano',       type: VenueKind.MUSEUM,  aliases: ['triennale'], website: 'https://triennale.org/' },
@@ -75,6 +75,10 @@ export const MILAN_VENUES: VenueEntry[] = [
   { name: 'Galleria Crédit Agricole',         address: 'Via Armorari 4, 20123 Milano',         type: VenueKind.GALLERY, aliases: ['credit agricole'] },
   { name: 'Biblioteca Nazionale Braidense',   address: 'Via Brera 28, 20121 Milano',           type: VenueKind.OTHER,   aliases: ['biblioteca nazionale braidense', 'braidense'], website: 'https://www.braidense.it/' },
   { name: 'BASE Milano',                      address: 'Via Bergognone 34, 20144 Milano',      type: VenueKind.OTHER,   aliases: ['base milano'], website: 'https://base.milano.it/' },
+  // Same name and address as the ambrosiana source's venue (sources.ts), so an
+  // aggregator's copy of a show lands on the same row and reconcile merges it.
+  // The crypt is the Ambrosiana's second exhibition space, on the same ticket.
+  { name: 'Pinacoteca Ambrosiana',            address: 'Piazza Pio XI 2, 20123 Milano',        type: VenueKind.MUSEUM,  aliases: ['pinacoteca ambrosiana', 'cripta di san sepolcro'], website: 'https://www.ambrosiana.it/' },
 ]
 
 /**

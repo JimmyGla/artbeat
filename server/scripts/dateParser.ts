@@ -10,6 +10,7 @@
  *   • "dal 10 marzo al 15 giugno 2025"   → Italian range
  *   • "10 marzo – 15 giugno 2025"        → en-dash range
  *   • "10 – 15 marzo 2025"               → same-month range
+ *   • "02.10 2026 - 10.01 2027"          → numeric DD.MM YYYY range
  */
 
 // ─── Month lookup (full + abbreviated) ───────────────────────────────────────
@@ -154,6 +155,15 @@ const RANGE_PATTERNS: RangePattern[] = [
       const year  = +y
       const start = makeDate(year, monthIndex(m1) ?? -1, +d1)
       const end   = makeDate(year, monthIndex(m2) ?? -1, +d2)
+      return start && end ? { start, end } : undefined
+    },
+  },
+  // "02.10 2026 - 10.01 2027"  (numeric day.month, then the year; Braidense)
+  {
+    re: /(\d{1,2})\.(\d{1,2})[.\s]\s*(\d{4})\s*[-–—]\s*(\d{1,2})\.(\d{1,2})[.\s]\s*(\d{4})/,
+    parse: ([, d1, m1, y1, d2, m2, y2]) => {
+      const start = makeDate(+y1, +m1 - 1, +d1)
+      const end   = makeDate(+y2, +m2 - 1, +d2)
       return start && end ? { start, end } : undefined
     },
   },
