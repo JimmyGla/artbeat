@@ -13,6 +13,7 @@ import { MemCache }  from '../lib/memCache'
 import { API_BASE, connectionError }  from '../lib/api'
 import { useUserLocation } from '../hooks/useUserLocation'
 import { track } from '../lib/telemetry'
+import { whatsOnList, exhibitionCountLabel } from '../lib/discoverList'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -199,6 +200,7 @@ export default function DiscoverPage() {
   const [search,           setSearch]           = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [dateFilter,       setDateFilter]       = useState<DateFilter>('all')
+  const [showPermanent,    setShowPermanent]    = useState(false)
   const [view,             setView]             = useState<ViewTab>(searchParams.get('tab') === 'venues' ? 'venues' : 'onNow')
 
   const debouncedSearch = useDebounce(search, 300)
@@ -390,7 +392,7 @@ export default function DiscoverPage() {
   }, [nearMe, locate, locStatus, citySlug, showToast, clearLocation])
 
   const filteredEvents = useMemo(() => {
-    let list = events
+    let list = whatsOnList(events, showPermanent)
     if (debouncedSearch.trim()) {
       const q = debouncedSearch.toLowerCase()
       list = list.filter((e) => e.title.toLowerCase().includes(q))
@@ -403,7 +405,7 @@ export default function DiscoverPage() {
         .sort((a, b) => nearbyIds.get(a.id)! - nearbyIds.get(b.id)!)
     }
     return list
-  }, [events, debouncedSearch, nearMe, nearbyIds])
+  }, [events, showPermanent, debouncedSearch, nearMe, nearbyIds])
 
   // Read by the search event above. A ref rather than state: this feeds
   // telemetry only, and making it state would re-render on every keystroke.
@@ -482,6 +484,17 @@ export default function DiscoverPage() {
             }`}
           >
             All
+          </button>
+          <button
+            onClick={() => setShowPermanent((v) => !v)}
+            aria-pressed={showPermanent}
+            className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border-2 transition-colors min-h-[36px] ${
+              showPermanent
+                ? 'bg-gray-900 text-white border-gray-900'
+                : 'bg-transparent text-gray-600 border-gray-200 hover:border-gray-400'
+            }`}
+          >
+            Permanent collections
           </button>
           {artForms.map((cat) => {
             const active = selectedCategory === cat.slug
@@ -569,8 +582,9 @@ export default function DiscoverPage() {
               <span className="animate-pulse">Loading…</span>
             ) : (
               <>
-                <span className="text-gray-700 font-bold">{resultCount}</span>{' '}
-                {view === 'onNow' ? 'on now' : `venue${resultCount !== 1 ? 's' : ''}`}
+                {view === 'onNow'
+                  ? <span className="text-gray-700 font-bold">{exhibitionCountLabel(resultCount)}</span>
+                  : <><span className="text-gray-700 font-bold">{resultCount}</span> {`venue${resultCount !== 1 ? 's' : ''}`}</>}
                 {city ? ` in ${city.name}` : ''}
               </>
             )}
