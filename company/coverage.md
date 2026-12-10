@@ -276,6 +276,9 @@ Added to `ROADMAP.md` as R7a to R7g and R11b:
 
 ## Appendix: in-scope venues from the partner's list (cleaned)
 
+> Status of every master-list row (all 387, not only these 250) now lives in
+> [`master-list-tracking.md`](master-list-tracking.md).
+
 250 places in the categories that host temporary shows (Musei, Case Museo,
 Fondazioni, Gallerie, Centri culturali e spazi indipendenti). Duplicates were
 merged (Archeologico, Museo Teatrale alla Scala, Boschi Di Stefano, Casa del
