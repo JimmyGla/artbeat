@@ -1,6 +1,7 @@
 import { VenueKind } from '@prisma/client'
 import { MILAN_VENUES, type ResolvedVenue } from './venues'
 import { parseGrandeBreraDetail, parseBraidenseDetail, type DetailFields } from './siteParsers'
+import { readAmbrosianaListing, parseAmbrosianaDetail } from './ambrosiana'
 
 /**
  * One entry per source, with its own selectors.
@@ -28,9 +29,10 @@ export interface SourceDetailHints {
   /**
    * Parse the page's HTML directly (see siteParsers.ts). Runs before the
    * selectors; whatever it leaves empty falls through to them. Testable on a
-   * saved fixture, which a selector is not.
+   * saved fixture, which a selector is not. Return null when the page is not
+   * a show at all: the page is then skipped.
    */
-  parse?: (html: string) => DetailFields
+  parse?: (html: string) => DetailFields | null
   /**
    * Don't store the page's og:image. For sites whose terms reserve image
    * reproduction, until legal-privacy has decided whether showing it is fine.
@@ -38,11 +40,27 @@ export interface SourceDetailHints {
   skipImage?: boolean
 }
 
+/** One show a listing page links to, with whatever the listing says about it. */
+export interface ListingItem {
+  url: string
+  title?: string
+  start?: Date
+  end?: Date
+}
+
 export interface Source {
   label: string
   url: string
   /** Matches detail-page URLs on the listing page. */
   linkRe: RegExp
+  /**
+   * Pick the shows from the listing's server HTML, instead of taking every
+   * link that matches `linkRe`. For listings that mix shows with concerts,
+   * talks and tours under the same URL pattern, where only the listing says
+   * which is which. Pure, so it is tested on a saved page. `linkRe` still
+   * applies to what it returns.
+   */
+  readListing?: (html: string) => ListingItem[]
   /** Single-venue sites: every listing belongs to this venue. */
   venue?: ResolvedVenue
   /** Per-site selector hints; the generic extractors are the fallback. */
@@ -127,6 +145,41 @@ export const SOURCES: Source[] = [
       // Never the page body: a "fino al 30 novembre" promo banner is on every page.
       dates: ['main div.space-y-3 > div.text-fire:not(.uppercase)'],
     },
+  },
+  {
+    label: 'ambrosiana',
+    // The site's own "all events" calendar (WordPress + Modern Events
+    // Calendar, monthly view of the current month, server-rendered).
+    url: 'https://www.ambrosiana.it/eventi/tutti-gli-eventi/',
+    // Every event, show or not, lives at /events/<slug>/, so the URL cannot
+    // tell a show from a concert: readListing does that.
+    linkRe: /ambrosiana\.it\/events\/[a-z0-9-]+\/?$/,
+    readListing: readAmbrosianaListing,
+    // Same name and address as venues.ts, so arte.it's copy of a show lands on
+    // the same venue row and reconcile can merge the two.
+    venue: knownVenue('Pinacoteca Ambrosiana'),
+    detail: {
+      // Title, and the run when the page gives it with years; null for a page
+      // whose type line is not "Mostra", which is then skipped.
+      parse: parseAmbrosianaDetail,
+      // The run line of the page's facts strip. Only read when neither the
+      // listing nor parse had dates; named so the whole page body, full of
+      // unrelated dates ("3 ottobre 1226"), is never scanned instead.
+      dates: ['.et_pb_blurb_1 h4.et_pb_module_header'],
+    },
+    note:
+      'Pinacoteca Ambrosiana, ~500k visits a year, not on arte.it (R7b). The ' +
+      'calendar mixes shows with concerts, talks, guided tours and notices; ' +
+      'each entry\'s tooltip opens with its type, and only "Mostra" is taken. ' +
+      'The tooltip also has the run with years ("Inizia da: 27 Novembre 2026"); ' +
+      'detail pages may not ("27 novembre - 9 febbraio"). No JSON-LD Event. ' +
+      'Shows in the Cripta di San Sepolcro (same ticket, entrance on Piazza San ' +
+      'Sepolcro) are pinned to the Pinacoteca. Only the current month is ' +
+      'listed, so a show opening next month appears when its month starts. ' +
+      'Price is left unknown on purpose: pages say "inclusa nel biglietto ' +
+      'd\'ingresso" without a figure, and the ticket price is not the show\'s. ' +
+      'robots.txt allows all but /wp-content/immagini-opere/; the footer ' +
+      'forbids using the content to train generative AI (we do not).',
   },
   {
     label: 'pinacotecabrera',
