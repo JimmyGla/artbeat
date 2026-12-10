@@ -65,6 +65,13 @@ _Last rewritten: 2026-11-28 (week 48); watch list refreshed 2026-11-29._
    are listed with their real venue.
    · **Default:** as recommended; those rows stay `blocked` in
    `master-list-tracking.md` until you say otherwise. · 1 min.
+10. **(2026-12-04) Send a permission email to Art Around (R7f).** Its Milan
+   list has ~34 gallery shows we lack. It has no terms page, but its curated
+   archive may carry database rights, so we ask before copying. The draft
+   (Italian + English) is in `company/legal/R7f-artaround.md`. Send it from an
+   ArtBeat address to contact@artaround.info, then paste the reply into that note.
+   · Recommend: send it this week; a reply before launch isn't expected.
+   · **Default:** artaround stays out; we launch without its gallery shows. · 5 min.
 
 ## Being watched (no action yet)
 

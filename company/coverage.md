@@ -242,10 +242,20 @@ but writing one adapter per gallery doesn't scale.
 
 | Aggregator | robots.txt (fetched) | Terms | Lists current Milan gallery shows? | Verdict |
 |---|---|---|---|---|
-| artaround.info | Drupal default: listings allowed (`/search/`, `/admin/` etc. disallowed) | No terms-of-use page found (only privacy and "chi siamo"). It's an independent editorial project with its own texts and installation photos | **Yes.** `/mostre-d-arte-moderna-contemporanea/milano`, 2 pages, 42 rows today, 37 current, with dates and gallery names | Best candidate. Ask `legal-privacy`, and probably the editors themselves, before any adapter. Use facts and links only, never its texts or images |
+| artaround.info | Drupal default: listings allowed (`/search/`, `/admin/` etc. disallowed) | No terms-of-use page found (only privacy and "chi siamo"). It's an independent editorial project with its own texts and installation photos | **Yes.** `/mostre-d-arte-moderna-contemporanea/milano`, 2 pages, 42 rows today, 37 current, with dates and gallery names | **ASK FIRST** (2026-12-04, `legal-privacy`). Best candidate, but don't scrape until the editors say yes in writing. See the note below and `company/legal/R7f-artaround.md` |
 | exibart.com | `*` allowed except search; **disallows GPTBot, ClaudeBot, Google-Extended, Amazonbot** | Terms page not found in the home page links | Not as a Milan list. It's a news magazine with show reviews and a national "mostre in città" page | Not a fit. The AI-bot disallow signals intent; leave it alone |
 | museomilano.org | Yoast, allow all | not checked | **No.** It's a directory of museums and works, with no exhibition calendar | Not a show source |
 | luoghidelcontemporaneo.cultura.gov.it | not reached (connection failed twice) | not checked | not verified (MiC map of contemporary spaces, no dates expected) | Retry from another network; likely a venue directory, not a calendar |
+
+**artaround.info (`legal-privacy`, 2026-12-04): ASK FIRST.** The facts we want
+(title, dates, gallery, link) aren't copyrightable. But a nightly crawl of its
+curated list could count as "repeated and systematic" extraction under the
+sui generis database right (Dir. 96/9/EC; art. 102-bis/102-ter L. 633/1941).
+There's no terms page, so the default rights apply. Until the editors answer
+(contact@artaround.info), we don't scrape it and we launch without it. A human
+can still use it as a lead list for per-gallery R7 adapters. The conditions
+to propose and the draft permission email are in
+`company/legal/R7f-artaround.md`; the CEO sends it.
 
 ## Recurring events (not in the top 40)
 
