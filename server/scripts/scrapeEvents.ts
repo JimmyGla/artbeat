@@ -13,7 +13,7 @@ import { geocodeVenue } from './geocode'
 import { parsePrice, matchFormat, looksFree, isValidEventTitle, isUsefulDescription, splitListingTitle, joinTitleLines, excerpt, statedRun } from './extractors'
 import { matchArtForms } from './artFormMatcher'
 import { setArtForms } from './artFormTags'
-import { SOURCES, type SourceDetailHints, type Source, type ListingItem, type PageFacts } from './sources'
+import { SOURCES, type SourceDetailHints, type Source, type ListingItem } from './sources'
 import { MILAN_LAT, MILAN_LNG, ensureMilanCity } from './milanCity'
 import { buildSourceReport, formatSourceReport, type UpsertOutcome } from './scrapeReport'
 
@@ -206,29 +206,25 @@ async function scrapeDetailPage(
   fallbackVenue?: ResolvedVenue,
   hints?: SourceDetailHints,
   listed?: ListingItem,
-  readDetail?: Source['readDetail'],
 ): Promise<ScrapedEvent | null> {
   try {
-    const response = await page.goto(detailUrl, { waitUntil: 'domcontentloaded', timeout: 30000 })
+    await page.goto(detailUrl, { waitUntil: 'domcontentloaded', timeout: 30000 })
     await sleep(1500)
 
-    // A source's own reader sees the server's HTML and can rule the page out.
-    let own: PageFacts = {}
-    if (readDetail) {
-      const facts = readDetail((await response?.text()) ?? '')
-      if (!facts) return null
-      own = facts
-    }
-    // Dates as a pair, listing first: never one end from each, and never
-    // topped up from the page body (see statedRun).
-    const run = statedRun(listed, own)
+    // A site parser reads the HTML itself (siteParsers.ts); what it misses
+    // falls through to the selectors below. Null means "not a show": skip.
+    const parsed = hints?.parse ? hints.parse(await page.content()) : {}
+    if (!parsed) return null
+    // Dates as a pair, listing first, then the run the site parser read: never
+    // one end from each, and never topped up from the page body (see statedRun).
+    const run = statedRun(listed, parseDateRange(parsed.dates))
 
     const [jsonLd, meta] = await Promise.all([extractJsonLd(page), extractMeta(page)])
 
     // Per-source selectors first; JSON-LD and og: tags are the fallback, not
     // the other way round, because a site that needs hints needs them to win.
     const rawTitle =
-      own.title ||
+      parsed.title ||
       joinTitleLines(await firstMatch(page, hints?.title, true)) ||
       (jsonLd?.['name'] as string) || meta.ogTitle ||
       await page.$eval('h1, .title, article h1', el => el.textContent?.trim() ?? '').catch(() => '')
@@ -264,7 +260,11 @@ async function scrapeDetailPage(
       if (isUsefulDescription(para, title)) description = para
     }
 
-    let startDate = parseDate(jsonLd?.['startDate'] as string) || run.start || parseDate(meta.ogDescription)
+    // og:description is a last-resort start only when no page stated the run:
+    // a stated run with no start (only "fino al …") keeps the start unknown.
+    let startDate =
+      parseDate(jsonLd?.['startDate'] as string) || run.start ||
+      (run.stated ? undefined : parseDate(meta.ogDescription))
     let endDate = parseDate(jsonLd?.['endDate'] as string) || run.end
 
     // The body-text range parse used to be gated on `!startDate`, so whenever
@@ -276,7 +276,7 @@ async function scrapeDetailPage(
     if ((!startDate || !endDate) && !run.stated) {
       // A hinted date element is far less ambiguous than the whole page body,
       // which can contain any number of unrelated dates.
-      const hintedDates = await firstMatch(page, hints?.dates)
+      const hintedDates = parsed.dates || await firstMatch(page, hints?.dates)
       const dateText = hintedDates || await page.evaluate(() => document.body.innerText).catch(() => '')
       const range = parseDateRange(dateText)
       if (range) {
@@ -314,7 +314,7 @@ async function scrapeDetailPage(
       if (looksFree(priceText)) isFree = true
     }
 
-    const imageUrl = meta.ogImage?.startsWith('http') ? meta.ogImage : undefined
+    const imageUrl = !hints?.skipImage && meta.ogImage?.startsWith('http') ? meta.ogImage : undefined
 
     // Venue: structured data → single-venue source → known institution named
     // in the page.  `null` means unknown, and stays unknown — see venues.ts.
@@ -364,7 +364,7 @@ export async function scrapeGeneric(
   fallbackVenue?: ResolvedVenue,
   hints?: SourceDetailHints,
   maxLinks: number = MAX_PER_SOURCE,
-  readers: Pick<Source, 'readListing' | 'readDetail'> = {},
+  readers: Pick<Source, 'readListing'> = {},
 ): Promise<SourceResult> {
   const results: ScrapedEvent[] = []
   let linkCount = 0
@@ -384,7 +384,7 @@ export async function scrapeGeneric(
       linkCount = items.length
       for (const item of items) {
         await sleep(DELAY_MS)
-        const event = await scrapeDetailPage(page, item.url, source, fallbackVenue, hints, item, readers.readDetail)
+        const event = await scrapeDetailPage(page, item.url, source, fallbackVenue, hints, item)
         if (event) {
           results.push(event)
           console.log(`    ✓ ${event.title} | ${event.startDate?.toISOString().slice(0, 10) ?? '?'} → ${event.endDate?.toISOString().slice(0, 10) ?? '?'}`)

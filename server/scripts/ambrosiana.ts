@@ -16,7 +16,8 @@
  */
 
 import { parseDate } from './dateParser'
-import type { ListingItem, PageFacts } from './sources'
+import type { ListingItem } from './sources'
+import type { DetailFields } from './siteParsers'
 
 const NAMED: Record<string, string> = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
@@ -35,7 +36,7 @@ export function htmlText(fragment: string): string {
     .replace(/&([a-z]+);/gi, (m, n: string) => NAMED[n] ?? m)
     // Icon-font glyphs (private use area): the tooltip text opens with one,
     // before "Mostra".
-    .replace(/[-]/g, ' ')
+    .replace(/[\uE000-\uF8FF]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 }
@@ -44,7 +45,7 @@ const attr = (tag: string, name: string) => tag.match(new RegExp(`\\s${name}="([
 
 /** The first "1 Ottobre 2026" in a text, as a UTC calendar day. Never guesses a year. */
 function dayIn(text: string | undefined): Date | undefined {
-  const m = text?.match(/(\d{1,2})\s+([a-zà-ù]+)\s+(\d{4})/i)
+  const m = text?.match(/(\d{1,2})\s+([a-z\u00E0-\u00F9]+)\s+(\d{4})/i)
   return m ? parseDate(`${m[1]} ${m[2]} ${m[3]}`) : undefined
 }
 
@@ -86,11 +87,12 @@ export function readAmbrosianaListing(html: string): ListingItem[] {
 }
 
 /**
- * A show's own page: its title, and its run when the page states it with
- * years. Returns null for a page whose type line is not "Mostra", so a
- * concert can never be stored as a show even if the listing changes.
+ * A show's own page (the source's `detail.parse`): its title, and its run as
+ * text when the page states it with years. Returns null for a page whose type
+ * line is not "Mostra", so a concert can never be stored as a show even if the
+ * listing changes.
  */
-export function readAmbrosianaDetail(html: string): PageFacts | null {
+export function parseAmbrosianaDetail(html: string): DetailFields | null {
   const from = html.indexOf('class="mec_event-title"')
   if (from < 0) return null
   const to = html.indexOf('<footer', from)
@@ -103,7 +105,8 @@ export function readAmbrosianaDetail(html: string): PageFacts | null {
 
   // "1 ottobre 2026 - 12 gennaio 2027". A run without years stays unknown here.
   const run = lines
-    .map((l) => l.match(/(\d{1,2}\s+[a-zà-ù]+\s+\d{4})\s*[-–—]\s*(\d{1,2}\s+[a-zà-ù]+\s+\d{4})/i))
+    .map((l) => l.match(/(\d{1,2}\s+[a-z\u00E0-\u00F9]+\s+\d{4})\s*[-\u2013\u2014]\s*(\d{1,2}\s+[a-z\u00E0-\u00F9]+\s+\d{4})/i))
     .find(Boolean)
-  return { title, start: parseDate(run?.[1]), end: parseDate(run?.[2]) }
+  // Rejoined with an en dash, the separator parseDateRange reads.
+  return { title, dates: run ? `${run[1]} \u2013 ${run[2]}` : undefined }
 }

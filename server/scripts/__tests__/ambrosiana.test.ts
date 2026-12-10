@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import * as fs from 'fs'
 import * as path from 'path'
-import { readAmbrosianaListing, readAmbrosianaDetail, htmlText } from '../ambrosiana'
+import { readAmbrosianaListing, parseAmbrosianaDetail, htmlText } from '../ambrosiana'
+import { parseDateRange } from '../dateParser'
 import { SOURCES } from '../sources'
 import { matchKnownVenue } from '../venues'
 import { statedRun } from '../extractors'
@@ -62,24 +63,30 @@ describe('readAmbrosianaListing', () => {
   })
 })
 
-describe('readAmbrosianaDetail', () => {
-  it("reads a show's title and run as the right calendar days", () => {
-    const facts = readAmbrosianaDetail(fixture('ambrosiana-detail-mostra.html'))
-    expect(facts?.title).toBe('Il “segno” di San Francesco: immagini di una vita')
-    expect(day(facts?.start)).toBe('2026-10-01')
-    expect(day(facts?.end)).toBe('2027-01-12')
+describe('parseAmbrosianaDetail', () => {
+  it("is the source's detail.parse hook", () => {
+    const src = SOURCES.find((s) => s.label === 'ambrosiana')!
+    expect(src.detail?.parse).toBe(parseAmbrosianaDetail)
+  })
+
+  it("reads a show's title and run, which parse to the right calendar days", () => {
+    const fields = parseAmbrosianaDetail(fixture('ambrosiana-detail-mostra.html'))
+    expect(fields?.title).toBe('Il “segno” di San Francesco: immagini di una vita')
+    // What scrapeDetailPage does with it.
+    const range = parseDateRange(fields?.dates)
+    expect(day(range?.start)).toBe('2026-10-01')
+    expect(day(range?.end)).toBe('2027-01-12')
   })
 
   it('leaves the run unknown when the page gives no years', () => {
-    const facts = readAmbrosianaDetail(fixture('ambrosiana-detail-mostra-no-year.html'))
-    expect(facts?.title).toBe('Un giro del mondo nel Presepe. Un viaggio tra le Natività del mondo.')
-    expect(facts?.start).toBeUndefined()
-    expect(facts?.end).toBeUndefined()
+    const fields = parseAmbrosianaDetail(fixture('ambrosiana-detail-mostra-no-year.html'))
+    expect(fields?.title).toBe('Un giro del mondo nel Presepe. Un viaggio tra le Natività del mondo.')
+    expect(fields?.dates).toBeUndefined()
   })
 
   it('rules out a page whose type line is not "Mostra"', () => {
     // Its og:description wrongly opens with "Mostra"; the type line says Concerto.
-    expect(readAmbrosianaDetail(fixture('ambrosiana-detail-concerto.html'))).toBeNull()
+    expect(parseAmbrosianaDetail(fixture('ambrosiana-detail-concerto.html'))).toBeNull()
   })
 })
 

@@ -1,6 +1,7 @@
 import { VenueKind } from '@prisma/client'
-import type { ResolvedVenue } from './venues'
-import { readAmbrosianaListing, readAmbrosianaDetail } from './ambrosiana'
+import { MILAN_VENUES, type ResolvedVenue } from './venues'
+import { parseGrandeBreraDetail, parseBraidenseDetail, type DetailFields } from './siteParsers'
+import { readAmbrosianaListing, parseAmbrosianaDetail } from './ambrosiana'
 
 /**
  * One entry per source, with its own selectors.
@@ -25,18 +26,26 @@ export interface SourceDetailHints {
   dates?: string[]
   /** Selectors for ticket price text. */
   price?: string[]
-}
-
-/** Facts a source's own page states about one show, read without a browser. */
-export interface PageFacts {
-  title?: string
-  start?: Date
-  end?: Date
+  /**
+   * Parse the page's HTML directly (see siteParsers.ts). Runs before the
+   * selectors; whatever it leaves empty falls through to them. Testable on a
+   * saved fixture, which a selector is not. Return null when the page is not
+   * a show at all: the page is then skipped.
+   */
+  parse?: (html: string) => DetailFields | null
+  /**
+   * Don't store the page's og:image. For sites whose terms reserve image
+   * reproduction, until legal-privacy has decided whether showing it is fine.
+   */
+  skipImage?: boolean
 }
 
 /** One show a listing page links to, with whatever the listing says about it. */
-export interface ListingItem extends PageFacts {
+export interface ListingItem {
   url: string
+  title?: string
+  start?: Date
+  end?: Date
 }
 
 export interface Source {
@@ -52,12 +61,6 @@ export interface Source {
    * applies to what it returns.
    */
   readListing?: (html: string) => ListingItem[]
-  /**
-   * Read a detail page's server HTML. Return null when the page is not a show;
-   * facts it returns win over the generic extractors. Dates from the listing
-   * win over dates from here.
-   */
-  readDetail?: (html: string) => PageFacts | null
   /** Single-venue sites: every listing belongs to this venue. */
   venue?: ResolvedVenue
   /** Per-site selector hints; the generic extractors are the fallback. */
@@ -81,10 +84,15 @@ export interface Source {
 const TRIENNALE_VENUE: ResolvedVenue = {
   name: 'Triennale Milano', address: 'Viale Alemagna 6, 20121 Milano', type: VenueKind.MUSEUM,
 }
-// Name and address as venues.ts has them, so arte.it's copy of a show lands
-// on the same venue row and reconcile can merge the two.
-const AMBROSIANA_VENUE: ResolvedVenue = {
-  name: 'Pinacoteca Ambrosiana', address: 'Piazza Pio XI 2, 20123 Milano', type: VenueKind.MUSEUM,
+
+/**
+ * A venue from the curated list, by exact name. The name must match the venue
+ * row already in production, or the scrape creates a second venue beside it.
+ */
+function knownVenue(name: string): ResolvedVenue {
+  const v = MILAN_VENUES.find((entry) => entry.name === name)
+  if (!v) throw new Error(`sources.ts: "${name}" is not in MILAN_VENUES`)
+  return { name: v.name, address: v.address, type: v.type }
 }
 
 export const SOURCES: Source[] = [
@@ -147,11 +155,15 @@ export const SOURCES: Source[] = [
     // tell a show from a concert: readListing does that.
     linkRe: /ambrosiana\.it\/events\/[a-z0-9-]+\/?$/,
     readListing: readAmbrosianaListing,
-    readDetail: readAmbrosianaDetail,
-    venue: AMBROSIANA_VENUE,
+    // Same name and address as venues.ts, so arte.it's copy of a show lands on
+    // the same venue row and reconcile can merge the two.
+    venue: knownVenue('Pinacoteca Ambrosiana'),
     detail: {
+      // Title, and the run when the page gives it with years; null for a page
+      // whose type line is not "Mostra", which is then skipped.
+      parse: parseAmbrosianaDetail,
       // The run line of the page's facts strip. Only read when neither the
-      // listing nor readDetail had dates; named so the whole page body, full of
+      // listing nor parse had dates; named so the whole page body, full of
       // unrelated dates ("3 ottobre 1226"), is never scanned instead.
       dates: ['.et_pb_blurb_1 h4.et_pb_module_header'],
     },
@@ -168,6 +180,71 @@ export const SOURCES: Source[] = [
       'd\'ingresso" without a figure, and the ticket price is not the show\'s. ' +
       'robots.txt allows all but /wp-content/immagini-opere/; the footer ' +
       'forbids using the content to train generative AI (we do not).',
+  },
+  {
+    label: 'pinacotecabrera',
+    // The listing renders the "In corso" tab server-side; "In programmazione"
+    // and "Archivio" load by AJAX, so only current shows are linked here.
+    url: 'https://pinacotecabrera.org/mostre-ed-eventi/mostre/',
+    // Show pages are /news/mostra/<slug>/. Events (/mostre-ed-eventi/eventi/)
+    // and the English mirror (/en/news/mostra/) never match.
+    linkRe: /pinacotecabrera\.org\/news\/mostra\/[a-z0-9-]+\/?$/,
+    venue: knownVenue('Pinacoteca di Brera'),
+    maxLinks: 30,
+    note:
+      'Grande Brera WordPress theme (shared with palazzocitterio.org). No Event ' +
+      'JSON-LD; title and "Dal … al …" run are in the #mostre-title hero, ' +
+      'og:description is a good summary. Ticket prices are on a separate page, ' +
+      'so admission stays unknown. robots.txt (Yoast): allow all. Note legali ' +
+      '(2026-12-04): links need no permission; images, logos and third-party ' +
+      'content may not be reproduced without consent; nothing on automated ' +
+      'access. arte.it’s "Mantegna e Bellini visti da Ermanno Olmi" (2013–2030) ' +
+      'is not a /news/mostra/ page and is not listed here.',
+    detail: {
+      parse: parseGrandeBreraDetail,
+      skipImage: true,   // Note legali reserve images; pending legal-privacy
+      title: ['#mostre-title h1'],
+      dates: ['#mostre-title h1 + span'],
+    },
+  },
+  {
+    label: 'palazzocitterio',
+    url: 'https://palazzocitterio.org/mostre-ed-eventi/mostre/',
+    linkRe: /palazzocitterio\.org\/news\/mostra\/[a-z0-9-]+\/?$/,
+    venue: knownVenue('Palazzo Citterio'),
+    maxLinks: 30,
+    note:
+      'Same theme and markup as pinacotecabrera; only the "In corso" tab is in ' +
+      'the HTML, so upcoming shows arrive when they open (arte.it lists some ' +
+      'earlier). robots.txt (Yoast): allow all. The site has no legal-notes ' +
+      'page; it has an image-request form (/richiesta-immagini/), so images are ' +
+      'licensed on request.',
+    detail: {
+      parse: parseGrandeBreraDetail,
+      skipImage: true,   // images licensed on request; pending legal-privacy
+      title: ['#mostre-title h1'],
+      dates: ['#mostre-title h1 + span'],
+    },
+  },
+  {
+    label: 'bibliotecabraidense',
+    // ?filter=progress is the site's own "in corso" view; the bare listing is
+    // the whole archive back to 2023 (22 shows on 2026-12-04).
+    url: 'https://bibliotecabraidense.org/attivita-culturali/mostre/?filter=progress',
+    linkRe: /bibliotecabraidense\.org\/mostra\/[a-z0-9-]+\/?$/,
+    venue: knownVenue('Biblioteca Nazionale Braidense'),
+    maxLinks: 30,
+    note:
+      'The library of the Grande Brera, by the same agency but a different ' +
+      'theme: run as "02.10 2026 - 10.01 2027" in div.dates, name in the hero ' +
+      'h1 (og:title prefixes the author, "Umberto Eco. …"). Mostly documentary ' +
+      'and book exhibitions. robots.txt (Yoast): allow all. No legal-notes page.',
+    detail: {
+      parse: parseBraidenseDetail,
+      skipImage: true,   // same owner (MiC) and agency; pending legal-privacy
+      title: ['.mostre-archive-content h1'],
+      dates: ['.mostre-archive-content .dates'],
+    },
   },
 
   // ── Removed ────────────────────────────────────────────────────────────────

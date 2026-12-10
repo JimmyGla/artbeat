@@ -46,7 +46,7 @@ interface VenueEntry {
 export const MILAN_VENUES: VenueEntry[] = [
   { name: 'Palazzo Reale',                    address: 'Piazza del Duomo 12, 20122 Milano',   type: VenueKind.HISTORIC_BUILDING,  aliases: ['palazzo reale'], website: 'https://www.palazzorealemilano.it/' },
   { name: 'Pinacoteca di Brera',              address: 'Via Brera 28, 20121 Milano',           type: VenueKind.MUSEUM,  aliases: ['pinacoteca di brera', 'pinacoteca brera'], website: 'https://pinacotecabrera.org/' },
-  { name: 'Palazzo Citterio',                 address: 'Via Brera 12, 20121 Milano',           type: VenueKind.HISTORIC_BUILDING,  aliases: ['palazzo citterio'] },
+  { name: 'Palazzo Citterio',                 address: 'Via Brera 14, 20121 Milano',           type: VenueKind.HISTORIC_BUILDING,  aliases: ['palazzo citterio'] },
   { name: "Gallerie d'Italia",                address: 'Piazza della Scala 6, 20121 Milano',   type: VenueKind.MUSEUM,  aliases: ["gallerie d'italia", 'gallerie ditalia'], website: 'https://www.gallerieditalia.com/' },
   { name: 'MUDEC – Museo delle Culture',      address: 'Via Tortona 56, 20144 Milano',         type: VenueKind.MUSEUM,  aliases: ['mudec', 'museo delle culture'], website: 'https://www.mudec.it/' },
   { name: 'Triennale Milano',                 address: 'Viale Alemagna 6, 20121 Milano',       type: VenueKind.MUSEUM,  aliases: ['triennale'], website: 'https://triennale.org/' },
