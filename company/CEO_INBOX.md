@@ -50,5 +50,9 @@ Waiting (not needed this week): gallery emails and student posts, drafted in
 
 ## Answered
 
+- 2026-12-04 — Save shows without an account (decision A): yes, local-first saves; sign-in sync later (R41).
 - 2026-12-04: Privacy page (R9), Cloudflare Pages config (R3), PWA (R4), share links (R8), R6 scrape report and R17 permanent-vs-temporary: all merged (PRs #21, #22, #24, #27, #34, #35).
-- 2026-11-27: Charter targets T1–T5 confirmed; web host Cloudflare Pages; agent team and routines created; faster plan merged (PRs #6, #9).
+- 2026-11-27 — Charter targets T1–T5: confirmed as proposed.
+- 2026-11-27 — Web host: Cloudflare Pages.
+- 2026-11-27 — Merge the `agent-team` PR and create the routines: done (PR #6, five routines live).
+- 2026-11-27 — Faster plan (web launch by 14 Dec, PR limit 3): merged (PR #9).
