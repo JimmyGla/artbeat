@@ -25,7 +25,7 @@ import { PrismaClient } from '@prisma/client'
 import * as dotenv from 'dotenv'
 import * as path from 'path'
 import * as fs from 'fs'
-import { titleKey, overlaps, similarity, TITLE_SIMILARITY } from './dedupe'
+import { clusterShows } from './dedupe'
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') })
 
@@ -131,34 +131,16 @@ async function mergeDuplicates() {
   })
 
   // Group by venue first — only same-venue shows can be the same show — then
-  // cluster within it by title similarity rather than an exact key.
+  // cluster within it by title and run (dedupe.ts: sameShow). Runs must
+  // coincide, because a venue can repeat a title.
   const byVenue = new Map<string, typeof rows>()
   for (const r of rows) byVenue.set(r.venueId, [...(byVenue.get(r.venueId) ?? []), r])
 
-  const groups = new Map<string, typeof rows>()
-  let g = 0
-  for (const [venueId, venueRows] of byVenue) {
-    const buckets: { key: string; rows: typeof rows }[] = []
-    for (const r of venueRows) {
-      const key = titleKey(r.title)
-      const hit = buckets.find((b) => similarity(b.key, key) >= TITLE_SIMILARITY)
-      hit ? hit.rows.push(r) : buckets.push({ key, rows: [r] })
-    }
-    for (const b of buckets) groups.set(`${venueId}::${g++}`, b.rows)
-  }
-
   let merged = 0
-  for (const group of groups.values()) {
-    if (group.length < 2) continue
+  for (const venueRows of byVenue.values()) {
+    if (venueRows.length < 2) continue
 
-    // Only merge when the runs actually coincide; a venue can repeat a title.
-    const clusters: (typeof group)[] = []
-    for (const row of group) {
-      const hit = clusters.find((c) => c.some((x) => overlaps(x, row)))
-      hit ? hit.push(row) : clusters.push([row])
-    }
-
-    for (const cluster of clusters) {
+    for (const cluster of clusterShows(venueRows)) {
       if (cluster.length < 2) continue
 
       // The venue's own site beats an aggregator: better prose, better prices.
