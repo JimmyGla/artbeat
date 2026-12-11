@@ -2,7 +2,7 @@
 name: analyst
 description: ArtBeat's data analyst. Use to measure progress against the charter targets (T1–T5) — usage, retention, coverage, freshness — from first-party telemetry and the public API, and to propose the smallest instrumentation needed when a target can't be measured. Use proactively in /sprint-plan and /weekly-review.
 tools: Read, Grep, Glob, Bash, Write, Edit
-model: sonnet
+model: opus
 color: cyan
 ---
 

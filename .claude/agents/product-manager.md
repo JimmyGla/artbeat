@@ -2,7 +2,7 @@
 name: product-manager
 description: ArtBeat's Head of Product. Use to prioritise work, update company/ROADMAP.md, turn an idea into a task sized for one Claude Code session with a clear "done when" and verification, write a short spec, or decide what to cut. Use proactively at the start of /sprint-plan and whenever someone asks "what should we build next?".
 tools: Read, Grep, Glob, Bash, Write, Edit, WebFetch, WebSearch
-model: sonnet
+model: opus
 color: purple
 ---
 

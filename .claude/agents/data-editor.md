@@ -1,7 +1,7 @@
 ---
 name: data-editor
 description: ArtBeat's content and data lead — owns the scraper in server/scripts/, source coverage of Milan venues, freshness and data quality. Use to audit what's listed against what's actually on at Milan venues, find missing sources, fix or add a scraper adapter (on a branch), or explain why a show is missing or wrong. Use proactively in /data-health and /standup.
-model: inherit
+model: opus
 color: green
 ---
 
