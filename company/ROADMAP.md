@@ -48,6 +48,18 @@ Not in w50, queued behind it: **R37** map "This weekend" / "Closing soon" chips 
 
 **What w50 displaces:** R13 (retention metric: needed for T3 only at M4, late Jan; the CEO can run `telemetry:report` meanwhile), R18, R11b and the remaining R7c-R7e adapters (content tasks that keep their order, but start after the visible work unless the CEO says otherwise). R7a, R11, R6 and R17 are merged and R7b is in review (PR #40); they are unaffected. The places work (R20-R33, PR #38) is not scheduled against these; R25 (places layer) should wait for R38 and R39 so the map files are not changed twice.
 
+## Post-launch — design the core flow (week of 2026-12-15; added 2026-12-11)
+
+CEO decision 2026-12-11: after the web launch, the designer builds a clickable prototype of the core flow with Claude Design, the CEO approves it once, and the team builds it in small PRs. **Not before launch:** the launch blockers and w50 visible work above come first. Scope is the core flow only (open the app → see a show this weekend → open it → save or share), not every screen.
+
+| ID | Task (size) | Done when | Verified by | Status |
+|---|---|---|---|---|
+| R44 | **Designer:** clickable prototype of the core flow in Claude Design, at 375x812, Italian and English. Start from screenshots of the live app and the existing colours and type in `client/src/index.css`, so it can be built in this codebase. Use first-week usage numbers if the analyst has them. Mark which screens change versus R35 to R41 (M) | prototype link plus a one-page note (what changes, why, which charter target) in `CEO_INBOX.md` | CEO opens the prototype on a phone | ready (after M1, 2026-12-14) |
+| R45 | **CEO:** approve, change or reject the R44 prototype | decision recorded in `DECISIONS.md` | the decision entry | ceo (after R44) |
+| R46 | **Product manager:** slice the approved prototype into tasks of one session each, with the designer. Replace or amend any unbuilt R35 to R41 task it covers instead of duplicating it. Each build task names the prototype screen it matches (S) | new tasks in this file, ordered, each reviewable in 10 minutes | designer checks each build PR against the prototype | blocked (needs R45) |
+
+If the designer subagent can't reach the Claude Design tools, it says so in its report and the main session builds the prototype from the designer's spec.
+
 ## Next — content you can trust (M2 = 2026-12-21) and worth opening twice
 
 R11 and R6 are merged; the content tasks below follow the w50 visible work unless the CEO says otherwise.

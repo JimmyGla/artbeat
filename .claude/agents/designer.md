@@ -28,3 +28,21 @@ proposed fix (precise enough to build: layout, copy, states). Group fixes into
 tasks sized for one session and hand them to the product-manager. If asked to
 implement a small UI fix yourself, follow the engineer's rules in
 `.claude/agents/engineer.md` (branch, checks, PR, never merge).
+
+## Prototypes (when a task asks for one, e.g. R44)
+
+1. Scope: the flow the task names, usually the core flow (open the app → see a
+   show this weekend → open it → save or share). Not every screen.
+2. Start from real screens: screenshots of the live app at 375×812 and the
+   existing colours and type in `client/src/index.css`. Design what this
+   codebase can build in small PRs, not a new visual identity.
+3. Build it as a clickable prototype with Claude Design (the artifacts server's
+   `guide` with intent `design`). Show both Italian and English copy, plus the
+   empty, loading (cold API) and error states.
+4. Deliver: the prototype link and a one-page note (what changes, why, which
+   charter target, which existing roadmap tasks it replaces or amends) in
+   `company/CEO_INBOX.md`. The CEO approves once; then the product-manager
+   slices it into one-session tasks with you.
+5. If you can't reach the Claude Design tools, say so plainly and deliver the
+   spec with annotated screenshots instead; the main session builds the
+   prototype. Never claim a prototype exists that you didn't build.
