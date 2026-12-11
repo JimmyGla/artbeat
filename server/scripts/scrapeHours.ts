@@ -28,7 +28,7 @@ import { weeklySummary } from '../src/lib/openingHours'
 const prisma = new PrismaClient()
 const DRY = process.argv.includes('--dry')
 
-const UA = 'ArtBeatBot/1.0 (+https://artbeat.app/bot; contact: hello@artbeat.app)'
+const UA = 'ArtBeatBot/1.0 (+https://github.com/JimmyGla/artbeat; opening hours)'
 
 interface Outcome {
   venue: string
