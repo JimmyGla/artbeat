@@ -3,7 +3,7 @@
 **Start here.** One page, rewritten by `/sprint-plan` (Monday) and
 `/weekly-review` (Friday). Details live in the files linked below.
 
-_Last updated: 2026-12-07 (sprint plan, week 50)_
+_Last updated: 2026-12-11 (weekly review, week 50)_
 
 ## Where we're going
 
@@ -17,8 +17,8 @@ _Last updated: 2026-12-07 (sprint plan, week 50)_
 | T1 Web app live & shareable | public URL, installable | PWA, share links and reminders merged; Cloudflare Pages is connected (a preview build of PR #43 deployed 7 Dec); still to confirm: production URL on a phone and `CLIENT_URL` on Render (R3b) | 🔴 |
 | T2 Weekly active users | ≥ 100 | unknown: telemetry not reachable by the team | ⚪ |
 | T3 Week-2 return rate | ≥ 25% | not measured yet (R13) | ⚪ |
-| T4 Coverage of the top 40 venues | ≥ 80% | 25 of 49 = 51% (first count, 4 Dec) | 🔴 |
-| T5 Fresh data every night | 6 of 7 nights | 6 green runs in the last 7 days; 0 expired of 82 shows | 🟢 |
+| T4 Coverage of the top 40 venues | ≥ 80% | official 25 of 49 = 51% (4 Dec); about 55% now if Brera counts (not a re-count) | 🔴 |
+| T5 Fresh data every night | 6 of 7 nights | 7 of 7 nights green (5 to 11 Dec); 0 expired of 86 shows | 🟢 |
 
 🟢 on track · 🟡 at risk · 🔴 not started / blocked · ⚪ unknown
 
@@ -28,9 +28,11 @@ _Last updated: 2026-12-07 (sprint plan, week 50)_
 
 | Done | In progress | Next up |
 |---|---|---|
-| R1 nightly refresh · R2 auto-deploy · R3 hosting config · R4 installable app · R5 ended shows hidden · R8 share links · R9 privacy page · R10 reminders · also R6, R11, R17, R7a Brera adapter (PR #41, 10 Dec) | R7b Ambrosiana adapter (PR #40) in review | R3b last steps (you) · R19 scheduler setup, `DEPLOY.md` §6 (you; code merged in PR #30, not deployed) · then R16 launch smoke check · week-50 visible work R34 to R41 (plan merged in PR #42) |
+| R1 nightly refresh · R2 auto-deploy · R3 hosting config · R4 installable app · R5 ended shows hidden · R8 share links · R9 privacy page · R10 reminders · also R6, R11, R17, R7a Brera adapter and R34 Discover opens on what's on (10 Dec) | R7b Ambrosiana adapter merged but returns 0 shows (to debug) | R3b last steps (you) · R19 scheduler setup, `DEPLOY.md` §6 (you; code merged in PR #30, not deployed) · then R16 launch smoke check · week-50 visible work R34 to R41 (plan merged in PR #42) |
 
 ## What happened recently
+
+- **11 Dec:** weekly review. Nine PRs merged on 10 Dec (Brera adapters, Ambrosiana adapter, Discover redesign start, master-list plan, civic and artaround legal notes, CI fix). No open PRs. Legal: no launch blocker. Risks: production URL unconfirmed, scheduler drifting, Ambrosiana shows 0, `artForms` gaps rose to 51.
 
 - **7 Dec:** sprint plan. Merged since last week: scrape report, coverage list, permanent-vs-temporary count, share links, reminders, and the code for an on-time scheduler (PRs #27 to #35; the scheduler is not live yet, it needs your setup in `DEPLOY.md` §6, R19). Seven agent PRs waited for you (#36 to #42); #42 and #41 have since merged.
 - **4 Dec:** weekly review; coverage list shows we cover 51% of the top venues.
@@ -42,8 +44,8 @@ _Last updated: 2026-12-07 (sprint plan, week 50)_
 
 ## What we need from you
 
-See [CEO_INBOX.md](CEO_INBOX.md) (the Friday version is in PR #36). Launch is 14 Dec and two things decide it: the last R3b steps (set `CLIENT_URL` on Render; open the pages.dev URL on a phone) and a phone check of the installed app. Then merge the open company PRs (#36, #38, #43) so the inbox and roadmap are current, and do the scheduler setup in `DEPLOY.md` §6 (~10 min).
+See [CEO_INBOX.md](CEO_INBOX.md). Launch is Mon 14 Dec and one thing decides it: finish R3b (set `CLIENT_URL` on Render, open the production URL on a phone), about 15 min. Then the scheduler setup in `DEPLOY.md` §6 (~10 min), approve the week-51 outreach drafts, send two permission emails (Art Around, Comune), and approve the charter wording.
 
 ## Production right now
 
-API 🟢 up · DB 🟢 ready · Render deploy live (`151ec9b`; later `main` commits are not server changes) · Supabase ACTIVE_HEALTHY, no new security findings · last data refresh 6 Dec 13:25 UTC ✅ · site on pages.dev not checked (not reachable from here)
+API 🟢 up (public API host, 11 Dec) · live commit `151ec9b`, no server changes since · 86 shows, 60 venues · last data refresh 11 Dec 04:15 UTC ✅ (manual run) · one uptime check failed 11 Dec 11:00 UTC, next passed · site on pages.dev not reachable from here · Supabase and Render dashboards not checked this run
