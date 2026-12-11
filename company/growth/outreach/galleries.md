@@ -1,9 +1,9 @@
 # Outreach: small Milan galleries (free listing)
 
-**Audience:** gallery managers / press contacts of small and mid-size Milan galleries (start with venues already in our data: 29 venues live, see R11 coverage list when it exists).
+**Audience:** gallery managers / press contacts of small and mid-size Milan galleries (start with venues already in our data: 50 venues with a current show on 11 Dec; see `company/coverage.md`).
 **Message:** we already list your current show for free, from your public site. Check it, tell us if anything is wrong, and link to it if you like. No fee, no account.
-**Where it goes:** the CEO sends from the company address, one email per gallery, personalised line filled in by hand. Week 51: first batch of 5, Thu 17 to Fri 18 Dec (see `../launch-plan-w51.md`). Needs the confirmed production URL (R3b); do not send before the link works and previews correctly. Verify each listing against the gallery's own site before sending.
-**Success signal (analyst):** replies count; visits to `/e/:id` with a referrer or `?ref=gallery` from galleries; number of corrections received. Target: 5 replies and 3 galleries linking by 31 Jan.
+**Where it goes:** the CEO sends from the company address (or their own, if there is none yet), one email per gallery, personalised line filled in by hand. Week 51: first batch of 5, Thu 17 to Fri 18 Dec (see `../launch-plan-w51.md`). Use `https://artbeat.pages.dev`. Show links (`/e/:id`) preview with title, dates, venue and photo in WhatsApp (checked 11 Dec); re-check each one before sending. Verify each listing against the gallery's own site before sending.
+**Success signal (analyst):** replies count; visits to `/e/:id` with a gallery's site as referrer, if the analyst can read them (`?ref=` is not recorded); number of corrections received. Target: 5 replies and 3 galleries linking by 31 Jan.
 **Prerequisite:** R8 (per-show URLs). Pick a real show for each email and check the listing is correct first. Never claim visitor numbers; we have none yet.
 
 ## Italiano

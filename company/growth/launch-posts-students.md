@@ -5,12 +5,13 @@ _Updated 2026-12-11 (week 51 plan: see `launch-plan-w51.md`)._
 **Audience:** students and young professionals (Brera, Politecnico, Bocconi, IULM, NABA groups), r/milano, expat groups.
 **Message:** a free, no-account web app to find exhibitions in Milan this week; tell us what's missing.
 **Where it goes:** CEO posts from Tue 15 Dec, ONE community per day, max 3 that week (r/milano, one student group, one expat group). BEFORE each post, read that group's rules; r/milano often limits self-promotion, so check the sidebar and consider messaging the mods first. If a group forbids it, skip it. Post as yourself and say you built it. Reply to every comment within the day.
-**Success signal (analyst):** weekly active users from `telemetry:report` (T2 target 100); visits with `?ref=<group>` (reddit, brera, polimi, bocconi, iulm, naba, expat); comments and feedback items logged in a list.
+**Success signal (analyst):** weekly active users from `telemetry:report` (T2 target 100); comments and feedback items logged in a list.
 **Do not post until (all true):**
-1. R3b done: `CLIENT_URL` set on Render and the production URL opens on a phone (not just a preview build). Use that exact URL, never a preview URL.
+1. R3b done: `CLIENT_URL` is set on Render (checked 11 Dec); the CEO has opened `https://artbeat.pages.dev` on a real phone. Use that exact URL, never a preview URL. No `?ref=` tags: nothing records them.
 2. A real show link pasted into WhatsApp shows a proper preview (R8 check).
-3. Numbers filled in from the live app on the day. Last measured 7 Dec: 82 shows, 59 venues (the old "79 / 29" is out of date). Coverage of the top-40 venues is 51%, so "I know many galleries are missing" is true; keep it.
-4. Remove any bullet that isn't true that day (e.g. "free entry" filter: check it exists before mentioning it).
+3. Numbers re-checked from the live app on the day. Last measured 11 Dec from the API: 85 shows (may include permanent collections) at 50 venues with something on; the drafts below use these. If unsure on the day, write "80+". Coverage of the top-40 venues is 51%, so "I know many galleries are missing" is true; keep it.
+4. **Install line:** keep "installs from the browser" only once the CEO has seen "Install app" (Android Chrome) or "Add to Home Screen" (iPhone) work on a real phone; otherwise delete it. Checked 11 Dec: the install file is served, but the offline script would not register in the team's test browser.
+5. Remove any bullet that isn't true that day (e.g. "free entry" filter: check it exists before mentioning it).
 
 ## Italiano (gruppi studenti / r/milano)
 
@@ -23,9 +24,9 @@ Ciao a tutti, sono [NOME] e ho costruito ArtBeat: una mappa gratuita delle mostr
 - Si installa dal browser, come un'app
 - Ogni mostra ha un link da mandare su WhatsApp
 
-Ora ci sono [N] mostre in [N] sedi e so che mancano molte gallerie. Se ne conoscete una che non vedete, scrivetemelo nei commenti e la aggiungo.
+Ora ci sono 85 mostre in 50 sedi e so che mancano molte gallerie. Se ne conoscete una che non vedete, scrivetemelo nei commenti e la aggiungo.
 
-[URL]?ref=[GRUPPO]
+[URL]
 
 ## English (expat groups / r/milano)
 
@@ -38,9 +39,9 @@ Hi all, I'm [NAME] and I built ArtBeat, a free web app showing the exhibitions o
 - Installs from your browser like an app
 - Every show has a shareable link
 
-It currently covers [N] shows at [N] venues, and I know gallery coverage has gaps. If a show or venue is missing, tell me in the comments and I'll add it.
+It currently covers 85 shows at 50 venues, and I know gallery coverage has gaps. If a show or venue is missing, tell me in the comments and I'll add it.
 
-[URL]?ref=[GROUP]
+[URL]
 
 ## Reply templates (for comments)
 
