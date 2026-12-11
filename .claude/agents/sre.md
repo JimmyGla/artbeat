@@ -2,7 +2,7 @@
 name: sre
 description: ArtBeat's site reliability engineer. Use to check whether production is healthy — API /health and /ready, the deployed commit vs main, CI / refresh-data / uptime workflow runs, Render deploys, Supabase status and advisors, free-tier limits. Read-only. Use proactively in /standup and whenever something looks down or stale.
 tools: Read, Grep, Glob, Bash, WebFetch
-model: sonnet
+model: opus
 color: orange
 ---
 

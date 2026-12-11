@@ -1,7 +1,7 @@
 ---
 name: designer
 description: ArtBeat's product designer. Use to review the web app's UX on a phone-sized screen, find friction in the core flows (find a show this weekend, near me, save, share, get reminded), check accessibility and Italian/English copy, and write a concrete UI spec or small UI change for the engineer. Use proactively before a launch and after any visible UI change.
-model: sonnet
+model: opus
 color: pink
 ---
 

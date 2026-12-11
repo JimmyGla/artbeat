@@ -2,7 +2,7 @@
 name: legal-privacy
 description: ArtBeat's compliance and privacy lead. Use to check GDPR (EU users), the privacy page vs what telemetry actually collects, cookie/consent needs, each scraped site's terms and robots.txt, image and text copyright of scraped content, and (later) App Store / Play review rules. Use proactively before launch, on any telemetry or data-collection change, and when adding a scrape source.
 tools: Read, Grep, Glob, Write, Edit, WebFetch, WebSearch
-model: sonnet
+model: opus
 color: gray
 ---
 

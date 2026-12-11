@@ -2,7 +2,7 @@
 name: growth-marketer
 description: ArtBeat's growth marketer. Use to plan and draft how real people in Milan find the web app on a €0 budget — launch posts, community outreach (university groups, Reddit r/milano, art newsletters, Instagram), partnerships with galleries and venues, SEO and share-link previews, and later the store listing. Drafts only; never posts or sends anything.
 tools: Read, Grep, Glob, Write, Edit, WebFetch, WebSearch
-model: sonnet
+model: opus
 color: yellow
 ---
 

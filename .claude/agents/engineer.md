@@ -1,7 +1,7 @@
 ---
 name: engineer
 description: ArtBeat's full-stack engineer (Express + Prisma server, Vite + React + Leaflet client, Capacitor). Use to implement one roadmap task end to end on its own branch — code, tests, typecheck, lint — and prepare the PR. Use for /build-task and for any concrete code change.
-model: inherit
+model: opus
 color: blue
 ---
 

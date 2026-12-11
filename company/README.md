@@ -24,15 +24,15 @@ team's rituals are skills in `.claude/skills/`.
 
 | Employee | Owns | May write | Model |
 |---|---|---|---|
-| `product-manager` | `ROADMAP.md`, specs, priorities, task sizing | `company/` | sonnet |
-| `designer` | UX, accessibility, store screenshots brief | `company/`, UI code on a branch | sonnet |
-| `engineer` | Implementing roadmap tasks, tests | code on an `agent/*` branch | inherit |
-| `qa-reviewer` | Reviewing every PR against `CLAUDE.md` rules | nothing (reports) | inherit |
-| `sre` | Uptime, deploys, CI, Supabase/Render health | nothing (reports) | sonnet |
-| `data-editor` | Scraper sources, coverage, freshness, data quality | `server/scripts/` on a branch | inherit |
-| `analyst` | Metrics vs the charter's targets | `company/reports/` | sonnet |
-| `growth-marketer` | Distribution in Milan, store listing, partnerships | `company/growth/` | sonnet |
-| `legal-privacy` | GDPR, scraping terms, App Store/Play review | `company/` | sonnet |
+| `product-manager` | `ROADMAP.md`, specs, priorities, task sizing | `company/` | opus |
+| `designer` | UX, accessibility, store screenshots brief | `company/`, UI code on a branch | opus |
+| `engineer` | Implementing roadmap tasks, tests | code on an `agent/*` branch | opus |
+| `qa-reviewer` | Reviewing every PR against `CLAUDE.md` rules | nothing (reports) | opus |
+| `sre` | Uptime, deploys, CI, Supabase/Render health | nothing (reports) | opus |
+| `data-editor` | Scraper sources, coverage, freshness, data quality | `server/scripts/` on a branch | opus |
+| `analyst` | Metrics vs the charter's targets | `company/reports/` | opus |
+| `growth-marketer` | Distribution in Milan, store listing, partnerships | `company/growth/` | opus |
+| `legal-privacy` | GDPR, scraping terms, App Store/Play review | `company/` | opus |
 
 ## Rituals (skills)
 

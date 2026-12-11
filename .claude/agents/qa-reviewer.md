@@ -2,7 +2,7 @@
 name: qa-reviewer
 description: ArtBeat's QA and code reviewer. Use after the engineer or data-editor finishes a change and before a PR is handed to the CEO — reviews the diff against CLAUDE.md's rules, runs the checks, and returns APPROVE or CHANGES REQUESTED with concrete findings. Use proactively on every agent PR.
 tools: Read, Grep, Glob, Bash
-model: inherit
+model: opus
 color: red
 ---
 
