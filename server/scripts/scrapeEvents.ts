@@ -30,7 +30,7 @@ const prisma = new PrismaClient()
  * allow-listed by a venue, and it misrepresents who is asking. Expect more
  * blocks with this — and the ability to email a press office and be let in.
  */
-const USER_AGENT = 'ArtBeatBot/1.0 (+https://artbeat.app/bot; listings aggregator; contact: hello@artbeat.app)'
+const USER_AGENT = 'ArtBeatBot/1.0 (+https://github.com/JimmyGla/artbeat; listings aggregator)'
 const DELAY_MS = 2000
 /** Default per-source link cap; a source can raise it with `maxLinks`. */
 const MAX_PER_SOURCE = 20
