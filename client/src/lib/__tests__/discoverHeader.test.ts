@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   INITIAL_HIDE_STATE, HIDE_AFTER, REVEAL_AFTER, SHOW_NEAR_TOP,
-  nextHideState, sheetFilterCount, toggleQuickDate, type HideState,
+  focusHoldsHeader, nextHideState, sheetFilterCount, toggleQuickDate, type HideState,
 } from '../discoverHeader'
 
 const last = <T,>(xs: T[]): T => xs[xs.length - 1]
@@ -58,5 +58,20 @@ describe('Filters badge', () => {
     expect(sheetFilterCount({ category: null, dateFilter: 'all', nearMe: false })).toBe(0)
     expect(sheetFilterCount({ category: 'painting', dateFilter: 'all', nearMe: false })).toBe(1)
     expect(sheetFilterCount({ category: 'painting', dateFilter: 'month', nearMe: true })).toBe(3)
+  })
+})
+
+describe('focus and hiding', () => {
+  const search = { tag: 'input' }
+  const chip   = { tag: 'button' }
+
+  it('only the search box keeps the header shown', () => {
+    expect(focusHoldsHeader(search, search)).toBe(true)
+  })
+
+  it('a focused header button (a tapped chip, the Filters button after the sheet closes) still lets it hide', () => {
+    expect(focusHoldsHeader(chip, search)).toBe(false)
+    expect(focusHoldsHeader(null, search)).toBe(false)
+    expect(focusHoldsHeader(null, null)).toBe(false)
   })
 })

@@ -42,6 +42,16 @@ export const HIDE_AFTER    = 8
 /** …and scrolling back up this far brings it back. */
 export const REVEAL_AFTER  = 24
 
+/**
+ * Whether focus pins the header in place. Only the search box does: typing
+ * with the keyboard open must not lose the field. A button that keeps focus
+ * after a tap (a chip, or the Filters button when its sheet closes) must not,
+ * or the header would never hide again after using it.
+ */
+export function focusHoldsHeader(active: unknown, searchInput: unknown): boolean {
+  return searchInput != null && active === searchInput
+}
+
 export const INITIAL_HIDE_STATE: HideState = { hidden: false, anchorY: 0 }
 
 /**

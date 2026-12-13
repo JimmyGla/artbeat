@@ -246,6 +246,9 @@ export default function DiscoverPage() {
   const [nearMe,        setNearMe]        = useState(false)
   const [nearbyIds,     setNearbyIds]     = useState<Map<string, number> | null>(null)
   const [nearbyLoading, setNearbyLoading] = useState(false)
+  // Bumped by "Clear filters": a lookup still pending when the filters are
+  // cleared must not switch Near me back on when it answers.
+  const nearbyRequest = useRef(0)
 
   const [pullDistance, setPullDistance] = useState(0)
   const [refreshing,   setRefreshing]   = useState(false)
@@ -259,10 +262,10 @@ export default function DiscoverPage() {
   // ── Compact header (R35) ──────────────────────────────────────────────────
   // Medium, date and Near me live in a sheet; the header slides away while
   // the list scrolls down and comes back on the way up.
-  const headerRef     = useRef<HTMLDivElement>(null)
   const filtersBtnRef = useRef<HTMLButtonElement>(null)
+  const searchRef     = useRef<HTMLInputElement>(null)
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const { hidden: headerHidden, reveal: revealHeader } = useHideOnScroll(listRef, headerRef)
+  const { hidden: headerHidden, reveal: revealHeader } = useHideOnScroll(listRef, searchRef)
   const closeFilters = useCallback(() => {
     setFiltersOpen(false)
     filtersBtnRef.current?.focus()
@@ -379,9 +382,11 @@ export default function DiscoverPage() {
       return
     }
 
+    const request = ++nearbyRequest.current
     setNearbyLoading(true)
     try {
       const at = await locate()
+      if (request !== nearbyRequest.current) return
       if (!at) {
         // Distinguish refusal from failure: the fix differs, and "try again"
         // is useless advice for a denied permission.
@@ -401,6 +406,7 @@ export default function DiscoverPage() {
         if (!r.ok) throw new Error(`HTTP ${r.status}`)
         return r.json()
       })
+      if (request !== nearbyRequest.current) return
 
       setNearbyIds(new Map(rows.map((r) => [r.id, r.distanceM])))
       setNearMe(true)
@@ -408,9 +414,9 @@ export default function DiscoverPage() {
       track('near_me_used', { results: rows.length })
       listRef.current?.scrollTo({ top: 0 })
     } catch {
-      showToast(t('location.nearbyFailed'), 'error')
+      if (request === nearbyRequest.current) showToast(t('location.nearbyFailed'), 'error')
     } finally {
-      setNearbyLoading(false)
+      if (request === nearbyRequest.current) setNearbyLoading(false)
     }
   }, [nearMe, locate, locStatus, citySlug, showToast, clearLocation, t])
 
@@ -463,7 +469,6 @@ export default function DiscoverPage() {
       {/* The outer strip keeps the status-bar inset; only the rows inside
           collapse (grid rows 1fr → 0fr) when the list scrolls down. */}
       <div
-        ref={headerRef}
         data-testid="discover-header"
         onFocus={revealHeader}
         className="sticky top-0 z-20 bg-white border-b border-gray-100 shadow-sm"
@@ -510,6 +515,7 @@ export default function DiscoverPage() {
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
             <input
+              ref={searchRef}
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -612,7 +618,13 @@ export default function DiscoverPage() {
         onClear={() => {
           setSelectedCategory(null)
           setDateFilter('all')
-          if (nearMe) toggleNearMe()
+          // Never through toggleNearMe: while a lookup is pending, nearMe is
+          // still false and toggling would start a second one.
+          nearbyRequest.current++
+          setNearbyLoading(false)
+          setNearMe(false)
+          setNearbyIds(null)
+          clearLocation()
         }}
         resultLabel={exhibitionCountLabel(filteredEvents.length)}
       />

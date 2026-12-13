@@ -101,7 +101,6 @@ export const en = {
   'discover.date.month':        'This month',
   'discover.date.all':          'All',
   'discover.nearMe':            'Near me',
-  'discover.nearMeOn':          'Near me · 5 km',
   'discover.locating':          'Locating…',
   'discover.closestFirst':      'closest first',
   'discover.viewMode':          'View mode',

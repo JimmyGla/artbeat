@@ -96,7 +96,6 @@ export const it: Record<MessageKey, string> = {
   'discover.date.month':        'Questo mese',
   'discover.date.all':          'Tutte',
   'discover.nearMe':            'Vicino a me',
-  'discover.nearMeOn':          'Vicino a me · 5 km',
   'discover.locating':          'Ti sto cercando…',
   'discover.closestFirst':      'dal più vicino',
   'discover.viewMode':          'Visualizzazione',
