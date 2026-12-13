@@ -2,6 +2,7 @@ import { useState, useCallback, useRef } from 'react'
 import { useCity, CityData } from '../context/CityContext'
 import { useFocusTrap }      from '../hooks/useFocusTrap'
 import { useT }              from '../hooks/useT'
+import { cityName, countryName } from '../lib/dataNames'
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -51,7 +52,7 @@ function CityRow({
   onClick: (c: CityData) => void
 }) {
   const disabled = !city.isActive
-  const { t, tn } = useT()
+  const { t, tn, lang } = useT()
 
   return (
     <button
@@ -77,7 +78,7 @@ function CityRow({
       {/* Name + meta */}
       <div className="flex-1 min-w-0">
         <p className={`font-semibold text-sm ${active ? 'text-brand-700' : 'text-gray-800'}`}>
-          {city.name}
+          {cityName(city, lang)}
           {disabled && (
             <span id={`city-soon-${city.id}`} className="ml-1.5 text-xs font-normal text-gray-400">
               {t('city.comingSoon')}
@@ -85,7 +86,7 @@ function CityRow({
           )}
         </p>
         <p className="text-xs text-gray-400">
-          {city.country}
+          {countryName(city.country, lang)}
           {city.isActive && ` · ${tn('city.venueCount', city.venueCount)}`}
         </p>
       </div>
@@ -106,7 +107,7 @@ interface CitySelectorProps {
 export default function CitySelector({ variant = 'pill' }: CitySelectorProps) {
   const { city, citySlug, allCities, setCity } = useCity()
   const [open, setOpen] = useState(false)
-  const { t } = useT()
+  const { t, lang } = useT()
 
   // Focus trap & Escape key for the modal
   const modalRef = useRef<HTMLDivElement>(null)
@@ -125,11 +126,11 @@ export default function CitySelector({ variant = 'pill' }: CitySelectorProps) {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={t('city.change', { city: city?.name ?? t('city.loading') })}
+        aria-label={t('city.change', { city: city ? cityName(city, lang) : t('city.loading') })}
         className="flex items-center gap-1.5 text-sm font-semibold text-gray-800 hover:text-brand-600 transition-colors min-h-[44px] px-1"
       >
         <PinIcon className="w-4 h-4 text-brand-600 shrink-0" />
-        {city?.name ?? '…'}
+        {city ? cityName(city, lang) : '…'}
         <ChevronDownIcon className="w-3.5 h-3.5 text-gray-400" />
       </button>
     ) : (
@@ -137,11 +138,11 @@ export default function CitySelector({ variant = 'pill' }: CitySelectorProps) {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={t('city.change', { city: city?.name ?? t('city.loading') })}
+        aria-label={t('city.change', { city: city ? cityName(city, lang) : t('city.loading') })}
         className="flex items-center gap-1.5 bg-white rounded-full pl-3 pr-4 py-2 shadow-md text-sm font-semibold text-gray-800 hover:bg-gray-50 active:scale-95 transition-all min-h-[44px]"
       >
         <PinIcon className="w-4 h-4 text-brand-600 shrink-0" />
-        {city?.name ?? '…'}
+        {city ? cityName(city, lang) : '…'}
         <ChevronDownIcon className="w-3.5 h-3.5 text-gray-400" />
       </button>
     )

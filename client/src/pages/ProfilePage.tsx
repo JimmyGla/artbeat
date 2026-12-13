@@ -12,6 +12,7 @@ import { track, hasOptedOut, setOptedOut } from '../lib/telemetry'
 import { PRIVACY_PATH, PRIVACY_CONTACT } from '../lib/privacy'
 import { useTitle } from '../hooks/useTitle'
 import { useT } from '../hooks/useT'
+import { cityName } from '../lib/dataNames'
 import LanguageSwitch from '../components/LanguageSwitch'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -510,7 +511,7 @@ export default function ProfilePage() {
               className="text-sm text-brand-600 font-semibold bg-transparent border-none outline-none cursor-pointer pr-1"
             >
               {allCities.map((c) => (
-                <option key={c.slug} value={c.slug}>{c.name}</option>
+                <option key={c.slug} value={c.slug}>{cityName(c, lang)}</option>
               ))}
             </select>
           </div>

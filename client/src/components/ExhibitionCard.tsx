@@ -7,6 +7,7 @@ import {
 } from '../lib/format'
 import { distanceLabel } from '../hooks/useUserLocation'
 import { useT } from '../hooks/useT'
+import { artFormName } from '../lib/dataNames'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -55,7 +56,7 @@ export default function ExhibitionCard({ exhibition, distanceM }: Props) {
 
   const accent  = accentColor(exhibition.artForms)
   // Medium is the more useful label; fall back to format when untagged.
-  const tagName = exhibition.artForms[0]?.name ?? formatLabel(exhibition.format, lang)
+  const tagName = exhibition.artForms[0] ? artFormName(exhibition.artForms[0], lang) : formatLabel(exhibition.format, lang)
   const closing = closingLabel(exhibition.endsOn, undefined, lang)
   const urgent  = isClosingSoon(exhibition.endsOn)
   const unknownPrice = admissionIsUnknown(exhibition.admission)
