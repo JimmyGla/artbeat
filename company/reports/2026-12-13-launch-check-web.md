@@ -49,3 +49,22 @@ verdict is GO.
 - **Open PRs:** merge #50 (bot contact URL) first. #49 and #51 are drafts and don't block.
 - **Privacy:** the privacy page is English-only. Confirm the US-hosting DPAs.
 - Instagram and newsletter launch drafts don't exist yet.
+
+## Update, 2026-12-13 evening: GO
+
+- **Blocker 1 (privacy controller and contact):** done in #53, merged and live on /privacy.
+- **Blocker 2 (R3b phone check):** done by the CEO. The map loads with data and the PWA installs.
+- **Blocker 3 (Ambrosiana `skipImage`):** done in #53.
+- **Blocker 4 (Italian UI):** the launch goes ahead in English only, as recommended. R14 is the first post-launch item.
+- **Blocker 5 (T4 coverage):** waived as a launch gate, as recommended. T4 stays the M2 target for 2026-12-21.
+
+Before posting, warm the API with https://artbeat-server.onrender.com/health.
+
+Post-launch week:
+- R14 (Italian UI)
+- Move the Render service to Frankfurt
+- R38 (cold-start map fix)
+- R12 (weekend chip)
+- R35 and R36 (Discover screen)
+- R19 (scheduler)
+- Mark R3b and R16 done in the roadmap
