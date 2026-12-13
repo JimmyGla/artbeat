@@ -15,6 +15,7 @@ import { useToast } from '../context/ToastContext'
 import CitySelector from '../components/CitySelector'
 import LanguageSwitch from '../components/LanguageSwitch'
 import { useT } from '../hooks/useT'
+import { artFormName, cityName } from '../lib/dataNames'
 import { useTitle } from '../hooks/useTitle'
 import { API_BASE, connectionError } from '../lib/api'
 import { dropEnded, isWaiting, loadList, readSavedList, statusMessage, type ListStatus } from '../lib/coldStart'
@@ -114,7 +115,7 @@ const MapPage = () => {
   const { showToast }      = useToast()
   const { t, tn, lang }    = useT()
 
-  useTitle(city ? t('map.titleIn', { city: city.name }) : t('map.title'))
+  useTitle(city ? t('map.titleIn', { city: cityName(city, lang) }) : t('map.title'))
 
   // ── Local map view state ───────────────────────────────────────────────
   const [mapCenter, setMapCenter] = useState<[number, number]>([45.4654, 9.1859])
@@ -386,7 +387,7 @@ const MapPage = () => {
                     color:           active ? '#fff' : cat.color,
                   }}
                 >
-                  {cat.name}
+                  {artFormName(cat, lang)}
                 </button>
               )
             })}
@@ -538,7 +539,7 @@ const MapPage = () => {
                   color:           accentColor(selectedGroup.nextExhibition.artForms),
                 }}
               >
-                {selectedGroup.nextExhibition.artForms[0]?.name ?? formatLabel(selectedGroup.nextExhibition.format, lang)}
+                {selectedGroup.nextExhibition.artForms[0] ? artFormName(selectedGroup.nextExhibition.artForms[0], lang) : formatLabel(selectedGroup.nextExhibition.format, lang)}
               </span>
 
               <h3 className="text-lg font-bold text-gray-900 leading-snug mb-2">

@@ -16,6 +16,7 @@ import { track } from '../lib/telemetry'
 import { whatsOnList, exhibitionCountLabel } from '../lib/discoverList'
 import { applyDateChip } from '../lib/dateRanges'
 import { useT } from '../hooks/useT'
+import { artFormName, cityName } from '../lib/dataNames'
 import type { MessageKey } from '../lib/i18n'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -199,9 +200,9 @@ export default function DiscoverPage() {
   const { city, citySlug } = useCity()
   const { showToast }      = useToast()
   const [searchParams]     = useSearchParams()
-  const { t, tn }          = useT()
+  const { t, tn, lang }    = useT()
 
-  useTitle(city ? t('discover.titleIn', { city: city.name }) : t('discover.title'))
+  useTitle(city ? t('discover.titleIn', { city: cityName(city, lang) }) : t('discover.title'))
 
   // ── Filter state ──────────────────────────────────────────────────────────
   const [search,           setSearch]           = useState('')
@@ -519,7 +520,7 @@ export default function DiscoverPage() {
                   color:           active ? '#fff' : cat.color,
                 }}
               >
-                {cat.name}
+                {artFormName(cat, lang)}
               </button>
             )
           })}
@@ -596,7 +597,7 @@ export default function DiscoverPage() {
                 {view === 'onNow'
                   ? <span className="text-gray-700 font-bold">{exhibitionCountLabel(resultCount)}</span>
                   : <><span className="text-gray-700 font-bold">{resultCount}</span> {tn('discover.venueWord', resultCount)}</>}
-                {city ? ` ${t('discover.inCity', { city: city.name })}` : ''}
+                {city ? ` ${t('discover.inCity', { city: cityName(city, lang) })}` : ''}
               </>
             )}
           </p>
