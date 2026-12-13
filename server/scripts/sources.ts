@@ -162,6 +162,7 @@ export const SOURCES: Source[] = [
       // Title, and the run when the page gives it with years; null for a page
       // whose type line is not "Mostra", which is then skipped.
       parse: parseAmbrosianaDetail,
+      skipImage: true,   // robots.txt marks an artwork-image folder sensitive; legal-privacy R7a-R7b note
       // The run line of the page's facts strip. Only read when neither the
       // listing nor parse had dates; named so the whole page body, full of
       // unrelated dates ("3 ottobre 1226"), is never scanned instead.
