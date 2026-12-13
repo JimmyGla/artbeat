@@ -15,6 +15,7 @@ import { useCity } from '../context/CityContext'
 import { API_BASE, shareTarget } from '../lib/api'
 import { canAddToCalendar, calendarSupported, downloadIcs } from '../lib/calendar'
 import { useT } from '../hooks/useT'
+import { artFormName } from '../lib/dataNames'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -313,7 +314,7 @@ export default function ExhibitionDetailPage() {
               className="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full mb-2"
               style={{ backgroundColor: accent + '1A', color: accent }}
             >
-              {exhibition.artForms?.[0]?.name ?? formatLabel(exhibition.format, lang)}
+              {exhibition.artForms?.[0] ? artFormName(exhibition.artForms[0], lang) : formatLabel(exhibition.format, lang)}
             </span>
             <h1 className="text-2xl font-bold text-gray-900 leading-tight">{exhibition.title}</h1>
           </div>

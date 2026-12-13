@@ -17,8 +17,10 @@ import { it } from '../locales/it'
  * its language per request (?lang=, then Accept-Language, then Italian; see
  * previewLang in shareMeta.ts) and passes it to the format helpers explicitly.
  *
- * Show data from the API (titles, descriptions, venue and art-form names) is
- * never translated: it is shown as the source wrote it.
+ * Show data from the API (titles, descriptions, venue names) is never
+ * translated: it is shown as the source wrote it. The fixed labels the API
+ * sends as data (art forms, cities, countries) get Italian names in
+ * lib/dataNames.ts.
  */
 
 export type Lang = 'it' | 'en'
