@@ -12,8 +12,10 @@ import { it } from '../locales/it'
  *
  * No DOM types are used here on purpose: format.ts imports this module, and
  * format.ts is also bundled into the Cloudflare Pages Functions (functions/),
- * which run in the Workers runtime. There every browser global is missing and
- * the language falls back to English — which is what link previews use.
+ * which run in the Workers runtime. There every browser global is missing, so
+ * the current language is never relied on: the share-preview function picks
+ * its language per request (?lang=, then Accept-Language, then Italian; see
+ * previewLang in shareMeta.ts) and passes it to the format helpers explicitly.
  *
  * Show data from the API (titles, descriptions, venue and art-form names) is
  * never translated: it is shown as the source wrote it.

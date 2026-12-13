@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { EVENTS } from '../../lib/telemetry'
 import {
   PRIVACY_PATH, PRIVACY_LAST_UPDATED, RENDER_REGION, TO_BE_CONFIRMED,
-  PRIVACY_CONTACT, SUPABASE_REGION,
+  PRIVACY_CONTACT, SUPABASE_REGION, privacyRegions,
 } from '../../lib/privacy'
 import { privacyEn, privacyIt, type PrivacyCopy } from '../privacyContent'
 import { setLang } from '../../lib/i18n'
@@ -191,7 +191,10 @@ describe('Italian privacy policy', () => {
           expect(html).toContain(section.heading.replace(/'/g, '&#x27;'))
         }
         expect(html).not.toMatch(/\{(controller|email|supabaseRegion|renderRegion)\}/)
-        expect(html).toContain(RENDER_REGION)
+        const regions = privacyRegions(lang as 'it' | 'en')
+        expect(html).toContain(regions.render)
+        if (regions.supabase) expect(html).toContain(regions.supabase)
+        if (lang === 'it') expect(html).not.toContain(RENDER_REGION)
         expect(html).toContain('role="switch"')
         expect(html).toContain(`aria-label="${copy.diagnosticsLabel}"`)
       } finally {
@@ -199,6 +202,20 @@ describe('Italian privacy policy', () => {
       }
     })
   }
+
+  it('cites the legal bases as "art. 6, par. 1, lett. x) GDPR"', () => {
+    const text = JSON.stringify(privacyIt)
+    expect(text).not.toContain('lett. b)).')
+    expect(text).toContain('lett. b) GDPR)')
+    expect(text).toContain('lett. f) GDPR)')
+  })
+
+  it('says the stored language can come from a shared link, in both languages', () => {
+    for (const copy of [privacyEn, privacyIt]) {
+      const row = JSON.stringify(copy).match(/artbeat\.lang","([^"]+)"/)?.[1] ?? ''
+      expect(row).toMatch(/link/)
+    }
+  })
 
   it('uses the Italian legal terms', () => {
     const text = JSON.stringify(privacyIt)

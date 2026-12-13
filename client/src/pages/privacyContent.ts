@@ -125,7 +125,7 @@ export const privacyEn: PrivacyCopy = {
           ['artbeat_token', 'Keeps you signed in. Removed when you sign out.'],
           ['sb-…-auth-token', 'Sign-in session kept by Supabase, our sign-in provider. Removed when you sign out.'],
           ['artbeat_city', 'The city you chose.'],
-          ['artbeat.lang', 'The language you chose (Italian or English).'],
+          ['artbeat.lang', 'The language you chose, or, if you had not chosen one, the language of a shared link you opened (Italian or English).'],
           ['Offline copy (web only)', 'The app\'s own files and the last public lists of cities, exhibitions, venues and art forms, so the map opens offline or while our server starts up. Public show data only — nothing about you, your account or your location.'],
         ] },
         { kind: 'p', text: 'You can remove them all by clearing this site\'s data in your browser, or by uninstalling the app.' },
@@ -253,18 +253,18 @@ export const privacyIt: PrivacyCopy = {
       blocks: [
         { kind: 'p', text: 'Dati diagnostici: da chiunque non li abbia disattivati. Non viene inviato nulla, e non viene creato alcun identificativo diagnostico, finché l\'app non ti ha mostrato, al primo avvio, un breve avviso sui dati diagnostici; l\'avviso ha un pulsante "Disattiva". Perché: per individuare gli errori e capire quali funzioni vengono usate e se le persone tornano, così da correggere e migliorare l\'app. Base giuridica: il nostro legittimo interesse (art. 6, par. 1, lett. f) GDPR); puoi opporti in qualsiasi momento con l\'interruttore qui sotto.' },
         { kind: 'list', items: [
-          'Ogni segnalazione contiene: un identificativo di installazione casuale creato sul tuo dispositivo (non il tuo account, non un identificativo hardware), la piattaforma (web, iOS o Android), la versione dell\'app e l\'ora.',
+          'Ogni segnalazione contiene: un identificativo di installazione casuale creato sul tuo dispositivo (non il tuo account, non un identificativo hardware), la piattaforma (web, iOS o Android), la versione dell\'app, la data e l\'ora.',
           'Le segnalazioni di errore aggiungono il tipo di errore, il relativo messaggio e una traccia tecnica. Indirizzi email, token di accesso, password e la parte di query degli indirizzi web vengono rimossi sul tuo dispositivo e di nuovo sul nostro server.',
           'I conteggi d\'uso provengono dall\'elenco fisso di eventi che l\'app può inviare: app aperta (app_opened), mostra visualizzata (exhibition_viewed), luogo visualizzato (venue_viewed), ricerca effettuata (search_performed — solo la lunghezza della ricerca e il numero di risultati, mai le parole), filtro applicato (filter_applied), "Vicino a me" usato (near_me_used — solo il numero di risultati, mai la tua posizione), salvato o rimosso (saved_added, saved_removed — solo se si trattava di un cuore o di un segnalibro e se era un luogo o una mostra, mai quale), condivisione aperta (share_opened), promemoria attivati (reminders_enabled — quanti ne sono stati programmati) e link esterno aperto (external_link_opened).',
         ] },
 
-        { kind: 'p', text: 'Il tuo account: solo se ne crei uno. Perché: per fornirti un account e conservare ciò che salvi su tutti i tuoi dispositivi. Base giuridica: la fornitura del servizio che hai richiesto (art. 6, par. 1, lett. b)).' },
+        { kind: 'p', text: 'Il tuo account: solo se ne crei uno. Perché: per fornirti un account e conservare ciò che salvi su tutti i tuoi dispositivi. Base giuridica: la fornitura del servizio che hai richiesto (art. 6, par. 1, lett. b) GDPR).' },
         { kind: 'list', items: [
           'Indirizzo email, nome (facoltativo), un link all\'immagine del profilo (da Google se accedi con Google, oppure uno che inserisci tu), il modo in cui accedi (email o Google) e la data di creazione e dell\'ultimo aggiornamento dell\'account.',
           'La tua password viene inviata al nostro fornitore del servizio di accesso, Supabase, che la conserva in forma di hash. Noi non la conserviamo.',
         ] },
 
-        { kind: 'p', text: 'Ciò che salvi: solo con un account. I cuori sui luoghi e sulle collezioni permanenti, i segnalibri sulle mostre temporanee, la data di ciascuno, un eventuale orario di promemoria e l\'ultima volta che hai guardato le novità dei luoghi che segui. Base giuridica: la fornitura del servizio (art. 6, par. 1, lett. b)).' },
+        { kind: 'p', text: 'Ciò che salvi: solo con un account. I cuori sui luoghi e sulle collezioni permanenti, i segnalibri sulle mostre temporanee, la data di ciascuno, un eventuale orario di promemoria e l\'ultima volta che hai guardato le novità dei luoghi che segui. Base giuridica: la fornitura del servizio (art. 6, par. 1, lett. b) GDPR).' },
 
         { kind: 'p', text: 'La tua posizione: solo quando tocchi un pulsante per localizzarti o "Vicino a me", dopo che il tuo dispositivo ti ha chiesto il permesso.' },
         { kind: 'list', items: [
@@ -275,7 +275,7 @@ export const privacyIt: PrivacyCopy = {
 
         { kind: 'p', text: 'Promemoria di chiusura: nelle app iOS e Android, se li attivi. Li programma il tuo telefono stesso; il titolo della mostra e il luogo restano sul tuo dispositivo.' },
 
-        { kind: 'p', text: 'Il tuo indirizzo IP: ogni richiesta su internet lo rivela. Il nostro server lo tiene in memoria per circa un minuto per bloccare raffiche di segnalazioni diagnostiche, e non lo scrive mai nel nostro database. Anche i nostri fornitori di hosting lo trattano per consegnarti l\'app.' },
+        { kind: 'p', text: 'Il tuo indirizzo IP: ogni richiesta su internet lo rivela. Il nostro server lo tiene in memoria per circa un minuto per bloccare raffiche di segnalazioni diagnostiche, e non lo scrive mai nel nostro database. Anche i nostri fornitori di hosting lo trattano per fornirti l\'app.' },
 
         { kind: 'p', text: '"Suggerisci un evento" apre la tua app di posta. Qualsiasi cosa ci invii in questo modo è una normale email.' },
       ],
@@ -303,10 +303,10 @@ export const privacyIt: PrivacyCopy = {
           ['artbeat.installId', 'L\'identificativo diagnostico casuale. Viene creato solo mentre i dati diagnostici sono attivi, e cancellato quando li disattivi.'],
           ['artbeat.telemetryOptOut', 'Ricorda che hai disattivato i dati diagnostici.'],
           ['artbeat.noticeSeen', 'Ricorda che l\'avviso sui dati diagnostici è stato mostrato, così da non mostrarlo di nuovo.'],
-          ['artbeat_token', 'Mantiene l\'accesso. Viene rimosso quando esci.'],
+          ['artbeat_token', 'Ti mantiene connesso. Viene rimosso quando esci.'],
           ['sb-…-auth-token', 'Sessione di accesso conservata da Supabase, il nostro fornitore del servizio di accesso. Viene rimossa quando esci.'],
           ['artbeat_city', 'La città che hai scelto.'],
-          ['artbeat.lang', 'La lingua che hai scelto (italiano o inglese).'],
+          ['artbeat.lang', 'La lingua che hai scelto o, se non ne avevi scelta una, quella di un link condiviso che hai aperto (italiano o inglese).'],
           ['Copia offline (solo web)', 'I file dell\'app e gli ultimi elenchi pubblici di città, mostre, luoghi e discipline artistiche, così che la mappa si apra offline o mentre il nostro server si avvia. Solo dati pubblici sulle mostre: niente su di te, sul tuo account o sulla tua posizione.'],
         ] },
         { kind: 'p', text: 'Puoi rimuoverli tutti cancellando i dati di questo sito nel tuo browser, oppure disinstallando l\'app.' },
@@ -321,13 +321,13 @@ export const privacyIt: PrivacyCopy = {
           ['Render', 'Fa funzionare il nostro server (API). Regione: {renderRegion}.'],
           ['Supabase', 'Il nostro database e servizio di accesso. Regione: {supabaseRegion}.'],
           ['Cloudflare', 'L\'app web è servita da Cloudflare Pages (solo web).'],
-          ['OpenStreetMap', 'Il tuo dispositivo carica le immagini della mappa direttamente dai tile server di OpenStreetMap, che vedono il tuo indirizzo IP e la zona della mappa che stai guardando.'],
+          ['OpenStreetMap', 'Il tuo dispositivo carica le immagini della mappa direttamente dai server di OpenStreetMap, che vedono il tuo indirizzo IP e la zona della mappa che stai guardando.'],
           ['Siti dei luoghi espositivi', 'Le immagini delle mostre vengono caricate direttamente dai siti dei musei e delle gallerie, che vedono il tuo indirizzo IP.'],
           ['Google', 'Solo se scegli "Continua con Google", e solo se tocchi "Indicazioni stradali", che apre Google Maps.'],
         ] },
-        { kind: 'p', text: 'I link che tocchi verso biglietterie o siti dei luoghi aprono quei siti, che hanno le loro informative sulla privacy.' },
+        { kind: 'p', text: 'I link che tocchi verso biglietterie o siti dei luoghi aprono quei siti, che hanno le proprie informative sulla privacy.' },
         { kind: 'p', text: 'Quando il tuo dispositivo carica immagini della mappa o delle mostre da questi siti, l\'app comunica loro solo che la richiesta proviene da ArtBeat, non quale pagina stai guardando.' },
-        { kind: 'p', text: 'Render, Supabase e Cloudflare agiscono come nostri responsabili del trattamento: trattano i dati solo su nostra istruzione, in base ad accordi sul trattamento dei dati.' },
+        { kind: 'p', text: 'Render, Supabase e Cloudflare agiscono come nostri responsabili del trattamento: trattano i dati solo secondo le nostre istruzioni, in base ad accordi sul trattamento dei dati.' },
         { kind: 'p', text: 'Alcuni di questi fornitori hanno sede negli Stati Uniti o vi trattano dati. In tal caso, il trasferimento si basa sulle Clausole Contrattuali Standard della Commissione europea e/o sulla certificazione del fornitore nell\'ambito dell\'EU-US Data Privacy Framework, come previsto dall\'accordo sul trattamento dei dati di ciascun fornitore.' },
       ],
     },
