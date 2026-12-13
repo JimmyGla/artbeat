@@ -4,6 +4,8 @@
 `legal-privacy` has read it. The CEO sends it from the company address.
 Findings behind it: `company/coverage.md`, section "R7g: civic sources".
 
+**Before sending (checked 2026-12-11):** merge PR #50 first, so our bot's user agent links to `https://github.com/JimmyGla/artbeat` and no longer to `artbeat.app`, which isn't ours. Fill in the sender/reply-to address the CEO chooses; it's the same decision as the privacy page contact. Re-checked 11 Dec: milanocastello.it, museodelnovecento.org, gam-milano.com and museoarcheologicomilano.it still answer 403 to ArtBeatBot. The app lists a few civic shows from other listing sites (Castello 1, GAM 2, Novecento 2, Fabbrica del Vapore 4; Archeologico none), so the email says "missing or incomplete", not "missing".
+
 **Why:** seven Comune di Milano sites (milanocastello.it,
 museodelnovecento.org, gam-milano.com, fabbricadelvapore.org,
 museoarcheologicomilano.it, casamuseoboschidistefano.it, comune.milano.it)
@@ -61,9 +63,9 @@ Per questo vi chiediamo, se possibile, una di queste due cose:
    CC BY 4.0 come gli altri dataset del portale. Sarebbe utile anche ad altri
    servizi e alle guide della città.
 
-Oggi su ArtBeat mancano le mostre temporanee di alcune delle sedi più visitate
-di Milano, come il Castello Sforzesco e il Museo Archeologico, e ci
-piacerebbe indicarle correttamente, con l'attribuzione al Comune di Milano.
+Oggi su ArtBeat le mostre temporanee di alcune delle sedi più visitate di
+Milano, come il Castello Sforzesco e il Museo Archeologico, mancano o sono
+incomplete, e ci piacerebbe indicarle correttamente, con l'attribuzione al Comune di Milano.
 
 Se la richiesta va inoltrata a un altro ufficio (per esempio chi gestisce i
 siti dei musei o il portale open data), vi saremmo grati se poteste
@@ -105,9 +107,9 @@ So we'd like to ask for one of two things:
    date and a link to the official page), under CC BY 4.0 like the portal's
    other datasets. It would help other services and city guides too.
 
-ArtBeat is currently missing the temporary shows of some of Milan's busiest
-venues, such as the Castello Sforzesco and the Museo Archeologico, and we'd
-like to list them correctly, credited to the Comune di Milano.
+ArtBeat's listings of temporary shows at some of Milan's busiest venues, such
+as the Castello Sforzesco and the Museo Archeologico, are missing or
+incomplete, and we'd like to list them correctly, credited to the Comune di Milano.
 
 If this should go to another office (whoever runs the museum sites or the
 open-data portal), we'd be grateful if you could forward it. You can reply to

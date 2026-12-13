@@ -63,14 +63,16 @@ permission email, a Milan IP lawyer should check it.
 
 ## Draft email (not sent; the CEO sends it)
 
+**Before sending (checked 2026-12-11):** merge PR #50 first, so our bot's user agent links to `https://github.com/JimmyGla/artbeat` and no longer to `artbeat.app`, which isn't ours. Fill in the sender/reply-to address the CEO chooses; it's the same decision as the privacy page contact. ArtBeat is not a registered non-profit, so the email says "free and ad-free" instead.
+
 To: contact@artaround.info · From: an ArtBeat address the CEO controls
 
 **Oggetto:** Richiesta di permesso: citare le mostre milanesi di Art Around in ArtBeat
 
 Gentile redazione di Art Around,
 
-siamo ArtBeat, una piccola mappa gratuita e senza scopo di lucro delle mostre
-d'arte a Milano (web app, lancio previsto a metà dicembre 2026). Ammiriamo il
+siamo ArtBeat, una piccola mappa gratuita e senza pubblicità delle mostre
+d'arte a Milano (web app, appena lanciata, a dicembre 2026). Ammiriamo il
 vostro lavoro: Art Around è l'archivio più completo delle gallerie italiane, e
 molte gallerie milanesi che vorremmo far conoscere ai visitatori le troviamo
 solo da voi.
@@ -95,8 +97,8 @@ Grazie per l'attenzione,
 ArtBeat
 [INDIRIZZO DI CONTATTO ARTBEAT]
 
-*English gloss.* We're ArtBeat, a small, free, non-profit map of Milan art
-shows (a web app launching mid-December 2026), and we admire Art Around's
+*English gloss.* We're ArtBeat, a small, free, ad-free map of Milan art
+shows (a web app that launched in December 2026), and we admire Art Around's
 archive. For current Milan shows only, may we use the basic facts: title,
 dates, gallery name and link? We would:
 
