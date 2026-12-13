@@ -1,18 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="it">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
     <!-- Link previews (R8). Generic site tags; for /e/:id and /v/:id the
          Pages Functions in functions/ replace them with the show's or venue's
          (keep in step with src/lib/shareMeta.ts). Absolute URLs: crawlers
-         don't resolve relative ones. -->
-    <title>ArtBeat – art exhibitions in Milan</title>
-    <meta name="description" content="What's on in Milan's museums and galleries, on a map." />
+         don't resolve relative ones. Italian by default (R14); main.tsx sets
+         <html lang> to the reader's language before the app renders. -->
+    <title>ArtBeat – mostre d'arte a Milano</title>
+    <meta name="description" content="Le mostre nei musei e nelle gallerie di Milano, su una mappa." />
     <meta property="og:site_name" content="ArtBeat" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="ArtBeat – art exhibitions in Milan" />
-    <meta property="og:description" content="What's on in Milan's museums and galleries, on a map." />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:locale:alternate" content="en_GB" />
+    <meta property="og:title" content="ArtBeat – mostre d'arte a Milano" />
+    <meta property="og:description" content="Le mostre nei musei e nelle gallerie di Milano, su una mappa." />
     <meta property="og:image" content="https://artbeat.pages.dev/og-default.png" />
     <meta property="og:url" content="https://artbeat.pages.dev/" />
     <meta name="twitter:card" content="summary_large_image" />

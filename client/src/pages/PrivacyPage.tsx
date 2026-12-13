@@ -9,7 +9,8 @@ import {
   SUPABASE_REGION,
   TO_BE_CONFIRMED,
 } from '../lib/privacy'
-import { privacyEn, type PrivacyBlock } from './privacyContent'
+import { privacyCopy, type PrivacyBlock } from './privacyContent'
+import { useT } from '../hooks/useT'
 
 /** Replace `{name}` placeholders; anything the CEO has not supplied stays visibly unconfirmed. */
 function fill(text: string): string {
@@ -68,7 +69,8 @@ function Block({ block }: { block: PrivacyBlock }) {
  * "you can object" has to offer a way to do it to everyone who can read it.
  */
 export default function PrivacyPage() {
-  const copy     = privacyEn
+  const { lang } = useT()
+  const copy     = privacyCopy(lang)
   const navigate = useNavigate()
   const location = useLocation()
   useTitle(copy.title)

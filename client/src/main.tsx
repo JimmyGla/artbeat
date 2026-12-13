@@ -7,12 +7,18 @@ import { Keyboard, KeyboardResize } from '@capacitor/keyboard'
 import App from './App'
 import { installGlobalHandlers, track } from './lib/telemetry'
 import { registerServiceWorker } from './lib/serviceWorker'
+import { adoptUrlLang, applyDocumentLang } from './lib/i18n'
 import './index.css'
 
 // Installed before React mounts so an error thrown during the first render is
 // still caught. Previously only React render errors were noticed at all —
 // unhandled rejections vanished silently.
 installGlobalHandlers()
+
+// Language before the first render, so <html lang> and the first screen agree
+// (index.html ships lang="it"; this corrects it for English readers).
+adoptUrlLang(window.location.search)
+applyDocumentLang()
 track('app_opened')
 
 // ─── Native shell setup ──────────────────────────────────────────────────────

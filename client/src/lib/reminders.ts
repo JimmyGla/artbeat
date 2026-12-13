@@ -1,5 +1,6 @@
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { Capacitor } from '@capacitor/core'
+import { t } from './i18n'
 
 /**
  * Closing reminders, scheduled on the device.
@@ -97,9 +98,10 @@ export function reminderBody(input: ReminderInput, fireDate: Date): string {
       )
     : 0
 
+  // In the language in use when the reminder is scheduled.
   const when =
-    days <= 0 ? 'Last day' : days === 1 ? 'Closes tomorrow' : `Closes in ${days} days`
-  return input.venueName ? `${when} at ${input.venueName}.` : `${when}.`
+    days <= 0 ? t('format.lastDay') : days === 1 ? t('format.closesTomorrow') : t('format.closesInDays', { n: days })
+  return input.venueName ? t('reminder.body', { when, venue: input.venueName }) : `${when}.`
 }
 
 /** Local notifications are a native capability; the browser build no-ops. */

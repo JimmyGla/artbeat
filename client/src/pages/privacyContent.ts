@@ -1,8 +1,10 @@
 /**
  * The privacy policy's words, kept apart from its layout.
  *
- * All copy lives here as plain strings so the Italian version (R14) is a
- * second object of the same shape, not a rewrite of the page component.
+ * All copy lives here as plain strings; the Italian version (R14),
+ * `privacyIt`, is a second object of the same shape, sentence for sentence.
+ * Change both in the same PR — privacyPage.test.tsx checks they keep the
+ * same sections, placeholders and telemetry event names.
  * `{controller}`, `{email}`, `{renderRegion}` and `{supabaseRegion}` are
  * filled in at render time from lib/privacy.ts.
  *
@@ -123,6 +125,7 @@ export const privacyEn: PrivacyCopy = {
           ['artbeat_token', 'Keeps you signed in. Removed when you sign out.'],
           ['sb-…-auth-token', 'Sign-in session kept by Supabase, our sign-in provider. Removed when you sign out.'],
           ['artbeat_city', 'The city you chose.'],
+          ['artbeat.lang', 'The language you chose (Italian or English).'],
           ['Offline copy (web only)', 'The app\'s own files and the last public lists of cities, exhibitions, venues and art forms, so the map opens offline or while our server starts up. Public show data only — nothing about you, your account or your location.'],
         ] },
         { kind: 'p', text: 'You can remove them all by clearing this site\'s data in your browser, or by uninstalling the app.' },
@@ -204,4 +207,190 @@ export const privacyEn: PrivacyCopy = {
       ],
     },
   ],
+}
+
+/**
+ * The Italian policy. It must say exactly what the English says: no
+ * softening, no additions. Names of buttons are the Italian UI's own.
+ * GDPR terms follow Italian usage (titolare del trattamento, legittimo
+ * interesse, responsabili del trattamento, Clausole Contrattuali Standard).
+ * Telemetry event names are code identifiers and stay as they are.
+ */
+export const privacyIt: PrivacyCopy = {
+  title:            'Privacy',
+  lastUpdated:      'Ultimo aggiornamento',
+  back:             'Indietro',
+  diagnosticsLabel: 'Invia dati diagnostici',
+  diagnosticsHint:  "Segnalazioni di errori e conteggi d'uso. Puoi disattivarli in qualsiasi momento.",
+
+  sections: [
+    {
+      id: 'summary',
+      heading: 'In breve',
+      blocks: [
+        { kind: 'list', items: [
+          'ArtBeat non usa cookie, pubblicità né strumenti di analisi o pubblicitari di terze parti.',
+          "Puoi usare la mappa senza un account. Se ne crei uno, conserviamo la tua email e ciò che salvi.",
+          "Raccogliamo dati diagnostici (segnalazioni di errori e conteggi d'uso) associati a un identificativo casuale creato sul tuo dispositivo, non al tuo account. La raccolta inizia solo dopo che l'app ti ha mostrato un breve avviso al riguardo, e puoi disattivarla qui sotto.",
+          'Nei dati diagnostici non registriamo mai cosa cerchi, dove ti trovi o quali mostre salvi.',
+          'Non vendiamo né condividiamo i tuoi dati per finalità di marketing.',
+        ] },
+      ],
+    },
+
+    {
+      id: 'who',
+      heading: 'Chi siamo',
+      blocks: [
+        { kind: 'p', text: 'ArtBeat è una mappa gratuita delle mostre d\'arte a Milano. Il titolare del trattamento dei tuoi dati è {controller}.' },
+        { kind: 'p', text: 'Contatto per qualsiasi questione relativa alla privacy: {email}.' },
+      ],
+    },
+
+    {
+      id: 'collect',
+      heading: 'Quali dati raccogliamo e perché',
+      blocks: [
+        { kind: 'p', text: 'Dati diagnostici: da chiunque non li abbia disattivati. Non viene inviato nulla, e non viene creato alcun identificativo diagnostico, finché l\'app non ti ha mostrato, al primo avvio, un breve avviso sui dati diagnostici; l\'avviso ha un pulsante "Disattiva". Perché: per individuare gli errori e capire quali funzioni vengono usate e se le persone tornano, così da correggere e migliorare l\'app. Base giuridica: il nostro legittimo interesse (art. 6, par. 1, lett. f) GDPR); puoi opporti in qualsiasi momento con l\'interruttore qui sotto.' },
+        { kind: 'list', items: [
+          'Ogni segnalazione contiene: un identificativo di installazione casuale creato sul tuo dispositivo (non il tuo account, non un identificativo hardware), la piattaforma (web, iOS o Android), la versione dell\'app e l\'ora.',
+          'Le segnalazioni di errore aggiungono il tipo di errore, il relativo messaggio e una traccia tecnica. Indirizzi email, token di accesso, password e la parte di query degli indirizzi web vengono rimossi sul tuo dispositivo e di nuovo sul nostro server.',
+          'I conteggi d\'uso provengono dall\'elenco fisso di eventi che l\'app può inviare: app aperta (app_opened), mostra visualizzata (exhibition_viewed), luogo visualizzato (venue_viewed), ricerca effettuata (search_performed — solo la lunghezza della ricerca e il numero di risultati, mai le parole), filtro applicato (filter_applied), "Vicino a me" usato (near_me_used — solo il numero di risultati, mai la tua posizione), salvato o rimosso (saved_added, saved_removed — solo se si trattava di un cuore o di un segnalibro e se era un luogo o una mostra, mai quale), condivisione aperta (share_opened), promemoria attivati (reminders_enabled — quanti ne sono stati programmati) e link esterno aperto (external_link_opened).',
+        ] },
+
+        { kind: 'p', text: 'Il tuo account: solo se ne crei uno. Perché: per fornirti un account e conservare ciò che salvi su tutti i tuoi dispositivi. Base giuridica: la fornitura del servizio che hai richiesto (art. 6, par. 1, lett. b)).' },
+        { kind: 'list', items: [
+          'Indirizzo email, nome (facoltativo), un link all\'immagine del profilo (da Google se accedi con Google, oppure uno che inserisci tu), il modo in cui accedi (email o Google) e la data di creazione e dell\'ultimo aggiornamento dell\'account.',
+          'La tua password viene inviata al nostro fornitore del servizio di accesso, Supabase, che la conserva in forma di hash. Noi non la conserviamo.',
+        ] },
+
+        { kind: 'p', text: 'Ciò che salvi: solo con un account. I cuori sui luoghi e sulle collezioni permanenti, i segnalibri sulle mostre temporanee, la data di ciascuno, un eventuale orario di promemoria e l\'ultima volta che hai guardato le novità dei luoghi che segui. Base giuridica: la fornitura del servizio (art. 6, par. 1, lett. b)).' },
+
+        { kind: 'p', text: 'La tua posizione: solo quando tocchi un pulsante per localizzarti o "Vicino a me", dopo che il tuo dispositivo ti ha chiesto il permesso.' },
+        { kind: 'list', items: [
+          'Sulla mappa, la tua posizione resta sul tuo dispositivo e serve solo a centrare la mappa.',
+          'In Esplora, "Vicino a me" invia una volta la tua posizione al nostro server per trovare le mostre entro 5 km. Viene usata per rispondere a quella richiesta e non viene salvata nel nostro database.',
+          'Come per qualsiasi servizio web, i nostri fornitori di hosting conservano i normali log delle richieste per un breve periodo (indirizzo IP e indirizzo richiesto). Per una richiesta "Vicino a me", quell\'indirizzo include la posizione approssimativa inviata.',
+        ] },
+
+        { kind: 'p', text: 'Promemoria di chiusura: nelle app iOS e Android, se li attivi. Li programma il tuo telefono stesso; il titolo della mostra e il luogo restano sul tuo dispositivo.' },
+
+        { kind: 'p', text: 'Il tuo indirizzo IP: ogni richiesta su internet lo rivela. Il nostro server lo tiene in memoria per circa un minuto per bloccare raffiche di segnalazioni diagnostiche, e non lo scrive mai nel nostro database. Anche i nostri fornitori di hosting lo trattano per consegnarti l\'app.' },
+
+        { kind: 'p', text: '"Suggerisci un evento" apre la tua app di posta. Qualsiasi cosa ci invii in questo modo è una normale email.' },
+      ],
+    },
+
+    {
+      id: 'not-collected',
+      heading: 'Quali dati non raccogliamo',
+      blocks: [
+        { kind: 'list', items: [
+          'Nessun cookie di alcun tipo.',
+          'Nessuna pubblicità, nessuno strumento di analisi di terze parti, nessun pixel di tracciamento, nessun fingerprinting.',
+          'Nessun testo delle ricerche, nessuno storico delle posizioni, nessun contatto o foto.',
+          'Nei nostri dati diagnostici non c\'è nulla che li colleghi al tuo account.',
+        ] },
+      ],
+    },
+
+    {
+      id: 'device',
+      heading: 'Cosa viene memorizzato sul tuo dispositivo',
+      blocks: [
+        { kind: 'p', text: 'Non usiamo cookie. L\'app conserva alcuni elementi nella memoria del tuo browser o del tuo telefono, solo per poter funzionare:' },
+        { kind: 'rows', rows: [
+          ['artbeat.installId', 'L\'identificativo diagnostico casuale. Viene creato solo mentre i dati diagnostici sono attivi, e cancellato quando li disattivi.'],
+          ['artbeat.telemetryOptOut', 'Ricorda che hai disattivato i dati diagnostici.'],
+          ['artbeat.noticeSeen', 'Ricorda che l\'avviso sui dati diagnostici è stato mostrato, così da non mostrarlo di nuovo.'],
+          ['artbeat_token', 'Mantiene l\'accesso. Viene rimosso quando esci.'],
+          ['sb-…-auth-token', 'Sessione di accesso conservata da Supabase, il nostro fornitore del servizio di accesso. Viene rimossa quando esci.'],
+          ['artbeat_city', 'La città che hai scelto.'],
+          ['artbeat.lang', 'La lingua che hai scelto (italiano o inglese).'],
+          ['Copia offline (solo web)', 'I file dell\'app e gli ultimi elenchi pubblici di città, mostre, luoghi e discipline artistiche, così che la mappa si apra offline o mentre il nostro server si avvia. Solo dati pubblici sulle mostre: niente su di te, sul tuo account o sulla tua posizione.'],
+        ] },
+        { kind: 'p', text: 'Puoi rimuoverli tutti cancellando i dati di questo sito nel tuo browser, oppure disinstallando l\'app.' },
+      ],
+    },
+
+    {
+      id: 'where',
+      heading: 'Dove sono conservati i tuoi dati e chi altro è coinvolto',
+      blocks: [
+        { kind: 'rows', rows: [
+          ['Render', 'Fa funzionare il nostro server (API). Regione: {renderRegion}.'],
+          ['Supabase', 'Il nostro database e servizio di accesso. Regione: {supabaseRegion}.'],
+          ['Cloudflare', 'L\'app web è servita da Cloudflare Pages (solo web).'],
+          ['OpenStreetMap', 'Il tuo dispositivo carica le immagini della mappa direttamente dai tile server di OpenStreetMap, che vedono il tuo indirizzo IP e la zona della mappa che stai guardando.'],
+          ['Siti dei luoghi espositivi', 'Le immagini delle mostre vengono caricate direttamente dai siti dei musei e delle gallerie, che vedono il tuo indirizzo IP.'],
+          ['Google', 'Solo se scegli "Continua con Google", e solo se tocchi "Indicazioni stradali", che apre Google Maps.'],
+        ] },
+        { kind: 'p', text: 'I link che tocchi verso biglietterie o siti dei luoghi aprono quei siti, che hanno le loro informative sulla privacy.' },
+        { kind: 'p', text: 'Quando il tuo dispositivo carica immagini della mappa o delle mostre da questi siti, l\'app comunica loro solo che la richiesta proviene da ArtBeat, non quale pagina stai guardando.' },
+        { kind: 'p', text: 'Render, Supabase e Cloudflare agiscono come nostri responsabili del trattamento: trattano i dati solo su nostra istruzione, in base ad accordi sul trattamento dei dati.' },
+        { kind: 'p', text: 'Alcuni di questi fornitori hanno sede negli Stati Uniti o vi trattano dati. In tal caso, il trasferimento si basa sulle Clausole Contrattuali Standard della Commissione europea e/o sulla certificazione del fornitore nell\'ambito dell\'EU-US Data Privacy Framework, come previsto dall\'accordo sul trattamento dei dati di ciascun fornitore.' },
+      ],
+    },
+
+    {
+      id: 'retention',
+      heading: 'Per quanto tempo li conserviamo',
+      blocks: [
+        { kind: 'list', items: [
+          'Dati diagnostici: cancellati automaticamente ogni notte quando hanno più di 90 giorni. Non sono collegati al tuo account, quindi eliminare l\'account non li cancella prima.',
+          'Account e salvataggi: finché non elimini il tuo account. "Elimina account" nel Profilo rimuove subito il tuo accesso, il profilo e i salvataggi.',
+          'Posizione: non conservata.',
+          'Elementi sul tuo dispositivo: finché non esci, non cancelli i dati del sito o non disinstalli l\'app.',
+        ] },
+      ],
+    },
+
+    {
+      id: 'rights',
+      heading: 'I tuoi diritti',
+      blocks: [
+        { kind: 'p', text: 'In base al GDPR puoi chiedere di accedere ai tuoi dati, rettificarli, cancellarli, riceverne una copia, limitarne il trattamento od opporti al trattamento.' },
+        { kind: 'list', items: [
+          'Rettifica: Profilo → Modifica profilo.',
+          'Cancellazione: Profilo → Elimina account.',
+          'Opposizione ai dati diagnostici: usa l\'interruttore in questa pagina. Disattivandoli cancelli anche l\'identificativo diagnostico dal tuo dispositivo.',
+          'Per qualsiasi altra richiesta: scrivi a {email}. Rispondiamo entro un mese.',
+        ] },
+        { kind: 'p', text: 'I dati diagnostici non contengono nomi né account, quindi di solito non possiamo sapere quali segnalazioni sono tue.' },
+        { kind: 'p', text: 'Puoi anche proporre reclamo all\'autorità italiana per la protezione dei dati, il Garante per la protezione dei dati personali.' },
+        { kind: 'link', label: 'garanteprivacy.it', href: 'https://www.garanteprivacy.it' },
+      ],
+    },
+
+    {
+      id: 'content-sources',
+      heading: 'Contenuti da altri siti web',
+      blocks: [
+        { kind: 'p', text: 'La maggior parte delle schede proviene da pagine pubbliche di mostre su altri siti web, che il nostro strumento di raccolta delle schede (si identifica come "ArtBeatBot") visita una volta per notte. Da ogni pagina conserviamo i dati di fatto (titolo, date, luogo, prezzo, link) e al massimo un breve estratto iniziale della descrizione (fino a 320 caratteri). Il resto del testo lo leggiamo solo per individuare la disciplina artistica, e non lo conserviamo.' },
+        { kind: 'p', text: 'Ogni estratto è mostrato con un link "Fonte" alla pagina da cui proviene.' },
+        { kind: 'p', text: 'Se gestisci uno di questi siti o sei titolare di diritti sui suoi testi e vuoi che un estratto, una scheda o un\'immagine vengano rimossi, oppure vuoi che il nostro strumento smetta di visitare il tuo sito, scrivi a {email}.' },
+      ],
+    },
+
+    {
+      id: 'children',
+      heading: 'Minori',
+      blocks: [
+        { kind: 'p', text: 'ArtBeat non è rivolta ai minori di 14 anni.' },
+      ],
+    },
+
+    {
+      id: 'changes',
+      heading: 'Modifiche',
+      blocks: [
+        { kind: 'p', text: 'Se questa informativa cambia, la aggiorniamo qui e modifichiamo la data in alto.' },
+      ],
+    },
+  ],
+}
+
+/** The policy in `lang`. */
+export function privacyCopy(lang: 'it' | 'en'): PrivacyCopy {
+  return lang === 'it' ? privacyIt : privacyEn
 }

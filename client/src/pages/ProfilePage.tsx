@@ -11,6 +11,8 @@ import { ensurePermission, syncReminders, pendingCount } from '../lib/reminders'
 import { track, hasOptedOut, setOptedOut } from '../lib/telemetry'
 import { PRIVACY_PATH, PRIVACY_CONTACT } from '../lib/privacy'
 import { useTitle } from '../hooks/useTitle'
+import { useT } from '../hooks/useT'
+import LanguageSwitch from '../components/LanguageSwitch'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -205,7 +207,8 @@ export default function ProfilePage() {
   const { user, loading, logout, authFetch, updateUser } = useAuth()
   const { counts }                       = useSaved()
   const { allCities, citySlug, setCity } = useCity()
-  useTitle('Profile')
+  const { t, tn, lang } = useT()
+  useTitle(t('profile.title'))
 
   // ── Closing reminders ─────────────────────────────────────────────────────
   //
@@ -229,7 +232,7 @@ export default function ProfilePage() {
     const next = !diagnosticsOn
     setDiagnosticsOn(next)
     setOptedOut(!next)
-    showToast(next ? 'Diagnostics on' : 'Diagnostics off')
+    showToast(t(next ? 'profile.diagnostics.on' : 'profile.diagnostics.off'))
   }
   const remindersSupported = Capacitor.isNativePlatform()
 
@@ -251,14 +254,14 @@ export default function ProfilePage() {
       await syncReminders([])
       setRemindersOn(false)
       setRemindersCount(0)
-      showToast('Reminders cleared. Turn off notifications in Settings to stop them for good.')
+      showToast(t('profile.reminders.cleared'))
       return
     }
 
     const granted = await ensurePermission()
     if (!granted) {
       setRemindersBlocked(true)
-      showToast('Notifications are off for ArtBeat. Enable them in Settings.')
+      showToast(t('profile.reminders.denied'))
       return
     }
 
@@ -271,10 +274,10 @@ export default function ProfilePage() {
       const n = await syncReminders(reminders, { prompt: true })
       setRemindersCount(n)
       track('reminders_enabled', { scheduled: n })
-      showToast(n === 1 ? '1 reminder scheduled' : `${n} reminders scheduled`)
+      showToast(tn('profile.reminders.count', n))
     } catch (err) {
       console.warn('[profile] could not schedule reminders', err)
-      showToast('Reminders are on, but the list could not be loaded.')
+      showToast(t('profile.reminders.loadFailed'))
     }
   }
 
@@ -298,7 +301,9 @@ export default function ProfilePage() {
         // The server refuses rather than half-deleting, so its message is
         // accurate about what did or did not happen.
         const body = await r.json().catch(() => null)
-        setDeleteError(body?.error ?? 'Could not delete your account. Please try again.')
+        // The server's message is accurate but English-only; Italian readers
+        // get the generic Italian one.
+        setDeleteError((lang === 'en' && body?.error) || t('profile.delete.failed'))
         return
       }
       // Clear the local session too, or the app keeps a token for an account
@@ -306,7 +311,7 @@ export default function ProfilePage() {
       await logout()
       navigate('/', { replace: true })
     } catch {
-      setDeleteError('Could not reach the server. Nothing was deleted.')
+      setDeleteError(t('profile.delete.unreachable'))
     } finally {
       setDeleting(false)
     }
@@ -342,14 +347,14 @@ export default function ProfilePage() {
       })
       if (!r.ok) {
         const data = await r.json().catch(() => ({}))
-        throw new Error(data.error ?? 'Update failed')
+        throw new Error((lang === 'en' && data.error) || t('profile.edit.failed'))
       }
       const updated = await r.json()
       updateUser(updated)
       setEditOpen(false)
-      showToast('Profile updated')
+      showToast(t('profile.edit.updated'))
     } catch (err) {
-      setEditError(err instanceof Error ? err.message : 'Update failed')
+      setEditError(err instanceof Error ? err.message : t('profile.edit.failed'))
     } finally {
       setEditLoading(false)
     }
@@ -416,19 +421,25 @@ export default function ProfilePage() {
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
           </svg>
         </div>
-        <h1 className="text-xl font-bold text-gray-800 mb-2">Sign in to view your profile</h1>
-        <p className="text-sm text-gray-400 mb-8 max-w-xs">Access your saved places, your list, and account settings.</p>
+        <h1 className="text-xl font-bold text-gray-800 mb-2">{t('profile.signInTitle')}</h1>
+        <p className="text-sm text-gray-400 mb-8 max-w-xs">{t('profile.signInBody')}</p>
         <button
           onClick={() => navigate('/login?redirect=/profile')}
           className="w-full max-w-xs h-12 bg-brand-600 text-white font-semibold rounded-xl text-sm"
         >
-          Sign in
+          {t('common.signIn')}
         </button>
         {/* The policy covers diagnostics sent before anyone signs in, so it
             has to be reachable without an account. */}
         <Link to={PRIVACY_PATH} className="mt-6 text-sm text-gray-500 font-medium hover:underline">
-          Privacy Policy
+          {t('profile.privacyPolicy')}
         </Link>
+        {/* Signed out is what a first visitor sees here, so the language
+            choice is offered without an account too. */}
+        <div className="mt-6 flex items-center gap-3">
+          <span className="text-sm text-gray-500">{t('lang.label')}</span>
+          <LanguageSwitch variant="segmented" />
+        </div>
       </div>
     )
   }
@@ -460,15 +471,15 @@ export default function ProfilePage() {
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
             </svg>
-            Edit profile
+            {t('profile.editProfile')}
           </button>
         </div>
 
         {/* ── Stats row ────────────────────────────────────────────────── */}
         <div className="grid grid-cols-2 gap-3 mx-4 mb-4">
           {[
-            { value: counts.places, label: 'Places',  icon: '❤️' },
-            { value: counts.toSee,  label: 'To see',  icon: '🔖' },
+            { value: counts.places, label: t('profile.stats.places'), icon: '❤️' },
+            { value: counts.toSee,  label: t('profile.stats.toSee'),  icon: '🔖' },
           ].map(({ value, label, icon }) => (
             <div key={label} className="bg-white rounded-2xl border border-gray-100 shadow-sm px-4 py-4 flex flex-col items-center text-center">
               <span className="text-2xl mb-1">{icon}</span>
@@ -480,12 +491,11 @@ export default function ProfilePage() {
 
         {/* ── Preferences ──────────────────────────────────────────────── */}
         <div className="mx-4 mb-1">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-1 mb-2">Preferences</p>
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-1 mb-2">{t('profile.preferences')}</p>
         </div>
         <Section>
-          {/* Default city — the only real preference. The notifications and
-              language rows were removed: both wrote localStorage that nothing
-              read, so they promised behaviour the app does not have. */}
+          {/* Default city. (An earlier language row was removed because it
+              wrote localStorage nothing read; the one below is real — R14.) */}
           <div className="flex items-center gap-3.5 px-4 py-3">
             <span className="shrink-0 text-gray-400">
               <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -493,7 +503,7 @@ export default function ProfilePage() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
               </svg>
             </span>
-            <span className="flex-1 text-sm font-medium text-gray-800">Default city</span>
+            <span className="flex-1 text-sm font-medium text-gray-800">{t('profile.defaultCity')}</span>
             <select
               value={citySlug}
               onChange={(e) => setCity(e.target.value)}
@@ -503,6 +513,12 @@ export default function ProfilePage() {
                 <option key={c.slug} value={c.slug}>{c.name}</option>
               ))}
             </select>
+          </div>
+
+          {/* Language (R14): saved on this device as artbeat.lang. */}
+          <div className="flex items-center gap-3.5 px-4 py-2 border-t border-gray-100">
+            <span className="flex-1 text-sm font-medium text-gray-800">{t('lang.label')}</span>
+            <LanguageSwitch variant="segmented" />
           </div>
 
           {/* Closing reminders. This is a real toggle, unlike the notifications
@@ -522,21 +538,19 @@ export default function ProfilePage() {
                 </svg>
               </span>
               <span className="flex-1 min-w-0">
-                <span className="block text-sm font-medium text-gray-800">Closing reminders</span>
+                <span className="block text-sm font-medium text-gray-800">{t('profile.reminders')}</span>
                 <span className="block text-xs text-gray-500">
                   {remindersBlocked
-                    ? 'Turn on notifications for ArtBeat in Settings'
+                    ? t('profile.reminders.blocked')
                     : remindersOn
-                      ? remindersCount === 1
-                        ? '1 reminder scheduled'
-                        : `${remindersCount} reminders scheduled`
-                      : 'A nudge three days before a saved show closes'}
+                      ? tn('profile.reminders.count', remindersCount)
+                      : t('profile.reminders.hint')}
                 </span>
               </span>
               <button
                 role="switch"
                 aria-checked={remindersOn}
-                aria-label="Closing reminders"
+                aria-label={t('profile.reminders')}
                 disabled={remindersBlocked}
                 onClick={handleRemindersToggle}
                 className={`shrink-0 w-11 h-6 rounded-full transition-colors relative ${
@@ -561,15 +575,15 @@ export default function ProfilePage() {
               </svg>
             </span>
             <span className="flex-1 min-w-0">
-              <span className="block text-sm font-medium text-gray-800">Send diagnostics</span>
+              <span className="block text-sm font-medium text-gray-800">{t('profile.diagnostics')}</span>
               <span className="block text-xs text-gray-500">
-                Anonymous crash reports and usage counts. Never your account, searches, or location.
+                {t('profile.diagnostics.hint')}
               </span>
             </span>
             <button
               role="switch"
               aria-checked={diagnosticsOn}
-              aria-label="Send diagnostics"
+              aria-label={t('profile.diagnostics')}
               onClick={toggleDiagnostics}
               className={`shrink-0 w-11 h-6 rounded-full transition-colors relative ${
                 diagnosticsOn ? 'bg-brand-500' : 'bg-gray-300'
@@ -587,7 +601,7 @@ export default function ProfilePage() {
 
         {/* ── App section ───────────────────────────────────────────────── */}
         <div className="mx-4 mb-1 mt-2">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-1 mb-2">App</p>
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-1 mb-2">{t('profile.app')}</p>
         </div>
         <Section>
           {contactEmail && <RowItem
@@ -596,7 +610,7 @@ export default function ProfilePage() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
               </svg>
             }
-            label="Suggest an event"
+            label={t('profile.suggest')}
             right={
               <svg className="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
@@ -610,7 +624,7 @@ export default function ProfilePage() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
               </svg>
             }
-            label="About ArtBeat"
+            label={t('profile.about')}
             right={
               <svg className="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
@@ -624,7 +638,7 @@ export default function ProfilePage() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
               </svg>
             }
-            label="Privacy Policy"
+            label={t('profile.privacyPolicy')}
             right={
               <svg className="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
@@ -640,7 +654,7 @@ export default function ProfilePage() {
             onClick={handleLogout}
             className="w-full py-3.5 text-sm font-semibold text-red-500 bg-white rounded-2xl border border-gray-100 shadow-sm hover:bg-red-50 transition-colors active:scale-[0.99]"
           >
-            Log out
+            {t('profile.logout')}
           </button>
         </div>
 
@@ -653,7 +667,7 @@ export default function ProfilePage() {
             onClick={() => { setDeleteConfirm(''); setDeleteOpen(true) }}
             className="w-full py-3 text-xs font-semibold text-gray-400 hover:text-red-500 transition-colors"
           >
-            Delete account
+            {t('profile.delete')}
           </button>
         </div>
 
@@ -661,22 +675,21 @@ export default function ProfilePage() {
       </div>
 
       {/* ── Delete account ───────────────────────────────────────────── */}
-      <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} title="Delete account">
+      <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} title={t('profile.delete')}>
         <div className="space-y-4">
           <p className="text-sm text-gray-600 leading-relaxed">
-            This removes your account, the places you follow and your list. It
-            cannot be undone.
+            {t('profile.delete.body')}
           </p>
           <p className="text-sm text-gray-500">
-            Type <span className="font-semibold text-gray-800">delete</span> to confirm.
+            {t('profile.delete.type')} <span className="font-semibold text-gray-800">{t('profile.delete.word')}</span> {t('profile.delete.toConfirm')}
           </p>
           <input
             value={deleteConfirm}
             onChange={(e) => setDeleteConfirm(e.target.value)}
             autoCapitalize="none"
             autoCorrect="off"
-            placeholder="delete"
-            aria-label="Type delete to confirm"
+            placeholder={t('profile.delete.word')}
+            aria-label={t('profile.delete.ariaConfirm', { word: t('profile.delete.word') })}
             className="w-full h-12 px-4 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
           />
           {deleteError && (
@@ -684,22 +697,22 @@ export default function ProfilePage() {
           )}
           <button
             onClick={handleDeleteAccount}
-            disabled={deleteConfirm.trim().toLowerCase() !== 'delete' || deleting}
+            disabled={deleteConfirm.trim().toLowerCase() !== t('profile.delete.word') || deleting}
             className="w-full h-12 bg-red-600 hover:bg-red-700 disabled:opacity-40 text-white font-semibold rounded-xl text-sm transition-colors"
           >
-            {deleting ? 'Deleting…' : 'Delete my account'}
+            {t(deleting ? 'profile.delete.deleting' : 'profile.delete.confirm')}
           </button>
           <button
             onClick={() => setDeleteOpen(false)}
             className="w-full h-12 border border-gray-200 text-gray-700 font-semibold rounded-xl text-sm hover:bg-gray-50 transition-colors"
           >
-            Keep my account
+            {t('profile.delete.keep')}
           </button>
         </div>
       </Modal>
 
       {/* ── Edit profile bottom sheet ─────────────────────────────────── */}
-      <BottomSheet open={editOpen} onClose={() => setEditOpen(false)} title="Edit profile">
+      <BottomSheet open={editOpen} onClose={() => setEditOpen(false)} title={t('profile.editProfile')}>
         <form onSubmit={handleEditSave} className="space-y-4">
           {/* Avatar preview */}
           <div className="flex justify-center py-2">
@@ -718,7 +731,7 @@ export default function ProfilePage() {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Display name</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('profile.edit.displayName')}</label>
             <input
               type="text"
               value={editName}
@@ -729,7 +742,7 @@ export default function ProfilePage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Avatar URL</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('profile.edit.avatarUrl')}</label>
             <input
               type="url"
               value={editAvatarUrl}
@@ -737,7 +750,7 @@ export default function ProfilePage() {
               placeholder="https://example.com/photo.jpg"
               className="w-full h-12 px-4 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
-            <p className="text-xs text-gray-400 mt-1.5">Leave empty to use initials.</p>
+            <p className="text-xs text-gray-400 mt-1.5">{t('profile.edit.avatarHint')}</p>
           </div>
 
           <button
@@ -745,36 +758,36 @@ export default function ProfilePage() {
             disabled={editLoading}
             className="w-full h-12 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-semibold rounded-xl text-sm transition-colors"
           >
-            {editLoading ? 'Saving…' : 'Save changes'}
+            {t(editLoading ? 'profile.edit.saving' : 'profile.edit.save')}
           </button>
         </form>
       </BottomSheet>
 
       {/* ── Suggest an event modal ────────────────────────────────────── */}
-      <Modal open={suggestOpen} onClose={() => setSuggestOpen(false)} title="Suggest an event">
+      <Modal open={suggestOpen} onClose={() => setSuggestOpen(false)} title={t('profile.suggest')}>
         {suggestSent ? (
           <div className="flex flex-col items-center py-6 text-center">
             <span className="text-5xl mb-3">🎉</span>
-            <p className="font-semibold text-gray-800">Opening your mail app…</p>
-            <p className="text-sm text-gray-400 mt-1">Thanks for suggesting an event!</p>
+            <p className="font-semibold text-gray-800">{t('profile.suggest.opening')}</p>
+            <p className="text-sm text-gray-400 mt-1">{t('profile.suggest.thanks')}</p>
           </div>
         ) : (
           <div className="space-y-4">
             <p className="text-sm text-gray-500 leading-relaxed">
-              Know an event that should be on ArtBeat? Let us know and we'll add it.
+              {t('profile.suggest.intro')}
             </p>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Exhibition or event name</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('profile.suggest.name')}</label>
               <input
                 type="text"
                 value={suggestName}
                 onChange={(e) => setSuggestName(e.target.value)}
-                placeholder="e.g. Klimt Experience Milano"
+                placeholder={t('profile.suggest.namePlaceholder')}
                 className="w-full h-12 px-4 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Website or link</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('profile.suggest.link')}</label>
               <input
                 type="url"
                 value={suggestUrl}
@@ -788,14 +801,14 @@ export default function ProfilePage() {
               disabled={!suggestName.trim()}
               className="w-full h-12 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-semibold rounded-xl text-sm transition-colors"
             >
-              Send suggestion
+              {t('profile.suggest.send')}
             </button>
           </div>
         )}
       </Modal>
 
       {/* ── About modal ───────────────────────────────────────────────── */}
-      <Modal open={aboutOpen} onClose={() => setAboutOpen(false)} title="About ArtBeat">
+      <Modal open={aboutOpen} onClose={() => setAboutOpen(false)} title={t('profile.about')}>
         <div className="flex flex-col items-center pt-2 pb-4 text-center">
           <div className="w-16 h-16 mb-4 rounded-2xl bg-brand-600 flex items-center justify-center">
             <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
@@ -803,10 +816,9 @@ export default function ProfilePage() {
             </svg>
           </div>
           <h3 className="text-lg font-bold text-gray-900">ArtBeat</h3>
-          <p className="text-xs text-gray-400 mt-0.5 mb-4">Version {APP_VERSION}</p>
+          <p className="text-xs text-gray-400 mt-0.5 mb-4">{t('profile.about.version', { version: APP_VERSION })}</p>
           <p className="text-sm text-gray-500 leading-relaxed max-w-xs">
-            Discover exhibitions, performances, talks and openings happening near you.
-            ArtBeat helps you explore the cultural scene of your city — right from your pocket.
+            {t('profile.about.body')}
           </p>
         </div>
       </Modal>

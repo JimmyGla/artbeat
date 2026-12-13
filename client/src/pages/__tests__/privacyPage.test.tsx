@@ -6,7 +6,8 @@ import {
   PRIVACY_PATH, PRIVACY_LAST_UPDATED, RENDER_REGION, TO_BE_CONFIRMED,
   PRIVACY_CONTACT, SUPABASE_REGION,
 } from '../../lib/privacy'
-import { privacyEn } from '../privacyContent'
+import { privacyEn, privacyIt, type PrivacyCopy } from '../privacyContent'
+import { setLang } from '../../lib/i18n'
 
 /**
  * The privacy page is a legal statement about what the code does, so these
@@ -147,5 +148,69 @@ describe('privacy links', () => {
   it('links the register screen to the in-app route', async () => {
     const html = await renderAppAt('/register', () => import('../RegisterPage'))
     expect(html).toContain(`href="${PRIVACY_PATH}"`)
+  })
+})
+
+// ─── Italian (R14) ──────────────────────────────────────────────────────────
+
+describe('Italian privacy policy', () => {
+  const COPIES: [string, PrivacyCopy][] = [['en', privacyEn], ['it', privacyIt]]
+  const placeholders = (c: PrivacyCopy) =>
+    [...JSON.stringify(c).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()
+
+  it('has the same sections, in the same order, with the same kinds of block', () => {
+    expect(privacyIt.sections.map((s) => s.id)).toEqual(privacyEn.sections.map((s) => s.id))
+    privacyEn.sections.forEach((section, i) => {
+      const it = privacyIt.sections[i]
+      expect(it.blocks.map((b) => b.kind), section.id).toEqual(section.blocks.map((b) => b.kind))
+      section.blocks.forEach((block, j) => {
+        const other = it.blocks[j]
+        if (block.kind === 'list' && other.kind === 'list') expect(other.items.length, section.id).toBe(block.items.length)
+        if (block.kind === 'rows' && other.kind === 'rows') expect(other.rows.length, section.id).toBe(block.rows.length)
+      })
+    })
+  })
+
+  it('uses the same placeholders as the English, as often', () => {
+    expect(placeholders(privacyIt)).toEqual(placeholders(privacyEn))
+  })
+
+  for (const [lang, copy] of COPIES) {
+    it(`names every telemetry event the app is allowed to send (${lang})`, () => {
+      const text = JSON.stringify(copy)
+      for (const name of EVENTS) expect(text, name).toContain(name)
+    })
+
+    it(`renders in ${lang} with every placeholder filled`, async () => {
+      setLang(lang as 'it' | 'en', { persist: false })
+      try {
+        const { default: PrivacyPage } = await import('../PrivacyPage')
+        const html = renderToStaticMarkup(<MemoryRouter><PrivacyPage /></MemoryRouter>)
+        expect(html).toContain(`<h1 class="text-2xl font-bold text-gray-900">${copy.title}</h1>`)
+        for (const section of copy.sections) {
+          expect(html).toContain(section.heading.replace(/'/g, '&#x27;'))
+        }
+        expect(html).not.toMatch(/\{(controller|email|supabaseRegion|renderRegion)\}/)
+        expect(html).toContain(RENDER_REGION)
+        expect(html).toContain('role="switch"')
+        expect(html).toContain(`aria-label="${copy.diagnosticsLabel}"`)
+      } finally {
+        setLang('en', { persist: false })
+      }
+    })
+  }
+
+  it('uses the Italian legal terms', () => {
+    const text = JSON.stringify(privacyIt)
+    for (const term of [
+      'titolare del trattamento', 'legittimo interesse', 'Garante per la protezione dei dati personali',
+      'Clausole Contrattuali Standard', 'EU-US Data Privacy Framework',
+    ]) expect(text, term).toContain(term)
+  })
+
+  it('tells source websites how to ask for removal, at the contact address (it)', () => {
+    const text = JSON.stringify(privacyIt.sections.find((s) => s.id === 'content-sources'))
+    expect(text).toContain('rimoss')
+    expect(text).toContain('{email}')
   })
 })

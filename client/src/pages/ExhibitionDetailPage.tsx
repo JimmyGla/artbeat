@@ -14,6 +14,7 @@ import {
 import { useCity } from '../context/CityContext'
 import { API_BASE, shareTarget } from '../lib/api'
 import { canAddToCalendar, calendarSupported, downloadIcs } from '../lib/calendar'
+import { useT } from '../hooks/useT'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -111,15 +112,16 @@ function Skeleton() {
 // ─── 404 / error state ────────────────────────────────────────────────────────
 
 function NotFound({ onBack }: { onBack: () => void }) {
+  const { t } = useT()
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100dvh-4rem)] px-8 text-center bg-gray-50">
       <span className="text-6xl mb-4">🎨</span>
-      <h1 className="text-xl font-bold text-gray-800 mb-2">Exhibition not found</h1>
+      <h1 className="text-xl font-bold text-gray-800 mb-2">{t('detail.notFound')}</h1>
       <p className="text-sm text-gray-400 mb-8 max-w-xs">
-        This exhibition may have been removed, or the link is no longer valid.
+        {t('detail.notFoundBody')}
       </p>
       <button onClick={onBack} className="px-6 py-3 bg-gray-900 text-white font-semibold rounded-xl text-sm">
-        Go back
+        {t('common.goBack')}
       </button>
     </div>
   )
@@ -146,6 +148,7 @@ export default function ExhibitionDetailPage() {
   const navigate               = useNavigate()
   const location               = useLocation()
   const { citySlug }           = useCity()
+  const { t, lang }            = useT()
 
   const [exhibition,       setExhibition]       = useState<ExhibitionDetail | null>(null)
   const [moreExhibitions,  setMoreExhibitions]  = useState<ExhibitionCardData[]>([])
@@ -203,10 +206,10 @@ export default function ExhibitionDetailPage() {
   // verb, because "Saved" would blur the two meanings back together.
   const handleSaveToast = useCallback((nowSaved: boolean, verb: 'heart' | 'bookmark') => {
     const heart = verb === 'heart'
-    showToast(nowSaved
-      ? (heart ? 'Added to your places'     : 'Saved to see before it closes')
-      : (heart ? 'Removed from your places' : 'Removed from your list'))
-  }, [showToast])
+    showToast(t(nowSaved
+      ? (heart ? 'save.addedPlace'   : 'save.addedList')
+      : (heart ? 'save.removedPlace' : 'save.removedList')))
+  }, [showToast, t])
 
   const handleShare = useCallback(async () => {
     if (!exhibition) return
@@ -214,15 +217,16 @@ export default function ExhibitionDetailPage() {
 
     // Never share window.location.href: in the WebView that is
     // capacitor://localhost/... and useless to the recipient.
-    const url = shareTarget('exhibition', exhibition.id)
+    // The link carries the sharer's language, so its preview matches.
+    const url = shareTarget('exhibition', exhibition.id, lang)
 
     if (navigator.share) {
       try { await navigator.share({ title, url }) } catch { /* dismissed */ }
     } else {
       await navigator.clipboard.writeText(url)
-      showToast('Link copied')
+      showToast(t('detail.linkCopied'))
     }
-  }, [exhibition, showToast])
+  }, [exhibition, showToast, t, lang])
 
   // Web stand-in for the apps' closing reminders: the user's calendar reminds.
   const handleAddToCalendar = useCallback(() => {
@@ -235,8 +239,8 @@ export default function ExhibitionDetailPage() {
       endsOn:       exhibition.endsOn,
       url:          shareTarget('exhibition', exhibition.id),
     })
-    showToast(ok ? 'Calendar event downloaded' : 'No closing date to add')
-  }, [exhibition, showToast])
+    showToast(t(ok ? 'detail.calendarDownloaded' : 'detail.noClosingDate'))
+  }, [exhibition, showToast, t])
 
   // ── Render guard ──────────────────────────────────────────────────────────
   if (loading) return <Skeleton />
@@ -245,9 +249,9 @@ export default function ExhibitionDetailPage() {
   const accent        = accentColor(exhibition.artForms)
   const credit        = sourceCredit(exhibition.sourceUrl)
   const venueIcon     = VENUE_KIND_ICON[exhibition.venue.kind]  ?? '📍'
-  const venueLabel    = venueKindLabel(exhibition.venue.kind)
+  const venueLabel    = venueKindLabel(exhibition.venue.kind, lang)
   const venuePin      = makePin(accent)
-  const closing       = closingLabel(exhibition.endsOn)
+  const closing       = closingLabel(exhibition.endsOn, undefined, lang)
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${exhibition.venue.lat},${exhibition.venue.lng}`
 
   return (
@@ -262,7 +266,7 @@ export default function ExhibitionDetailPage() {
           <button
             onClick={() => navigate(-1)}
             className="absolute top-[calc(0.75rem+env(safe-area-inset-top,0px))] left-3 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-black/40 backdrop-blur-sm text-white"
-            aria-label="Go back"
+            aria-label={t('common.goBack')}
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -272,7 +276,7 @@ export default function ExhibitionDetailPage() {
           <button
             onClick={handleShare}
             className="absolute top-[calc(0.75rem+env(safe-area-inset-top,0px))] right-3 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-black/40 backdrop-blur-sm text-white"
-            aria-label="Share exhibition"
+            aria-label={t('detail.share')}
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <circle cx="18" cy="5"  r="3" />
@@ -309,7 +313,7 @@ export default function ExhibitionDetailPage() {
               className="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full mb-2"
               style={{ backgroundColor: accent + '1A', color: accent }}
             >
-              {exhibition.artForms?.[0]?.name ?? formatLabel(exhibition.format)}
+              {exhibition.artForms?.[0]?.name ?? formatLabel(exhibition.format, lang)}
             </span>
             <h1 className="text-2xl font-bold text-gray-900 leading-tight">{exhibition.title}</h1>
           </div>
@@ -324,7 +328,7 @@ export default function ExhibitionDetailPage() {
                 <line x1="3"  y1="10" x2="21" y2="10" />
               </svg>
               <span className="font-medium">
-                {dateLabel({ run: exhibition.run, startsOn: exhibition.startsOn, endsOn: exhibition.endsOn })}
+                {dateLabel({ run: exhibition.run, startsOn: exhibition.startsOn, endsOn: exhibition.endsOn }, lang)}
                 {closing && <span className="ml-2 font-semibold text-amber-600">{closing}</span>}
               </span>
             </div>
@@ -342,7 +346,7 @@ export default function ExhibitionDetailPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               )}
-              {admissionLabel(exhibition.admission, exhibition.priceCents)}
+              {admissionLabel(exhibition.admission, exhibition.priceCents, lang)}
             </div>
 
             <div className="flex items-center gap-1.5 bg-gray-50 rounded-xl px-3 py-2 text-sm text-gray-700">
@@ -371,20 +375,20 @@ export default function ExhibitionDetailPage() {
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
                 </svg>
-                Get tickets
+                {t('detail.getTickets')}
               </a>
             ) : exhibition.admission === 'FREE' ? (
               <div className="flex-1 h-12 flex items-center justify-center gap-2 bg-emerald-600 text-white font-semibold rounded-xl text-sm">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                {noTicketLinkNote(exhibition.admission)}
+                {noTicketLinkNote(exhibition.admission, lang)}
               </div>
             ) : (
               // No ticket link is not free entry: say so plainly, without the
               // green "go" styling.
               <div className="flex-1 h-12 flex items-center justify-center px-3 bg-gray-100 text-gray-600 font-medium rounded-xl text-sm text-center">
-                {noTicketLinkNote(exhibition.admission)}
+                {noTicketLinkNote(exhibition.admission, lang)}
               </div>
             )}
           </div>
@@ -399,7 +403,7 @@ export default function ExhibitionDetailPage() {
               <svg className="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" />
               </svg>
-              Remind me before it closes
+              {t('detail.remindMe')}
             </button>
           )}
 
@@ -408,11 +412,11 @@ export default function ExhibitionDetailPage() {
           {/* Description */}
           {exhibition.description && (
             <div>
-              <h2 className="text-base font-bold text-gray-900 mb-2">About</h2>
+              <h2 className="text-base font-bold text-gray-900 mb-2">{t('detail.about')}</h2>
               <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{exhibition.description}</p>
               {credit && (
                 <p className="mt-2 text-xs text-gray-500">
-                  Source:{' '}
+                  {t('detail.source')}{' '}
                   <a
                     href={credit.href}
                     target="_blank"
@@ -430,7 +434,7 @@ export default function ExhibitionDetailPage() {
 
           {/* Venue section */}
           <div>
-            <h2 className="text-base font-bold text-gray-900 mb-3">Venue</h2>
+            <h2 className="text-base font-bold text-gray-900 mb-3">{t('detail.venue')}</h2>
 
             <div className="flex items-start gap-3 mb-3">
               <div
@@ -474,7 +478,7 @@ export default function ExhibitionDetailPage() {
                 <svg className="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                 </svg>
-                Get directions
+                {t('detail.directions')}
               </a>
 
               {exhibition.venue.websiteUrl && (
@@ -489,7 +493,7 @@ export default function ExhibitionDetailPage() {
                     <line x1="2" y1="12" x2="22" y2="12" />
                     <path strokeLinecap="round" d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" />
                   </svg>
-                  Venue website
+                  {t('detail.website')}
                 </a>
               )}
             </div>
@@ -501,7 +505,7 @@ export default function ExhibitionDetailPage() {
               <div className="border-t border-gray-100" />
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <h2 className="text-base font-bold text-gray-900">More at {exhibition.venue.name}</h2>
+                  <h2 className="text-base font-bold text-gray-900">{t('detail.moreAt', { venue: exhibition.venue.name })}</h2>
                   <span className="text-xs font-semibold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">
                     {moreExhibitions.length}
                   </span>

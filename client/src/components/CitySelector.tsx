@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef } from 'react'
 import { useCity, CityData } from '../context/CityContext'
 import { useFocusTrap }      from '../hooks/useFocusTrap'
+import { useT }              from '../hooks/useT'
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -50,6 +51,7 @@ function CityRow({
   onClick: (c: CityData) => void
 }) {
   const disabled = !city.isActive
+  const { t, tn } = useT()
 
   return (
     <button
@@ -78,13 +80,13 @@ function CityRow({
           {city.name}
           {disabled && (
             <span id={`city-soon-${city.id}`} className="ml-1.5 text-xs font-normal text-gray-400">
-              Coming soon
+              {t('city.comingSoon')}
             </span>
           )}
         </p>
         <p className="text-xs text-gray-400">
           {city.country}
-          {city.isActive && ` · ${city.venueCount} venue${city.venueCount !== 1 ? 's' : ''}`}
+          {city.isActive && ` · ${tn('city.venueCount', city.venueCount)}`}
         </p>
       </div>
 
@@ -104,6 +106,7 @@ interface CitySelectorProps {
 export default function CitySelector({ variant = 'pill' }: CitySelectorProps) {
   const { city, citySlug, allCities, setCity } = useCity()
   const [open, setOpen] = useState(false)
+  const { t } = useT()
 
   // Focus trap & Escape key for the modal
   const modalRef = useRef<HTMLDivElement>(null)
@@ -122,7 +125,7 @@ export default function CitySelector({ variant = 'pill' }: CitySelectorProps) {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`Change city. Current: ${city?.name ?? 'Loading'}`}
+        aria-label={t('city.change', { city: city?.name ?? t('city.loading') })}
         className="flex items-center gap-1.5 text-sm font-semibold text-gray-800 hover:text-brand-600 transition-colors min-h-[44px] px-1"
       >
         <PinIcon className="w-4 h-4 text-brand-600 shrink-0" />
@@ -134,7 +137,7 @@ export default function CitySelector({ variant = 'pill' }: CitySelectorProps) {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`Change city. Current: ${city?.name ?? 'Loading'}`}
+        aria-label={t('city.change', { city: city?.name ?? t('city.loading') })}
         className="flex items-center gap-1.5 bg-white rounded-full pl-3 pr-4 py-2 shadow-md text-sm font-semibold text-gray-800 hover:bg-gray-50 active:scale-95 transition-all min-h-[44px]"
       >
         <PinIcon className="w-4 h-4 text-brand-600 shrink-0" />
@@ -164,18 +167,18 @@ export default function CitySelector({ variant = 'pill' }: CitySelectorProps) {
             ref={modalRef}
             role="dialog"
             aria-modal="true"
-            aria-label="Select city"
+            aria-label={t('city.select')}
             className="w-full bg-white rounded-t-3xl px-5 pt-5 pb-8 max-h-[70vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-xl font-bold text-gray-900" id="city-selector-title">
-                Select city
+                {t('city.select')}
               </h2>
               <button
                 onClick={() => setOpen(false)}
-                aria-label="Close city selector"
+                aria-label={t('city.close')}
                 className="w-11 h-11 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 transition-colors"
               >
                 <CloseIcon className="w-4 h-4 text-gray-600" />
@@ -183,7 +186,7 @@ export default function CitySelector({ variant = 'pill' }: CitySelectorProps) {
             </div>
 
             {/* Active cities */}
-            <div role="list" aria-label="Available cities">
+            <div role="list" aria-label={t('city.available')}>
               {activeCities.map((c) => (
                 <div key={c.id} role="listitem">
                   <CityRow city={c} active={c.slug === citySlug} onClick={handleSelect} />
@@ -195,9 +198,9 @@ export default function CitySelector({ variant = 'pill' }: CitySelectorProps) {
             {inactiveCities.length > 0 && (
               <>
                 <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mt-5 mb-2 px-1">
-                  Coming soon
+                  {t('city.comingSoon')}
                 </p>
-                <div role="list" aria-label="Coming soon cities">
+                <div role="list" aria-label={t('city.comingSoonList')}>
                   {inactiveCities.map((c) => (
                     <div key={c.id} role="listitem">
                       <CityRow city={c} active={false} onClick={handleSelect} />

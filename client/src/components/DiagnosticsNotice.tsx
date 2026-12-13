@@ -2,15 +2,17 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { hasSeenNotice, markNoticeSeen, setOptedOut } from '../lib/telemetry'
 import { PRIVACY_PATH } from '../lib/privacy'
+import { en } from '../locales/en'
+import { useT } from '../hooks/useT'
 
-/** Copy kept together so R14 can translate it alongside privacyContent.ts. */
+/** The English copy, for tests. The words live in src/locales/. */
 export const noticeEn = {
-  label:   'Diagnostics notice',
-  text:    'ArtBeat sends anonymous diagnostics to help us fix bugs and see if people come back. No cookies, no ads.',
-  turnOff: 'Turn off',
-  privacy: 'Privacy',
-  ok:      'OK',
-  off:     'Diagnostics are off.',
+  label:   en['notice.label'],
+  text:    en['notice.text'],
+  turnOff: en['notice.turnOff'],
+  privacy: en['notice.privacy'],
+  ok:      en['notice.ok'],
+  off:     en['notice.off'],
 }
 
 /**
@@ -22,7 +24,15 @@ export const noticeEn = {
  * no accept wall, dismissed with OK or by turning diagnostics off.
  */
 export default function DiagnosticsNotice() {
-  const copy = noticeEn
+  const { t } = useT()
+  const copy = {
+    label:   t('notice.label'),
+    text:    t('notice.text'),
+    turnOff: t('notice.turnOff'),
+    privacy: t('notice.privacy'),
+    ok:      t('notice.ok'),
+    off:     t('notice.off'),
+  }
   const [visible, setVisible] = useState(() => !hasSeenNotice())
   const [turnedOff, setTurnedOff] = useState(false)
 

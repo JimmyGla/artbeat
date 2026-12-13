@@ -6,6 +6,7 @@ import {
   useRef,
   ReactNode,
 } from 'react'
+import { useT } from '../hooks/useT'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -48,6 +49,7 @@ const LEAVE_ANIM_MS   = 300
 let nextId = 0
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const { t } = useT()
   const [toasts, setToasts] = useState<Toast[]>([])
   const timers = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map())
 
@@ -111,7 +113,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <span className="flex-1">{toast.message}</span>
             <button
               onClick={() => dismiss(toast.id)}
-              aria-label="Dismiss notification"
+              aria-label={t('toast.dismiss')}
               className="shrink-0 w-5 h-5 flex items-center justify-center rounded-full bg-white/20 hover:bg-white/30 transition-colors text-xs"
             >
               ✕

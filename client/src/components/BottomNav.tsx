@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { Capacitor } from '@capacitor/core'
 import { Keyboard } from '@capacitor/keyboard'
+import { useT } from '../hooks/useT'
+import type { MessageKey } from '../lib/i18n'
 
 // ─── SVG icon primitives ─────────────────────────────────────────────────────
 
@@ -107,16 +109,16 @@ const ProfileIcon = ({ filled }: { filled: boolean }) => (
 
 interface NavItem {
   to:    string
-  label: string
+  label: MessageKey
   icon:  (active: boolean) => JSX.Element
   end?:  boolean
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: '/',          label: 'Map',       icon: (a) => <MapIcon      filled={a} />, end: true },
-  { to: '/discover',  label: 'Discover',  icon: (a) => <DiscoverIcon filled={a} /> },
-  { to: '/favorites', label: 'Favorites', icon: (a) => <HeartIcon    filled={a} /> },
-  { to: '/profile',   label: 'Profile',   icon: (a) => <ProfileIcon  filled={a} /> },
+  { to: '/',          label: 'nav.map',       icon: (a) => <MapIcon      filled={a} />, end: true },
+  { to: '/discover',  label: 'nav.discover',  icon: (a) => <DiscoverIcon filled={a} /> },
+  { to: '/favorites', label: 'nav.favorites', icon: (a) => <HeartIcon    filled={a} /> },
+  { to: '/profile',   label: 'nav.profile',   icon: (a) => <ProfileIcon  filled={a} /> },
 ]
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -129,6 +131,7 @@ const NAV_ITEMS: NavItem[] = [
 // the Sign in button).  Native apps drop the tab bar while typing; do the same.
 
 const BottomNav = () => {
+  const { t } = useT()
   const [keyboardOpen, setKeyboardOpen] = useState(false)
 
   useEffect(() => {
@@ -156,7 +159,7 @@ const BottomNav = () => {
         'pb-[env(safe-area-inset-bottom,0px)]',
         'shadow-[0_-1px_8px_rgba(0,0,0,0.06)]',
       ].join(' ')}
-      aria-label="Main navigation"
+      aria-label={t('nav.label')}
     >
       {NAV_ITEMS.map(({ to, label, icon, end }) => (
         <NavLink
@@ -174,12 +177,12 @@ className={({ isActive }) =>
                 : 'text-gray-400 hover:text-gray-700 active:text-gray-900',
             ].join(' ')
           }
-          aria-label={label}
+          aria-label={t(label)}
         >
           {({ isActive }) => (
             <>
               {icon(isActive)}
-              <span className="leading-none">{label}</span>
+              <span className="leading-none">{t(label)}</span>
             </>
           )}
         </NavLink>

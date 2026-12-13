@@ -1,5 +1,8 @@
 import { Component, ErrorInfo, ReactNode } from 'react'
 import { reportError } from '../lib/telemetry'
+// Plain t(), not useT(): this is a class component and sits outside every
+// provider. It renders after a crash, in whatever language is current.
+import { t } from '../lib/i18n'
 
 interface Props {
   children: ReactNode
@@ -63,9 +66,9 @@ export class ErrorBoundary extends Component<Props, State> {
           </svg>
         </div>
 
-        <h1 className="text-xl font-bold text-gray-900 mb-2">Something went wrong</h1>
+        <h1 className="text-xl font-bold text-gray-900 mb-2">{t('crash.title')}</h1>
         <p className="text-sm text-gray-500 max-w-xs mb-8 leading-relaxed">
-          An unexpected error occurred. This has been noted. Try reloading the page.
+          {t('crash.body')}
         </p>
 
         {/* Error detail (dev mode hint) */}
@@ -80,13 +83,13 @@ export class ErrorBoundary extends Component<Props, State> {
             onClick={this.handleReload}
             className="h-12 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-sm transition-colors"
           >
-            Reload page
+            {t('crash.reload')}
           </button>
           <button
             onClick={this.handleReset}
             className="h-12 border border-gray-200 text-gray-700 font-semibold rounded-xl text-sm hover:bg-gray-50 transition-colors"
           >
-            Try to recover
+            {t('crash.recover')}
           </button>
         </div>
       </div>

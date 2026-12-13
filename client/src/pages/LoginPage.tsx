@@ -3,13 +3,15 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { signInWithGoogle } from '../lib/oauth'
 import { useTitle } from '../hooks/useTitle'
+import { useT } from '../hooks/useT'
 
 export default function LoginPage() {
   const navigate                = useNavigate()
   const [searchParams]          = useSearchParams()
   const redirect                = searchParams.get('redirect') ?? '/'
   const { login }               = useAuth()
-  useTitle('Sign in')
+  const { t }                   = useT()
+  useTitle(t('common.signIn'))
 
   const [email,    setEmail]    = useState('')
   const [password, setPassword] = useState('')
@@ -24,7 +26,7 @@ export default function LoginPage() {
       await login(email, password)
       navigate(redirect, { replace: true })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed')
+      setError(err instanceof Error ? err.message : t('auth.loginFailed'))
     } finally {
       setLoading(false)
     }
@@ -35,7 +37,8 @@ export default function LoginPage() {
     // Native opens the system browser and returns via the io.artbeat.app://
     // deep link; web keeps the ordinary same-origin redirect. See lib/oauth.
     const { error: oauthError } = await signInWithGoogle()
-    if (oauthError) setError(oauthError)
+    // Supabase's own wording is English and rarely actionable.
+    if (oauthError) setError(t('auth.error.google'))
   }
 
   return (
@@ -48,8 +51,8 @@ export default function LoginPage() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Welcome back</h1>
-          <p className="text-sm text-gray-500 mt-1">Sign in to your ArtBeat account</p>
+          <h1 className="text-2xl font-bold text-gray-900">{t('auth.welcomeBack')}</h1>
+          <p className="text-sm text-gray-500 mt-1">{t('auth.signInSubtitle')}</p>
         </div>
 
         {/* Google OAuth */}
@@ -64,13 +67,13 @@ export default function LoginPage() {
             <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
             <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
           </svg>
-          Continue with Google
+          {t('auth.google')}
         </button>
 
         {/* Divider */}
         <div className="flex items-center gap-3 mb-5">
           <div className="flex-1 h-px bg-gray-200" />
-          <span className="text-xs text-gray-400 font-medium">or</span>
+          <span className="text-xs text-gray-400 font-medium">{t('auth.or')}</span>
           <div className="flex-1 h-px bg-gray-200" />
         </div>
 
@@ -84,7 +87,7 @@ export default function LoginPage() {
 
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1.5">
-              Email
+              {t('auth.email')}
             </label>
             <input
               id="email"
@@ -93,14 +96,14 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder={t('auth.emailPlaceholder')}
               className="w-full h-12 px-4 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
             />
           </div>
 
           <div>
             <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1.5">
-              Password
+              {t('auth.password')}
             </label>
             <input
               id="password"
@@ -119,17 +122,17 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full h-12 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-semibold rounded-xl text-sm transition-colors"
           >
-            {loading ? 'Signing in…' : 'Sign in'}
+            {loading ? t('auth.signingIn') : t('common.signIn')}
           </button>
         </form>
 
         <p className="text-center text-sm text-gray-500 mt-6">
-          Don't have an account?{' '}
+          {t('auth.noAccount')}{' '}
           <Link
             to={`/register${redirect !== '/' ? `?redirect=${encodeURIComponent(redirect)}` : ''}`}
             className="text-brand-600 font-semibold hover:underline"
           >
-            Sign up
+            {t('auth.signUp')}
           </Link>
         </p>
       </div>

@@ -8,6 +8,9 @@ import {
 } from 'react'
 import { supabase } from '../lib/supabase'
 import { API_BASE } from '../lib/api'
+// Imported as tr: this file already uses `t` for the token.
+import { t as tr } from '../lib/i18n'
+import { authErrorMessage } from '../lib/authErrors'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -115,10 +118,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       method:  'POST',
       headers: { 'Content-Type': 'application/json' },
       body:    JSON.stringify({ email, password }),
-    })
+    }).catch(() => { throw new Error(tr('auth.error.network')) })
     if (!r.ok) {
       const body = await r.json().catch(() => ({}))
-      throw new Error(body.error ?? 'Login failed')
+      throw new Error(authErrorMessage('login', r.status, body.error))
     }
     const { token: t, user: u } = await r.json()
     persistToken(t)
@@ -132,10 +135,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body:    JSON.stringify({ email, password, name }),
-      })
+      }).catch(() => { throw new Error(tr('auth.error.network')) })
       if (!r.ok) {
         const body = await r.json().catch(() => ({}))
-        throw new Error(body.error ?? 'Registration failed')
+        throw new Error(authErrorMessage('register', r.status, body.error))
       }
       const { token: t, user: u } = await r.json()
       persistToken(t)

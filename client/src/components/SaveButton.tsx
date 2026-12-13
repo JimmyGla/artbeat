@@ -1,4 +1,5 @@
 import { useSaved, SaveTarget, SaveVerb, verbFor } from '../context/SavedContext'
+import { useT } from '../hooks/useT'
 
 /**
  * The single save control.
@@ -43,6 +44,7 @@ export default function SaveButton({
   onToggled,
 }: Props) {
   const { isSaved, toggleSave } = useSaved()
+  const { t } = useT()
 
   const verb   = verbFor(target)
   const saved  = isSaved(target)
@@ -51,8 +53,8 @@ export default function SaveButton({
   // Wording differs because the verbs mean different things — "Save" would
   // flatten the distinction the whole design rests on.
   const label = saved
-    ? (isHeart ? 'Remove from your places' : 'Remove from your list')
-    : (isHeart ? 'Add to your places'      : 'Save to see before it closes')
+    ? t(isHeart ? 'save.removePlace' : 'save.removeList')
+    : t(isHeart ? 'save.addPlace'    : 'save.addList')
 
   const box  = size === 'sm' ? 'w-8 h-8'  : 'w-10 h-10'
   const icon = size === 'sm' ? 'w-4 h-4'  : 'w-5 h-5'

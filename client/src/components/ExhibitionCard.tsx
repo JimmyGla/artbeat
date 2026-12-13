@@ -6,6 +6,7 @@ import {
   type Admission, type RunKind,
 } from '../lib/format'
 import { distanceLabel } from '../hooks/useUserLocation'
+import { useT } from '../hooks/useT'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -49,11 +50,13 @@ interface Props {
 
 export default function ExhibitionCard({ exhibition, distanceM }: Props) {
   const navigate = useNavigate()
+  // Also what re-renders the card (and its format.ts labels) on a language switch.
+  const { t, lang } = useT()
 
   const accent  = accentColor(exhibition.artForms)
   // Medium is the more useful label; fall back to format when untagged.
-  const tagName = exhibition.artForms[0]?.name ?? formatLabel(exhibition.format)
-  const closing = closingLabel(exhibition.endsOn)
+  const tagName = exhibition.artForms[0]?.name ?? formatLabel(exhibition.format, lang)
+  const closing = closingLabel(exhibition.endsOn, undefined, lang)
   const urgent  = isClosingSoon(exhibition.endsOn)
   const unknownPrice = admissionIsUnknown(exhibition.admission)
 
@@ -62,7 +65,7 @@ export default function ExhibitionCard({ exhibition, distanceM }: Props) {
       onClick={() => navigate(`/exhibition/${exhibition.id}`)}
       role="button"
       tabIndex={0}
-      aria-label={`View details for ${exhibition.title}`}
+      aria-label={t('card.viewDetails', { title: exhibition.title })}
       onKeyDown={(e) => e.key === 'Enter' && navigate(`/exhibition/${exhibition.id}`)}
       className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 cursor-pointer active:scale-[0.98] transition-transform"
     >
@@ -98,7 +101,7 @@ export default function ExhibitionCard({ exhibition, distanceM }: Props) {
                 : 'bg-white/90 text-gray-800'
           }`}
         >
-          {admissionLabel(exhibition.admission, exhibition.priceCents)}
+          {admissionLabel(exhibition.admission, exhibition.priceCents, lang)}
         </span>
 
         {/* Heart or bookmark, chosen from the event's own nature. */}
@@ -125,7 +128,7 @@ export default function ExhibitionCard({ exhibition, distanceM }: Props) {
           </span>
           {exhibition.run === 'PERMANENT' && (
             <span className="inline-block text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">
-              Permanent
+              {t('card.permanent')}
             </span>
           )}
         </div>
@@ -135,14 +138,14 @@ export default function ExhibitionCard({ exhibition, distanceM }: Props) {
         </h3>
 
         <div className="flex items-center gap-1.5 text-xs text-gray-500 mb-1"
-             aria-label={`${venueKindLabel(exhibition.venue.kind)}: ${exhibition.venue.name}`}>
+             aria-label={`${venueKindLabel(exhibition.venue.kind, lang)}: ${exhibition.venue.name}`}>
           <span aria-hidden="true">{VENUE_KIND_ICON[exhibition.venue.kind] ?? '📍'}</span>
           <span className="truncate">{exhibition.venue.name}</span>
           {distanceM !== undefined && (
             // Never truncated: distance is the reason this card is in this
             // position, so it must survive a long venue name.
             <span className="shrink-0 font-medium text-brand-600">
-              {distanceLabel(distanceM)}
+              {distanceLabel(distanceM, lang)}
             </span>
           )}
         </div>
@@ -154,7 +157,7 @@ export default function ExhibitionCard({ exhibition, distanceM }: Props) {
             <line x1="8"  y1="2" x2="8"  y2="6" />
             <line x1="3"  y1="10" x2="21" y2="10" />
           </svg>
-          <span>{dateLabel({ run: exhibition.run, startsOn: exhibition.startsOn, endsOn: exhibition.endsOn })}</span>
+          <span>{dateLabel({ run: exhibition.run, startsOn: exhibition.startsOn, endsOn: exhibition.endsOn }, lang)}</span>
         </div>
       </div>
     </article>

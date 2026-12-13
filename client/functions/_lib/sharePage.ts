@@ -7,15 +7,23 @@
  * HTML, then the SPA boots as usual and routes /e/:id to the detail page.
  *
  * Never fails the page: if the API is asleep, slow, down or says 404, the
- * generic index.html goes out unchanged. Decisions live in src/lib/shareMeta.ts.
+ * generic tags go out instead. Decisions live in src/lib/shareMeta.ts.
+ *
+ * Language (R14): `?lang=it|en` from the shared link, else Accept-Language,
+ * else Italian. It sets the preview's own words (dates, "Collezione
+ * permanente", the tagline), og:locale and <html lang>; show titles and venue
+ * names from the API are never translated.
  */
 
 import {
   PUBLIC_API_ORIGIN,
   REPLACED_HEAD_SELECTORS,
+  defaultMeta,
   lookupMeta,
   lookupTimeoutFor,
+  previewLang,
   renderMetaTags,
+  shareUrl,
   type ShareKind,
 } from '../../src/lib/shareMeta'
 
@@ -30,7 +38,9 @@ const CACHE_TTL_BY_STATUS = { '200-299': 600, '404': 60, '500-599': 0 }
 
 export async function sharePage(kind: ShareKind, ctx: EventContext<ShareEnv, 'id', unknown>): Promise<Response> {
   const { request, env, params } = ctx
-  const origin = new URL(request.url).origin
+  const requestUrl = new URL(request.url)
+  const origin = requestUrl.origin
+  const lang   = previewLang(requestUrl, request.headers.get('accept-language'))
 
   // Always the SPA shell. Fetching "/" rather than "/index.html": Pages
   // redirects the latter.
@@ -43,23 +53,31 @@ export async function sharePage(kind: ShareKind, ctx: EventContext<ShareEnv, 'id
     origin,
     apiOrigin,
     timeoutMs: lookupTimeoutFor(request.headers.get('user-agent')),
+    lang,
     fetch: (url, init) => fetch(url, {
       ...init,
       cf: { cacheEverything: true, cacheTtlByStatus: CACHE_TTL_BY_STATUS },
     }),
   })
-  if (!meta) return shell
-
-  const tags = renderMetaTags(meta)
+  // No show found (or the API is asleep): still the generic tags in the
+  // preview's language, rather than index.html's Italian for an English link.
+  const id   = typeof params.id === 'string' ? params.id : ''
+  const tags = renderMetaTags(meta ?? defaultMeta(origin, shareUrl(origin, kind, id, lang), lang))
   let rewriter = new HTMLRewriter()
   for (const selector of REPLACED_HEAD_SELECTORS) {
     rewriter = rewriter.on(selector, { element: (el) => { el.remove() } })
   }
-  rewriter = rewriter.on('head', { element: (el) => { el.append(tags, { html: true }) } })
+  rewriter = rewriter
+    .on('html', { element: (el) => { el.setAttribute('lang', lang) } })
+    .on('head', { element: (el) => { el.append(tags, { html: true }) } })
 
   const res = rewriter.transform(shell)
   const out = new Response(res.body, res)
   // The body changed, so the shell's validator no longer describes it.
   out.headers.delete('etag')
+  out.headers.set('content-language', lang)
+  // The language can come from Accept-Language, so any cache in between must
+  // key on it as well as on the URL (which already carries ?lang= when set).
+  out.headers.append('vary', 'Accept-Language')
   return out
 }
