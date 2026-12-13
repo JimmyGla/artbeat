@@ -2,7 +2,10 @@ import { describe, it, expect, vi, beforeAll } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { EVENTS } from '../../lib/telemetry'
-import { PRIVACY_PATH, PRIVACY_LAST_UPDATED, RENDER_REGION, TO_BE_CONFIRMED } from '../../lib/privacy'
+import {
+  PRIVACY_PATH, PRIVACY_LAST_UPDATED, RENDER_REGION, TO_BE_CONFIRMED,
+  PRIVACY_CONTACT, SUPABASE_REGION,
+} from '../../lib/privacy'
 import { privacyEn } from '../privacyContent'
 
 /**
@@ -78,10 +81,14 @@ describe('privacy page content', () => {
     }
   })
 
-  it('shows unconfirmed CEO inputs visibly instead of inventing them', async () => {
+  it('shows each CEO input when set, and a visible placeholder when not', async () => {
     const { default: PrivacyPage } = await import('../PrivacyPage')
     const html = renderToStaticMarkup(<MemoryRouter><PrivacyPage /></MemoryRouter>)
-    expect(html).toContain(TO_BE_CONFIRMED)
+    for (const value of [PRIVACY_CONTACT.controller, PRIVACY_CONTACT.email, SUPABASE_REGION]) {
+      // renderToStaticMarkup escapes text, so compare against the escaped form.
+      const shown = value === null ? TO_BE_CONFIRMED : value.replace(/&/g, '&amp;').replace(/'/g, '&#x27;')
+      expect(html).toContain(shown)
+    }
     expect(html).toContain(`Region: ${RENDER_REGION}.`)
     // No placeholder token may leak through unfilled.
     expect(html).not.toMatch(/\{(controller|email|supabaseRegion)\}/)
