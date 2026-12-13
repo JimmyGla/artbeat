@@ -111,6 +111,12 @@ export const it: Record<MessageKey, string> = {
   'discover.empty.onNow.body':  'Prova a cambiare i filtri o la ricerca, oppure ripassa più tardi: il programma cambia ogni settimana.',
   'discover.empty.venues.title': 'Nessun luogo trovato',
   'discover.empty.venues.body':  "Nessun luogo corrisponde alla ricerca. Prova un'altra città o togli i filtri.",
+  'discover.quickFilters':      'Filtri rapidi',
+  'discover.filters.when':      'Quando',
+  'discover.filters.nearMeHint': 'Entro 5 km, dal più vicino',
+  'discover.filters.clear':     'Azzera i filtri',
+  'discover.filters.show':      'Mostra {what}',
+  'discover.filters.close':     'Chiudi i filtri',
 
   // ── Map ───────────────────────────────────────────────────────────────────
   'map.title':             'Mappa',

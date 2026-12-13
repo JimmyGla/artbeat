@@ -16,23 +16,26 @@ import { track } from '../lib/telemetry'
 import { whatsOnList, exhibitionCountLabel } from '../lib/discoverList'
 import { applyDateChip } from '../lib/dateRanges'
 import { useT } from '../hooks/useT'
-import { artFormName, cityName } from '../lib/dataNames'
+import { useHideOnScroll } from '../hooks/useHideOnScroll'
+import { cityName } from '../lib/dataNames'
 import type { MessageKey } from '../lib/i18n'
+import DiscoverFilters, { type ArtFormData } from '../components/DiscoverFilters'
+import { QUICK_DATE_CHIPS, sheetFilterCount, toggleQuickDate, type DateFilter } from '../lib/discoverHeader'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-interface ArtFormData { id: string; name: string; slug: string; color: string }
-type DateFilter = 'today' | 'weekend' | 'closing' | 'week' | 'month' | 'all'
 type ViewTab    = 'onNow' | 'venues'
 
-const DATE_FILTERS: { key: DateFilter; label: MessageKey }[] = [
-  { key: 'today',   label: 'discover.date.today'   },
-  { key: 'weekend', label: 'discover.date.weekend' },
-  { key: 'closing', label: 'discover.date.closing' },
-  { key: 'week',    label: 'discover.date.week'    },
-  { key: 'month',   label: 'discover.date.month'   },
-  { key: 'all',     label: 'discover.date.all'     },
-]
+const QUICK_DATE_LABEL: Record<(typeof QUICK_DATE_CHIPS)[number], MessageKey> = {
+  weekend: 'discover.date.weekend',
+  closing: 'discover.date.closing',
+}
+
+/** Header chips: 44 px tall, one style for every chip in the quick row. */
+const chipClass = (active: boolean) =>
+  `shrink-0 whitespace-nowrap min-h-[44px] px-4 rounded-full text-sm font-semibold transition-colors ${
+    active ? 'bg-brand-600 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+  }`
 
 /**
  * "This weekend" and "Closing soon" (R12) are applied here, on the full list,
@@ -253,6 +256,18 @@ export default function DiscoverPage() {
   // ── Scroll container ref ──────────────────────────────────────────────────
   const listRef = useRef<HTMLDivElement>(null)
 
+  // ── Compact header (R35) ──────────────────────────────────────────────────
+  // Medium, date and Near me live in a sheet; the header slides away while
+  // the list scrolls down and comes back on the way up.
+  const headerRef     = useRef<HTMLDivElement>(null)
+  const filtersBtnRef = useRef<HTMLButtonElement>(null)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const { hidden: headerHidden, reveal: revealHeader } = useHideOnScroll(listRef, headerRef)
+  const closeFilters = useCallback(() => {
+    setFiltersOpen(false)
+    filtersBtnRef.current?.focus()
+  }, [])
+
   // ── Fetch categories once ─────────────────────────────────────────────────
   useEffect(() => {
     fetch(`${API}/api/art-forms`)
@@ -431,6 +446,7 @@ export default function DiscoverPage() {
   }, [venues, debouncedSearch])
 
   const resultCount = view === 'onNow' ? filteredEvents.length : filteredVenues.length
+  const sheetCount  = sheetFilterCount({ category: selectedCategory, dateFilter, nearMe })
   const isLoading   = view === 'onNow' ? eventsLoading : venuesLoading
 
   const handleTabChange = (tab: ViewTab) => {
@@ -443,15 +459,48 @@ export default function DiscoverPage() {
   return (
     <div className="flex flex-col bg-gray-50 h-dvh">
 
-      {/* ── STICKY HEADER ───────────────────────────────────────────── */}
-      <div className="sticky top-0 z-20 bg-white border-b border-gray-100 shadow-sm" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
+      {/* ── STICKY HEADER (R35: compact) ────────────────────────────── */}
+      {/* The outer strip keeps the status-bar inset; only the rows inside
+          collapse (grid rows 1fr → 0fr) when the list scrolls down. */}
+      <div
+        ref={headerRef}
+        data-testid="discover-header"
+        onFocus={revealHeader}
+        className="sticky top-0 z-20 bg-white border-b border-gray-100 shadow-sm"
+        style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+      >
+        <div
+          className="grid transition-[grid-template-rows] duration-200 ease-out"
+          style={{ gridTemplateRows: headerHidden ? '0fr' : '1fr' }}
+        >
+        <div className="min-h-0 overflow-hidden">
+        <h1 className="sr-only">{t('discover.title')}</h1>
 
-        {/* Top row: title + city + search */}
-        <div className="px-4 pt-3 pb-3 flex items-center gap-3">
-          <h1 className="text-xl font-bold text-gray-900 shrink-0">{t('discover.title')}</h1>
+        {/* Row 1: view tabs + city */}
+        <div className="px-4 pt-2 flex items-center justify-between gap-3">
+          <div role="tablist" aria-label={t('discover.viewMode')} className="flex bg-gray-100 rounded-xl">
+            {([['onNow', 'discover.tab.onNow'], ['venues', 'discover.tab.venues']] as [ViewTab, MessageKey][]).map(([tab, label]) => (
+              <button
+                key={tab}
+                role="tab"
+                aria-selected={view === tab}
+                onClick={() => handleTabChange(tab)}
+                className={`px-4 rounded-xl text-sm font-semibold whitespace-nowrap transition-all min-h-[44px] ${
+                  view === tab
+                    ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-200'
+                    : 'text-gray-500 hover:text-gray-700'
+                }`}
+              >
+                {t(label)}
+              </button>
+            ))}
+          </div>
           <CitySelector variant="row" />
+        </div>
 
-          <div className="relative flex-1">
+        {/* Row 2: search, full width so the placeholder fits, + Filters */}
+        <div className="px-4 pt-2 flex items-center gap-2">
+          <div className="relative flex-1 min-w-0">
             <svg
               className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
               fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"
@@ -466,13 +515,13 @@ export default function DiscoverPage() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('discover.searchPlaceholder')}
               aria-label={t('discover.searchLabel')}
-              className="w-full pl-9 pr-9 py-2 text-sm bg-gray-100 rounded-xl border-0 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full h-11 pl-9 pr-11 text-sm bg-gray-100 rounded-xl border-0 focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
             {search && (
               <button
                 onClick={() => setSearch('')}
                 aria-label={t('discover.clearSearch')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center text-gray-400 hover:text-gray-600"
+                className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-gray-400 hover:text-gray-600"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -480,129 +529,93 @@ export default function DiscoverPage() {
               </button>
             )}
           </div>
-        </div>
 
-        {/* Category pills */}
-        <div role="group" aria-label={t('discover.filterMedium')} className="flex gap-2 px-4 pb-3 overflow-x-auto scrollbar-none">
-          <button
-            onClick={() => setSelectedCategory(null)}
-            aria-pressed={selectedCategory === null}
-            className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border-2 transition-colors min-h-[36px] ${
-              selectedCategory === null
-                ? 'bg-gray-900 text-white border-gray-900'
-                : 'bg-transparent text-gray-600 border-gray-200 hover:border-gray-400'
-            }`}
-          >
-            {t('discover.allMedia')}
-          </button>
-          <button
-            onClick={() => setShowPermanent((v) => !v)}
-            aria-pressed={showPermanent}
-            className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border-2 transition-colors min-h-[36px] ${
-              showPermanent
-                ? 'bg-gray-900 text-white border-gray-900'
-                : 'bg-transparent text-gray-600 border-gray-200 hover:border-gray-400'
-            }`}
-          >
-            {t('discover.permanent')}
-          </button>
-          {artForms.map((cat) => {
-            const active = selectedCategory === cat.slug
-            return (
-              <button
-                key={cat.slug}
-                onClick={() => setSelectedCategory(active ? null : cat.slug)}
-                aria-pressed={active}
-                className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold border-2 transition-all active:scale-95 min-h-[36px]"
-                style={{
-                  backgroundColor: active ? cat.color : 'transparent',
-                  borderColor:     cat.color,
-                  color:           active ? '#fff' : cat.color,
-                }}
-              >
-                {artFormName(cat, lang)}
-              </button>
-            )
-          })}
-        </div>
-
-        {/* Date filter */}
-        {/* Six chips no longer fit one row at 375 px, so the row scrolls like
-            the medium pills above it. */}
-        <div role="group" aria-label={t('discover.filterDate')} className="flex gap-1 px-4 pb-3 overflow-x-auto scrollbar-none">
-          {DATE_FILTERS.map(({ key, label }) => (
+          {/* Filters: medium, date and Near me only narrow What's on. */}
+          {view === 'onNow' && (
             <button
-              key={key}
-              onClick={() => setDateFilter(key)}
-              aria-pressed={dateFilter === key}
-              className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors min-h-[44px] ${
-                dateFilter === key
-                  ? 'bg-brand-600 text-white shadow-sm'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              ref={filtersBtnRef}
+              type="button"
+              onClick={() => setFiltersOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={filtersOpen}
+              aria-label={sheetCount > 0 ? `${t('map.filters')}, ${tn('map.filtersActive', sheetCount)}` : t('map.filters')}
+              className={`relative shrink-0 w-11 h-11 flex items-center justify-center rounded-xl transition-colors ${
+                sheetCount > 0 ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
-              {t(label)}
-            </button>
-          ))}
-        </div>
-
-        {/* Near me. Only on What's on: the nearby endpoint returns exhibitions,
-            and the Venues tab has no distance to sort by. */}
-        {view === 'onNow' && (
-          <div className="px-4 pb-2.5">
-            <button
-              onClick={toggleNearMe}
-              aria-pressed={nearMe}
-              disabled={nearbyLoading}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors min-h-[36px] disabled:opacity-60 ${
-                nearMe ? 'bg-brand-600 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-            >
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z" />
               </svg>
-              {t(nearbyLoading ? 'discover.locating' : nearMe ? 'discover.nearMeOn' : 'discover.nearMe')}
+              {sheetCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-white text-brand-600 ring-1 ring-brand-600 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold leading-none" aria-hidden="true">
+                  {sheetCount}
+                </span>
+              )}
             </button>
-            {nearMe && (
-              <span className="ml-2 text-xs text-gray-500">{t('discover.closestFirst')}</span>
-            )}
+          )}
+        </div>
+
+        {/* Row 3: one row of quick chips (What's on only) */}
+        {view === 'onNow' && (
+          <div role="group" aria-label={t('discover.quickFilters')} className="flex gap-2 px-4 pt-2 overflow-x-auto scrollbar-none">
+            {QUICK_DATE_CHIPS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setDateFilter((d) => toggleQuickDate(d, key))}
+                aria-pressed={dateFilter === key}
+                className={chipClass(dateFilter === key)}
+              >
+                {t(QUICK_DATE_LABEL[key])}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setShowPermanent((v) => !v)}
+              aria-pressed={showPermanent}
+              className={chipClass(showPermanent)}
+            >
+              {t('discover.permanent')}
+            </button>
           </div>
         )}
 
-        {/* Tab toggle + result count */}
-        <div className="flex items-center justify-between px-4 pb-3">
-          <div role="tablist" aria-label={t('discover.viewMode')} className="flex bg-gray-100 rounded-xl p-1 gap-1">
-            {([['onNow', 'discover.tab.onNow'], ['venues', 'discover.tab.venues']] as [ViewTab, MessageKey][]).map(([tab, label]) => (
-              <button
-                key={tab}
-                role="tab"
-                aria-selected={view === tab}
-                onClick={() => handleTabChange(tab)}
-                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all min-h-[36px] ${
-                  view === tab
-                    ? 'bg-white text-gray-900 shadow-sm'
-                    : 'text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                {t(label)}
-              </button>
-            ))}
-          </div>
-          <p className="text-xs text-gray-400 font-medium" aria-live="polite">
-            {isLoading ? (
-              <span className="animate-pulse">{t('common.loading')}</span>
-            ) : (
-              <>
-                {view === 'onNow'
-                  ? <span className="text-gray-700 font-bold">{exhibitionCountLabel(resultCount)}</span>
-                  : <><span className="text-gray-700 font-bold">{resultCount}</span> {tn('discover.venueWord', resultCount)}</>}
-                {city ? ` ${t('discover.inCity', { city: cityName(city, lang) })}` : ''}
-              </>
-            )}
-          </p>
+        {/* Result count */}
+        <p className="px-4 pt-1.5 pb-2 text-xs leading-4 text-gray-400 font-medium truncate" aria-live="polite">
+          {isLoading ? (
+            <span className="animate-pulse">{t('common.loading')}</span>
+          ) : (
+            <>
+              {view === 'onNow'
+                ? <span className="text-gray-700 font-bold">{exhibitionCountLabel(resultCount)}</span>
+                : <><span className="text-gray-700 font-bold">{resultCount}</span> {tn('discover.venueWord', resultCount)}</>}
+              {city ? ` ${t('discover.inCity', { city: cityName(city, lang) })}` : ''}
+              {view === 'onNow' && nearMe ? ` · ${t('discover.closestFirst')}` : ''}
+            </>
+          )}
+        </p>
+        </div>
         </div>
       </div>
+
+      <DiscoverFilters
+        open={filtersOpen && view === 'onNow'}
+        onClose={closeFilters}
+        artForms={artForms}
+        selectedCategory={selectedCategory}
+        onCategory={setSelectedCategory}
+        dateFilter={dateFilter}
+        onDate={setDateFilter}
+        nearMe={nearMe}
+        nearbyLoading={nearbyLoading}
+        onToggleNearMe={toggleNearMe}
+        onClear={() => {
+          setSelectedCategory(null)
+          setDateFilter('all')
+          if (nearMe) toggleNearMe()
+        }}
+        resultLabel={exhibitionCountLabel(filteredEvents.length)}
+      />
 
       {/* ── SCROLLABLE LIST ─────────────────────────────────────────── */}
       <div

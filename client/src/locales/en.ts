@@ -116,6 +116,12 @@ export const en = {
   'discover.empty.onNow.body':  'Try adjusting your filters or search term, or check back later — listings change weekly.',
   'discover.empty.venues.title': 'No venues found',
   'discover.empty.venues.body':  'No venues match your current search. Try a different city or clear your filters.',
+  'discover.quickFilters':      'Quick filters',
+  'discover.filters.when':      'When',
+  'discover.filters.nearMeHint': 'Within 5 km, closest first',
+  'discover.filters.clear':     'Clear filters',
+  'discover.filters.show':      'Show {what}',
+  'discover.filters.close':     'Close filters',
 
   // ── Map ───────────────────────────────────────────────────────────────────
   'map.title':             'Map',

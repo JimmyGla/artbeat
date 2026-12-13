@@ -1,0 +1,42 @@
+import { useCallback, useEffect, useRef, useState, RefObject } from 'react'
+import { INITIAL_HIDE_STATE, nextHideState, type HideState } from '../lib/discoverHeader'
+
+/**
+ * True while a header should be tucked away: the list in `scrollRef` is
+ * scrolling down. Scrolling back up, or reaching the top, brings it back.
+ *
+ * It never hides while `keepRef` holds keyboard focus (someone typing in the
+ * search box), and `reveal()` brings it back on demand, e.g. when a keyboard
+ * user tabs into it.
+ */
+export function useHideOnScroll(
+  scrollRef: RefObject<HTMLElement>,
+  keepRef:   RefObject<HTMLElement>,
+): { hidden: boolean; reveal: () => void } {
+  const [hidden, setHidden] = useState(false)
+  const state = useRef<HideState>(INITIAL_HIDE_STATE)
+
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const onScroll = () => {
+      const y        = el.scrollTop
+      const atBottom = y + el.clientHeight >= el.scrollHeight - 2
+      let next = nextHideState(state.current, y, atBottom)
+      if (next.hidden && keepRef.current?.contains(document.activeElement)) {
+        next = { hidden: false, anchorY: y }
+      }
+      state.current = next
+      setHidden(next.hidden)
+    }
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => el.removeEventListener('scroll', onScroll)
+  }, [scrollRef, keepRef])
+
+  const reveal = useCallback(() => {
+    state.current = { hidden: false, anchorY: scrollRef.current?.scrollTop ?? 0 }
+    setHidden(false)
+  }, [scrollRef])
+
+  return { hidden, reveal }
+}
