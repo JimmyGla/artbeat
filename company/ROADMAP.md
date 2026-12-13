@@ -150,5 +150,6 @@ the seeder.
 
 - Google Play release — only at the store trigger in `CHARTER.md`. iOS after.
 - Venue self-submission form (galleries add their own shows) — the fallback for gallery shows if R7f is a "no". Becomes the next task once R26a-c put ~145 galleries on the map and fewer than a quarter have shows.
+- **R47** Web push closing reminders (CEO asked 2026-12-13, after launch). Today the web offers "Remind me before it closes" as a calendar (.ics) event (R10), and the native apps schedule a local notification. Real web push needs VAPID keys, a push-subscription table (personal data: RLS, privacy page update, `legal-privacy` review), a nightly sender, and a permission prompt. On iOS it works only for an installed PWA. **Trigger:** first-week usage shows people use the calendar reminder (`analyst`, R13). Then `product-manager` splits it into session-sized tasks: schema and privacy, subscribe UI, sender job.
 - Custom domain — a CEO cost decision (~€10/yr); the free `*.pages.dev` URL is fine to launch.
 - Second city — not this quarter.
