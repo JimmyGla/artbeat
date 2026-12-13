@@ -327,25 +327,32 @@ const MapPage = () => {
       </div>
 
       {/* ── DATE CHIPS (R37) ────────────────────────────────────────── */}
+      {/* The outer strip lets the map be dragged around the chips; the inner
+          row takes touches itself so it can be scrolled sideways, and is only
+          as wide as its chips (or the screen, when they overflow). */}
       <div
-        role="group"
-        aria-label={t('discover.filterDate')}
-        className="absolute left-0 right-0 z-[999] flex gap-2 px-3 overflow-x-auto scrollbar-none pointer-events-none"
+        className="absolute left-0 right-0 z-[999] pointer-events-none"
         style={{ top: 'calc(3.75rem + env(safe-area-inset-top, 0px))' }}
       >
+        <div
+          role="group"
+          aria-label={t('discover.filterDate')}
+          className="pointer-events-auto w-fit max-w-full flex gap-2 px-3 overflow-x-auto overscroll-x-contain scrollbar-none"
+        >
         {DATE_CHIPS.map(({ key, label }) => (
           <button
             key={key}
             type="button"
             onClick={() => setDateChip(key)}
             aria-pressed={dateChip === key}
-            className={`pointer-events-auto shrink-0 whitespace-nowrap min-h-[44px] px-4 rounded-full shadow-md text-sm font-semibold transition-all active:scale-95 ${
+            className={`shrink-0 whitespace-nowrap min-h-[44px] px-4 rounded-full shadow-md text-sm font-semibold transition-all active:scale-95 ${
               dateChip === key ? 'bg-brand-600 text-white' : 'bg-white text-gray-700'
             }`}
           >
             {t(label)}
           </button>
         ))}
+        </div>
       </div>
 
       {/* ── FILTER PANEL ────────────────────────────────────────────── */}

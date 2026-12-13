@@ -48,3 +48,9 @@
   70%  { box-shadow: 0 0 0 14px rgba(59, 130, 246, 0);    }
   100% { box-shadow: 0 0 0 0    rgba(59, 130, 246, 0);    }
 }
+
+/* Horizontal chip rows scroll without showing a scrollbar (Discover, map). */
+@layer utilities {
+  .scrollbar-none { scrollbar-width: none }
+  .scrollbar-none::-webkit-scrollbar { display: none }
+}
