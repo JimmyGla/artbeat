@@ -13,6 +13,8 @@ import { useUserLocation } from '../hooks/useUserLocation'
 import { useCity } from '../context/CityContext'
 import { useToast } from '../context/ToastContext'
 import CitySelector from '../components/CitySelector'
+import LanguageSwitch from '../components/LanguageSwitch'
+import { useT } from '../hooks/useT'
 import { useTitle } from '../hooks/useTitle'
 import { API_BASE, connectionError } from '../lib/api'
 import { dropEnded, isWaiting, loadList, readSavedList, statusMessage, type ListStatus } from '../lib/coldStart'
@@ -92,11 +94,9 @@ const MapPage = () => {
   const navigate   = useNavigate()
   const { citySlug, city } = useCity()
   const { showToast }      = useToast()
+  const { t, tn, lang }    = useT()
 
-  useTitle(
-    city ? `Map — ${city.name}` : 'Map',
-    'Explore exhibitions and performances on an interactive map.',
-  )
+  useTitle(city ? t('map.titleIn', { city: city.name }) : t('map.title'))
 
   // ── Local map view state ───────────────────────────────────────────────
   const [mapCenter, setMapCenter] = useState<[number, number]>([45.4654, 9.1859])
@@ -147,10 +147,10 @@ const MapPage = () => {
         setListStatus(status)
         // A saved copy may predate some closings; don't pin shows that ended.
         if (data) setEvents(status === 'fresh' ? data : dropEnded(data))
-        if (status === 'failed') showToast(connectionError('map data'), 'error')
+        if (status === 'failed') showToast(connectionError(t('error.what.mapData')), 'error')
       },
     )
-  }, [citySlug, showToast])
+  }, [citySlug, showToast])  // eslint-disable-line react-hooks/exhaustive-deps -- a language switch must not reload the map
 
   // ── Fetch categories ──────────────────────────────────────────────────
   // Only the filter panel needs these, so a failure doesn't hide the map.
@@ -200,15 +200,14 @@ const MapPage = () => {
     const at = await locate()
     if (!at) {
       showToast(
-        locStatus === 'denied' ? 'Location is off for ArtBeat. Enable it in Settings.'
-                               : 'Could not get your location',
+        t(locStatus === 'denied' ? 'location.denied' : 'location.failed'),
         'error',
       )
       return
     }
     const coords: [number, number] = [at.lat, at.lng]
     setUserLocation(coords); setMapCenter(coords); setMapZoom(16)
-  }, [locate, locStatus, showToast])
+  }, [locate, locStatus, showToast, t])
 
   const toggleCategory = useCallback((slug: string) => {
     setSelectedCategories((prev) => prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug])
@@ -284,11 +283,16 @@ const MapPage = () => {
         </div>
         <div className="flex-1" />
 
+        {/* Language: the map is the first screen a visitor sees. */}
+        <div className="pointer-events-auto">
+          <LanguageSwitch variant="pill" />
+        </div>
+
         {/* Filter button */}
         <button
           onClick={() => setFilterOpen((o) => !o)}
           aria-expanded={filterOpen}
-          aria-label="Toggle filters"
+          aria-label={t('map.toggleFilters')}
           className={`pointer-events-auto flex items-center gap-1.5 rounded-full pl-3 pr-4 py-2 shadow-md text-sm font-semibold transition-all active:scale-95 min-h-[44px] ${
             filterOpen || activeFilterCount > 0
               ? 'bg-brand-600 text-white'
@@ -298,9 +302,9 @@ const MapPage = () => {
           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z" />
           </svg>
-          Filters
+          {t('map.filters')}
           {activeFilterCount > 0 && (
-            <span className="bg-white text-brand-600 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold leading-none" aria-label={`${activeFilterCount} filters active`}>
+            <span className="bg-white text-brand-600 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold leading-none" aria-label={tn('map.filtersActive', activeFilterCount)}>
               {activeFilterCount}
             </span>
           )}
@@ -318,12 +322,12 @@ const MapPage = () => {
           pointerEvents:  filterOpen ? 'auto' : 'none',
         }}
         role="region"
-        aria-label="Filters"
+        aria-label={t('map.filters')}
         aria-hidden={!filterOpen}
       >
         <div className="bg-white rounded-2xl shadow-xl p-4">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2.5">Medium</p>
-          <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label="Medium filters">
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2.5">{t('map.medium')}</p>
+          <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label={t('map.mediumFilters')}>
             {artForms.map((cat) => {
               const active = selectedCategories.includes(cat.slug)
               return (
@@ -345,7 +349,7 @@ const MapPage = () => {
           </div>
 
           <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-            <span className="text-sm font-medium text-gray-700" id="free-toggle-label">Free entry only</span>
+            <span className="text-sm font-medium text-gray-700" id="free-toggle-label">{t('map.freeOnly')}</span>
             <button
               onClick={() => setFreeOnly((f) => !f)}
               role="switch"
@@ -362,7 +366,7 @@ const MapPage = () => {
       {/* ── LOCATE ME ───────────────────────────────────────────────── */}
       <button
         onClick={handleLocateMe}
-        aria-label="Centre map on my location"
+        aria-label={t('map.locateMe')}
         className="absolute right-4 z-[1000] w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 active:scale-95 transition-all"
         style={{ bottom: 'calc(1.25rem + env(safe-area-inset-bottom, 0px))' }}
       >
@@ -388,7 +392,7 @@ const MapPage = () => {
         <div
           className="absolute inset-0 z-[500] flex flex-col items-center justify-center gap-3 bg-white/50 backdrop-blur-sm px-8"
           role="status"
-          aria-label={listNote ?? 'Loading map data'}
+          aria-label={listNote || t('map.loading')}
         >
           <div className="w-9 h-9 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
           {listNote && (
@@ -416,7 +420,7 @@ const MapPage = () => {
       {!loading && venueGroups.length === 0 && (
         <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-[1000] pointer-events-none" role="status">
           <div className="bg-white rounded-2xl shadow-lg px-5 py-3 text-sm text-gray-500 whitespace-nowrap">
-            No events found in this area
+            {t('map.empty')}
           </div>
         </div>
       )}
@@ -437,7 +441,7 @@ const MapPage = () => {
         }}
         role={selectedGroup ? 'dialog' : undefined}
         aria-modal={selectedGroup ? true : undefined}
-        aria-label={selectedGroup ? `Exhibition at ${selectedGroup.venueName}` : undefined}
+        aria-label={selectedGroup ? t('map.sheetLabel', { venue: selectedGroup.venueName }) : undefined}
       >
         {selectedGroup && (
           <>
@@ -447,7 +451,7 @@ const MapPage = () => {
               onTouchStart={handleSheetTouchStart}
               onTouchMove={handleSheetTouchMove}
               onTouchEnd={handleSheetTouchEnd}
-              aria-label="Drag to dismiss"
+              aria-label={t('map.dragToDismiss')}
             >
               <div className="w-10 h-1 rounded-full bg-gray-200" />
             </div>
@@ -481,7 +485,7 @@ const MapPage = () => {
                   color:           accentColor(selectedGroup.nextExhibition.artForms),
                 }}
               >
-                {selectedGroup.nextExhibition.artForms[0]?.name ?? formatLabel(selectedGroup.nextExhibition.format)}
+                {selectedGroup.nextExhibition.artForms[0]?.name ?? formatLabel(selectedGroup.nextExhibition.format, lang)}
               </span>
 
               <h3 className="text-lg font-bold text-gray-900 leading-snug mb-2">
@@ -498,7 +502,7 @@ const MapPage = () => {
                   run:      selectedGroup.nextExhibition.run,
                   startsOn: selectedGroup.nextExhibition.startsOn,
                   endsOn:   selectedGroup.nextExhibition.endsOn,
-                })}
+                }, lang)}
               </div>
 
               <div className="flex items-center gap-2 text-sm text-gray-500 mb-5">
@@ -509,7 +513,7 @@ const MapPage = () => {
                 <span className="truncate">{selectedGroup.venueName}</span>
                 {selectedGroup.exhibitionCount > 1 && (
                   <span className="shrink-0 text-xs bg-gray-100 px-1.5 py-0.5 rounded-full text-gray-600">
-                    +{selectedGroup.exhibitionCount - 1} more
+                    {t('map.more', { n: selectedGroup.exhibitionCount - 1 })}
                   </span>
                 )}
               </div>
@@ -521,18 +525,18 @@ const MapPage = () => {
                     : selectedGroup.nextExhibition.admission === 'UNKNOWN' ? 'text-gray-400'
                     : 'text-gray-800'
                   }`}>
-                    {admissionLabel(selectedGroup.nextExhibition.admission, selectedGroup.nextExhibition.priceCents)}
+                    {admissionLabel(selectedGroup.nextExhibition.admission, selectedGroup.nextExhibition.priceCents, lang)}
                   </span>
                 </div>
                 <button
                   onClick={() => navigate(`/exhibition/${selectedGroup.nextExhibition.id}`)}
                   className="flex-1 py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-sm transition-colors active:scale-[0.98]"
                 >
-                  View details
+                  {t('map.viewDetails')}
                 </button>
                 <button
                   onClick={closeSheet}
-                  aria-label="Close details"
+                  aria-label={t('map.closeDetails')}
                   className="shrink-0 w-11 h-11 flex items-center justify-center rounded-xl bg-gray-100 hover:bg-gray-200 transition-colors"
                 >
                   <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">

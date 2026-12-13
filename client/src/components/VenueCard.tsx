@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import SaveButton from './SaveButton'
 import { venueKindLabel } from '../lib/format'
+import { useT } from '../hooks/useT'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -41,6 +42,7 @@ interface Props {
 
 export default function VenueCard({ venue }: Props) {
   const navigate = useNavigate()
+  const { t, lang } = useT()
   const color    = VENUE_KIND_COLOR[venue.kind] ?? '#6B7280'
 
   return (
@@ -74,7 +76,7 @@ export default function VenueCard({ venue }: Props) {
           className="inline-block text-xs font-semibold px-2 py-0.5 rounded-full mb-1.5"
           style={{ backgroundColor: color + '1A', color }}
         >
-          {VENUE_KIND_ICON[venue.kind]} {venueKindLabel(venue.kind)}
+          {VENUE_KIND_ICON[venue.kind]} {venueKindLabel(venue.kind, lang)}
         </span>
 
         {/* Name — scraped venues can arrive with an empty name; render a
@@ -82,7 +84,7 @@ export default function VenueCard({ venue }: Props) {
         <h3 className="text-sm font-bold leading-snug line-clamp-1 mb-1">
           {venue.name?.trim()
             ? <span className="text-gray-900">{venue.name}</span>
-            : <span className="text-gray-400 italic font-medium">Unnamed venue</span>}
+            : <span className="text-gray-400 italic font-medium">{t('card.unnamedVenue')}</span>}
         </h3>
 
         {/* Address */}
@@ -94,10 +96,10 @@ export default function VenueCard({ venue }: Props) {
             <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
               <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
-            {venue.upcomingEventCount} on now
+            {t('card.onNow', { n: venue.upcomingEventCount })}
           </span>
         ) : (
-          <span className="text-xs text-gray-400">Nothing on right now</span>
+          <span className="text-xs text-gray-400">{t('card.nothingOn')}</span>
         )}
       </div>
 

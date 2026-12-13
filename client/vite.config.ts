@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
 import { readFileSync } from 'node:fs'
 
@@ -53,6 +54,11 @@ export default defineConfig({
       },
     }),
   ],
+  test: {
+    // Pins the UI language to English for every test file (R14), whatever
+    // the machine's locale: existing tests assert English text.
+    setupFiles: ['./src/test/setup.ts'],
+  },
   server: {
     port: 5173,
     proxy: {

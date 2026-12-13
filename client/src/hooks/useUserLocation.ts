@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react'
 import { Geolocation } from '@capacitor/geolocation'
+import { formatNumber, getLang, type Lang } from '../lib/i18n'
 
 /**
  * The user's position, asked for explicitly.
@@ -84,9 +85,11 @@ export function useUserLocation(): UserLocation {
   return { coords, status, locate, clear }
 }
 
-/** "450 m" / "1.2 km" — metres below a kilometre, one decimal above. */
-export function distanceLabel(metres: number): string {
+/** "450 m" / "1.2 km" ("1,2 km" in Italian) — metres below a kilometre, one decimal above. */
+export function distanceLabel(metres: number, lang: Lang = getLang()): string {
   if (!Number.isFinite(metres) || metres < 0) return ''
   if (metres < 1000) return `${Math.round(metres / 10) * 10} m`
-  return `${(metres / 1000).toFixed(metres < 10_000 ? 1 : 0)} km`
+  const digits = metres < 10_000 ? 1 : 0
+  const km = formatNumber(lang, metres / 1000, { minimumFractionDigits: digits, maximumFractionDigits: digits })
+  return `${km} km`
 }

@@ -5,30 +5,32 @@ import { hasOptedOut, setOptedOut } from '../lib/telemetry'
 import {
   PRIVACY_CONTACT,
   PRIVACY_LAST_UPDATED,
-  RENDER_REGION,
-  SUPABASE_REGION,
   TO_BE_CONFIRMED,
+  privacyRegions,
 } from '../lib/privacy'
-import { privacyEn, type PrivacyBlock } from './privacyContent'
+import { privacyCopy, type PrivacyBlock } from './privacyContent'
+import { useT } from '../hooks/useT'
+import type { Lang } from '../lib/i18n'
 
 /** Replace `{name}` placeholders; anything the CEO has not supplied stays visibly unconfirmed. */
-function fill(text: string): string {
+function fill(text: string, lang: Lang): string {
+  const regions = privacyRegions(lang)
   return text
     .replace(/\{controller\}/g,     PRIVACY_CONTACT.controller ?? TO_BE_CONFIRMED)
     .replace(/\{email\}/g,          PRIVACY_CONTACT.email      ?? TO_BE_CONFIRMED)
-    .replace(/\{supabaseRegion\}/g, SUPABASE_REGION            ?? TO_BE_CONFIRMED)
-    .replace(/\{renderRegion\}/g,   RENDER_REGION)
+    .replace(/\{supabaseRegion\}/g, regions.supabase           ?? TO_BE_CONFIRMED)
+    .replace(/\{renderRegion\}/g,   regions.render)
 }
 
-function Block({ block }: { block: PrivacyBlock }) {
+function Block({ block, lang }: { block: PrivacyBlock; lang: Lang }) {
   switch (block.kind) {
     case 'p':
-      return <p className="text-sm text-gray-700 leading-relaxed mb-3">{fill(block.text)}</p>
+      return <p className="text-sm text-gray-700 leading-relaxed mb-3">{fill(block.text, lang)}</p>
     case 'list':
       return (
         <ul className="list-disc pl-5 mb-3 space-y-1.5">
           {block.items.map((item) => (
-            <li key={item} className="text-sm text-gray-700 leading-relaxed">{fill(item)}</li>
+            <li key={item} className="text-sm text-gray-700 leading-relaxed">{fill(item, lang)}</li>
           ))}
         </ul>
       )
@@ -38,7 +40,7 @@ function Block({ block }: { block: PrivacyBlock }) {
           {block.rows.map(([term, detail]) => (
             <div key={term} className="px-3 py-2.5">
               <dt className="text-xs font-semibold text-gray-900 break-all">{term}</dt>
-              <dd className="text-sm text-gray-600 leading-relaxed mt-0.5">{fill(detail)}</dd>
+              <dd className="text-sm text-gray-600 leading-relaxed mt-0.5">{fill(detail, lang)}</dd>
             </div>
           ))}
         </dl>
@@ -68,7 +70,8 @@ function Block({ block }: { block: PrivacyBlock }) {
  * "you can object" has to offer a way to do it to everyone who can read it.
  */
 export default function PrivacyPage() {
-  const copy     = privacyEn
+  const { lang } = useT()
+  const copy     = privacyCopy(lang)
   const navigate = useNavigate()
   const location = useLocation()
   useTitle(copy.title)
@@ -130,7 +133,7 @@ export default function PrivacyPage() {
         {copy.sections.map((section) => (
           <section key={section.id} id={section.id} className="mb-6">
             <h2 className="text-base font-bold text-gray-900 mb-2">{section.heading}</h2>
-            {section.blocks.map((block, i) => <Block key={i} block={block} />)}
+            {section.blocks.map((block, i) => <Block key={i} block={block} lang={lang} />)}
           </section>
         ))}
       </div>

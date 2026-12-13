@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core'
 import { daysUntilClose } from './format'
+import { t } from './i18n'
 
 /**
  * "Add to calendar" for a closing show: the web's stand-in for closing
@@ -68,7 +69,7 @@ export function buildIcs(input: CalendarInput, now: Date = new Date()): string |
   const next = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate() + 1))
   const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
   const where = [input.venueName, input.address].filter(Boolean).join(', ')
-  const summary = `Last day: ${input.title}`
+  const summary = t('calendar.summary', { title: input.title })
 
   const lines = [
     'BEGIN:VCALENDAR',
@@ -83,7 +84,7 @@ export function buildIcs(input: CalendarInput, now: Date = new Date()): string |
     `DTEND;VALUE=DATE:${ymd(next)}`,
     `SUMMARY:${esc(summary)}`,
     ...(where ? [`LOCATION:${esc(where)}`] : []),
-    `DESCRIPTION:${esc(`Closes today. Details: ${input.url}`)}`,
+    `DESCRIPTION:${esc(t('calendar.description', { url: input.url }))}`,
     `URL:${input.url}`,
     'TRANSP:TRANSPARENT',
     'BEGIN:VALARM',

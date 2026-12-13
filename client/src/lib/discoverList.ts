@@ -1,4 +1,5 @@
 import type { RunKind } from './format'
+import { tn } from './i18n'
 
 /**
  * What Discover's "What's on" list shows (R34).
@@ -38,7 +39,7 @@ export function whatsOnList<T extends RunItem>(items: T[], showPermanent: boolea
   return items.filter((e) => e.run !== 'PERMANENT').sort(compareTemporary)
 }
 
-/** "68 exhibitions", "1 exhibition". */
+/** "68 exhibitions", "1 exhibition" — "68 mostre" in Italian. */
 export function exhibitionCountLabel(n: number): string {
-  return `${n} ${n === 1 ? 'exhibition' : 'exhibitions'}`
+  return tn('discover.exhibitionCount', n)
 }

@@ -11,6 +11,7 @@ import { useAuth } from './AuthContext'
 import { API_BASE } from '../lib/api'
 import { syncReminders, cancelReminder, type ReminderInput } from '../lib/reminders'
 import { track } from '../lib/telemetry'
+import { t } from '../lib/i18n'
 
 /**
  * Saving, in two verbs.
@@ -140,7 +141,7 @@ export function SavedProvider({ children }: { children: ReactNode }) {
     (target: SaveTarget, onUnauthenticated?: () => void): boolean => {
       if (!user) {
         if (onUnauthenticated) onUnauthenticated()
-        else showToast(verbFor(target) === 'heart' ? 'Sign in to save places' : 'Sign in to save exhibitions')
+        else showToast(t(verbFor(target) === 'heart' ? 'save.signInPlaces' : 'save.signInExhibitions'))
         return false
       }
 

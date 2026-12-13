@@ -7,6 +7,8 @@
  * are the only place that vocabulary gets turned into words.
  */
 
+import { getLang, translate, localeOf, formatNumber, type Lang, type MessageKey } from './i18n'
+
 export type Admission = 'FREE' | 'PAID' | 'UNKNOWN'
 export type RunKind   = 'PERMANENT' | 'TEMPORARY'
 
@@ -22,15 +24,23 @@ export interface EventDates {
  * `UNKNOWN` deliberately does not say "Free" — that was the bug. It says the
  * price is not listed, which is true and lets the user decide to check.
  */
-export function admissionLabel(admission: Admission, priceCents: number | null): string {
-  if (admission === 'FREE') return 'Free'
+export function admissionLabel(
+  admission: Admission,
+  priceCents: number | null,
+  lang: Lang = getLang(),
+): string {
+  if (admission === 'FREE') return translate(lang, 'format.free')
   if (admission === 'PAID' && priceCents != null) {
     const euros = priceCents / 100
     // Whole euros are the common case; only show cents when they exist.
-    return `€${Number.isInteger(euros) ? euros : euros.toFixed(2)}`
+    // "€12" in English, "12 €" in Italian.
+    const digits = Number.isInteger(euros) ? 0 : 2
+    return formatNumber(lang, euros, {
+      style: 'currency', currency: 'EUR', minimumFractionDigits: digits, maximumFractionDigits: digits,
+    })
   }
-  if (admission === 'PAID') return 'Ticketed'
-  return 'Price not listed'
+  if (admission === 'PAID') return translate(lang, 'format.ticketed')
+  return translate(lang, 'format.priceNotListed')
 }
 
 /**
@@ -39,10 +49,10 @@ export function admissionLabel(admission: Admission, priceCents: number | null):
  * price, and calling a paid show free sends people to a till they didn't
  * expect.
  */
-export function noTicketLinkNote(admission: Admission): string {
-  if (admission === 'FREE') return 'Free entry — just show up'
-  if (admission === 'PAID') return 'Paid entry — check with the venue'
-  return 'Entry not listed — check with the venue'
+export function noTicketLinkNote(admission: Admission, lang: Lang = getLang()): string {
+  if (admission === 'FREE') return translate(lang, 'format.noLink.free')
+  if (admission === 'PAID') return translate(lang, 'format.noLink.paid')
+  return translate(lang, 'format.noLink.unknown')
 }
 
 /** True when the admission line is a statement of ignorance, not a price. */
@@ -50,11 +60,11 @@ export function admissionIsUnknown(admission: Admission): boolean {
   return admission === 'UNKNOWN'
 }
 
-const fmtDay = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const fmtDay = (iso: string, lang: Lang) =>
+  new Date(iso).toLocaleDateString(localeOf(lang), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 
-const fmtDayShort = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const fmtDayShort = (iso: string, lang: Lang) =>
+  new Date(iso).toLocaleDateString(localeOf(lang), { day: 'numeric', month: 'short', timeZone: 'UTC' })
 
 /**
  * The date line for an event.
@@ -62,14 +72,14 @@ const fmtDayShort = (iso: string) =>
  * Dates are stored as calendar days, so they are formatted in UTC — reading
  * them in local time is what shifted them by a day.
  */
-export function dateLabel({ run, startsOn, endsOn }: EventDates): string {
-  if (run === 'PERMANENT') return 'Permanent collection'
+export function dateLabel({ run, startsOn, endsOn }: EventDates, lang: Lang = getLang()): string {
+  if (run === 'PERMANENT') return translate(lang, 'format.permanentCollection')
   // Some venues list a show that is already on by its closing date alone.
-  if (!startsOn) return endsOn ? `Until ${fmtDay(endsOn)}` : ''
-  if (!endsOn) return fmtDay(startsOn)
+  if (!startsOn) return endsOn ? translate(lang, 'format.until', { date: fmtDay(endsOn, lang) }) : ''
+  if (!endsOn) return fmtDay(startsOn, lang)
 
   const sameYear = new Date(startsOn).getUTCFullYear() === new Date(endsOn).getUTCFullYear()
-  return `${sameYear ? fmtDayShort(startsOn) : fmtDay(startsOn)} – ${fmtDay(endsOn)}`
+  return `${sameYear ? fmtDayShort(startsOn, lang) : fmtDay(startsOn, lang)} – ${fmtDay(endsOn, lang)}`
 }
 
 /** Whole days from today until closing. Negative once it has ended. */
@@ -84,13 +94,17 @@ export function daysUntilClose(endsOn: string | null, now: Date = new Date()): n
  * Urgency copy for the "To see" list — the reason a bookmark is worth having.
  * Returns null when there is nothing pressing to say.
  */
-export function closingLabel(endsOn: string | null, now: Date = new Date()): string | null {
+export function closingLabel(
+  endsOn: string | null,
+  now: Date = new Date(),
+  lang: Lang = getLang(),
+): string | null {
   const days = daysUntilClose(endsOn, now)
   if (days === null) return null
-  if (days < 0)  return 'Closed'
-  if (days === 0) return 'Last day'
-  if (days === 1) return 'Closes tomorrow'
-  if (days <= 30) return `Closes in ${days} days`
+  if (days < 0)  return translate(lang, 'format.closed')
+  if (days === 0) return translate(lang, 'format.lastDay')
+  if (days === 1) return translate(lang, 'format.closesTomorrow')
+  if (days <= 30) return translate(lang, 'format.closesInDays', { n: days })
   return null
 }
 
@@ -100,33 +114,21 @@ export function isClosingSoon(endsOn: string | null, now: Date = new Date()): bo
   return days !== null && days >= 0 && days <= 14
 }
 
-const VENUE_KIND_LABEL: Record<string, string> = {
-  MUSEUM:            'Museum',
-  GALLERY:           'Gallery',
-  HOUSE_MUSEUM:      'House museum',
-  ARTIST_RESIDENCY:  'Artist residency',
-  CHURCH:            'Church',
-  HISTORIC_BUILDING: 'Historic building',
-  FOUNDATION:        'Foundation',
-  THEATER:           'Theatre',
-  OTHER:             'Venue',
+const VENUE_KINDS = [
+  'MUSEUM', 'GALLERY', 'HOUSE_MUSEUM', 'ARTIST_RESIDENCY', 'CHURCH',
+  'HISTORIC_BUILDING', 'FOUNDATION', 'THEATER', 'OTHER',
+] as const
+
+export function venueKindLabel(kind: string, lang: Lang = getLang()): string {
+  const known = (VENUE_KINDS as readonly string[]).includes(kind) ? kind : 'OTHER'
+  return translate(lang, `venueKind.${known}` as MessageKey)
 }
 
-export function venueKindLabel(kind: string): string {
-  return VENUE_KIND_LABEL[kind] ?? 'Venue'
-}
+const EVENT_FORMATS = ['EXHIBITION', 'OPENING', 'PERFORMANCE', 'WORKSHOP', 'TALK', 'SCREENING'] as const
 
-const FORMAT_LABEL: Record<string, string> = {
-  EXHIBITION:  'Exhibition',
-  OPENING:     'Opening',
-  PERFORMANCE: 'Performance',
-  WORKSHOP:    'Workshop',
-  TALK:        'Talk',
-  SCREENING:   'Screening',
-}
-
-export function formatLabel(format: string): string {
-  return FORMAT_LABEL[format] ?? 'Event'
+export function formatLabel(format: string, lang: Lang = getLang()): string {
+  const key = (EVENT_FORMATS as readonly string[]).includes(format) ? format : 'other'
+  return translate(lang, `eventFormat.${key}` as MessageKey)
 }
 
 /**

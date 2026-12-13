@@ -5,6 +5,8 @@ import StatusBarScrim from '../components/StatusBarScrim'
 import SaveButton from '../components/SaveButton'
 import { venueKindLabel } from '../lib/format'
 import { API_BASE } from '../lib/api'
+import { useT } from '../hooks/useT'
+import { localeOf, type Lang } from '../lib/i18n'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -34,7 +36,16 @@ interface VenueHours {
   checkedAt: string | null
 }
 
-const DAY_LABEL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+/**
+ * Weekday name, 0 = Sunday, in the UI language ("Monday", "lunedì").
+ * 2023-01-01 was a Sunday; formatted in UTC so the day never shifts.
+ */
+function dayName(weekday: number, lang: Lang): string {
+  return new Date(Date.UTC(2023, 0, 1 + weekday))
+    .toLocaleDateString(localeOf(lang), { weekday: 'long', timeZone: 'UTC' })
+}
+
+const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** 1170 → "19:30". Mirrors the server's formatClock. */
 function clock(minutes: number): string {
@@ -50,6 +61,7 @@ function clock(minutes: number): string {
  */
 function OpeningHours({ hours }: { hours: VenueHours }) {
   const [expanded, setExpanded] = useState(false)
+  const { t, lang } = useT()
 
   // Bound to a local so the discriminated union narrows; reading
   // `hours.state.closesAt` through the property chain does not narrow.
@@ -61,13 +73,13 @@ function OpeningHours({ hours }: { hours: VenueHours }) {
 
   let summary: string
   if (state.status === 'open') {
-    summary = `Open until ${clock(state.closesAt)}`
+    summary = t('venue.openUntil', { time: clock(state.closesAt) })
   } else if (state.opensAt === null) {
-    summary = 'Closed'
+    summary = t('venue.closed')
   } else if (state.opensWeekday === today) {
-    summary = `Closed · opens ${clock(state.opensAt)}`
+    summary = t('venue.closedOpensToday', { time: clock(state.opensAt) })
   } else {
-    summary = `Closed · opens ${DAY_LABEL[state.opensWeekday ?? 0]} ${clock(state.opensAt)}`
+    summary = t('venue.closedOpensDay', { day: dayName(state.opensWeekday ?? 0, lang), time: clock(state.opensAt) })
   }
 
   return (
@@ -97,11 +109,11 @@ function OpeningHours({ hours }: { hours: VenueHours }) {
           {hours.week.map((d) => (
             <div key={d.weekday} className="flex justify-between text-xs max-w-[16rem]">
               <span className={d.weekday === today ? 'font-semibold text-gray-900' : 'text-gray-500'}>
-                {DAY_LABEL[d.weekday]}
+                {capitalise(dayName(d.weekday, lang))}
               </span>
               {/* tabular-nums so the times line up in a column */}
               <span className={`tabular-nums ${d.ranges.length ? 'text-gray-700' : 'text-gray-400'}`}>
-                {d.ranges.length ? d.ranges.join(', ') : 'Closed'}
+                {d.ranges.length ? d.ranges.join(', ') : t('venue.closed')}
               </span>
             </div>
           ))}
@@ -114,7 +126,7 @@ function OpeningHours({ hours }: { hours: VenueHours }) {
               rel="noopener noreferrer"
               className="text-xs text-brand-600 mt-1"
             >
-              Check on the venue's site
+              {t('venue.checkSite')}
             </a>
           )}
         </div>
@@ -150,6 +162,7 @@ export default function VenueDetailPage() {
   const [venue, setVenue]     = useState<VenueDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [error,   setError]   = useState(false)
+  const { t, lang } = useT()
 
   useEffect(() => {
     if (!id) return
@@ -183,13 +196,13 @@ export default function VenueDetailPage() {
     return (
       <div className="flex flex-col items-center justify-center h-[calc(100dvh-4rem)] bg-gray-50 px-8 text-center">
         <span className="text-5xl mb-4">🏛</span>
-        <p className="font-bold text-gray-700 mb-1">Venue not found</p>
-        <p className="text-sm text-gray-400 mb-6">This venue may have been removed or the link is incorrect.</p>
+        <p className="font-bold text-gray-700 mb-1">{t('venue.notFound')}</p>
+        <p className="text-sm text-gray-400 mb-6">{t('venue.notFoundBody')}</p>
         <button
           onClick={() => navigate(-1)}
           className="px-5 py-2.5 bg-gray-900 text-white text-sm font-semibold rounded-xl"
         >
-          Go back
+          {t('common.goBack')}
         </button>
       </div>
     )
@@ -197,7 +210,7 @@ export default function VenueDetailPage() {
 
   const color = VENUE_KIND_COLOR[venue.kind] ?? '#6B7280'
   const icon  = VENUE_KIND_ICON[venue.kind]  ?? '📍'
-  const label = venueKindLabel(venue.kind)
+  const label = venueKindLabel(venue.kind, lang)
 
   // No date filter: the API already excludes finished runs, and filtering on
   // start date would drop the permanent collection — which is exactly the
@@ -215,7 +228,7 @@ export default function VenueDetailPage() {
         <button
           onClick={() => navigate(-1)}
           className="absolute top-[calc(0.75rem+env(safe-area-inset-top,0px))] left-3 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-black/40 backdrop-blur-sm text-white"
-          aria-label="Go back"
+          aria-label={t('common.goBack')}
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -280,7 +293,7 @@ export default function VenueDetailPage() {
       {/* ── What's on ─────────────────────────────────────────────── */}
       <div className="flex-1 px-4 pt-5 pb-8">
         <h2 className="text-base font-bold text-gray-900 mb-3">
-          What's on
+          {t('venue.whatsOn')}
           {onNow.length > 0 && (
             <span className="ml-2 text-xs font-semibold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">
               {onNow.length}
@@ -291,7 +304,7 @@ export default function VenueDetailPage() {
         {onNow.length === 0 ? (
           <div className="flex flex-col items-center py-12 text-center">
             <span className="text-4xl mb-3 opacity-50">📅</span>
-            <p className="text-sm text-gray-400">Nothing on at this venue right now.</p>
+            <p className="text-sm text-gray-400">{t('venue.nothingOn')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3">

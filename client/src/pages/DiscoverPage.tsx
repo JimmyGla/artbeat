@@ -14,19 +14,31 @@ import { API_BASE, connectionError }  from '../lib/api'
 import { useUserLocation } from '../hooks/useUserLocation'
 import { track } from '../lib/telemetry'
 import { whatsOnList, exhibitionCountLabel } from '../lib/discoverList'
+import { onThisWeekend, closingSoon } from '../lib/dateRanges'
+import { useT } from '../hooks/useT'
+import type { MessageKey } from '../lib/i18n'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface ArtFormData { id: string; name: string; slug: string; color: string }
-type DateFilter = 'today' | 'week' | 'month' | 'all'
+type DateFilter = 'today' | 'weekend' | 'closing' | 'week' | 'month' | 'all'
 type ViewTab    = 'onNow' | 'venues'
 
-const DATE_FILTERS: { key: DateFilter; label: string }[] = [
-  { key: 'today', label: 'Today'      },
-  { key: 'week',  label: 'This week'  },
-  { key: 'month', label: 'This month' },
-  { key: 'all',   label: 'All'        },
+const DATE_FILTERS: { key: DateFilter; label: MessageKey }[] = [
+  { key: 'today',   label: 'discover.date.today'   },
+  { key: 'weekend', label: 'discover.date.weekend' },
+  { key: 'closing', label: 'discover.date.closing' },
+  { key: 'week',    label: 'discover.date.week'    },
+  { key: 'month',   label: 'discover.date.month'   },
+  { key: 'all',     label: 'discover.date.all'     },
 ]
+
+/**
+ * "This weekend" and "Closing soon" (R12) are applied here, on the full list,
+ * by lib/dateRanges.ts — the same module the map's chips use — so they fetch
+ * what "All" fetches. The other chips still narrow on the server.
+ */
+const isClientDateFilter = (f: DateFilter) => f === 'weekend' || f === 'closing'
 
 const API = API_BASE
 
@@ -93,6 +105,7 @@ function PullIndicator({ distance, refreshing }: { distance: number; refreshing:
 // ─── Empty state ──────────────────────────────────────────────────────────────
 
 function EmptyState({ view }: { view: ViewTab }) {
+  const { t } = useT()
   return (
     <div className="flex flex-col items-center justify-center py-20 px-8 text-center">
       <svg viewBox="0 0 120 100" className="w-36 h-28 mb-5 opacity-50" fill="none" aria-hidden="true">
@@ -105,12 +118,10 @@ function EmptyState({ view }: { view: ViewTab }) {
         <circle cx="90" cy="70" r="1.5" fill="#D1D5DB" />
       </svg>
       <p className="font-bold text-gray-700 text-base mb-1">
-        {view === 'onNow' ? 'Nothing on right now' : 'No venues found'}
+        {t(view === 'onNow' ? 'discover.empty.onNow.title' : 'discover.empty.venues.title')}
       </p>
       <p className="text-sm text-gray-400 max-w-xs">
-        {view === 'onNow'
-          ? 'Try adjusting your filters or search term, or check back later — listings change weekly.'
-          : 'No venues match your current search. Try a different city or clear your filters.'}
+        {t(view === 'onNow' ? 'discover.empty.onNow.body' : 'discover.empty.venues.body')}
       </p>
     </div>
   )
@@ -188,13 +199,9 @@ export default function DiscoverPage() {
   const { city, citySlug } = useCity()
   const { showToast }      = useToast()
   const [searchParams]     = useSearchParams()
+  const { t, tn }          = useT()
 
-  useTitle(
-    city ? `Discover in ${city.name}` : 'Discover',
-    city
-      ? `Exhibitions, performances and talks happening in ${city.name}.`
-      : 'Exhibitions and performances near you.',
-  )
+  useTitle(city ? t('discover.titleIn', { city: city.name }) : t('discover.title'))
 
   // ── Filter state ──────────────────────────────────────────────────────────
   const [search,           setSearch]           = useState('')
@@ -250,14 +257,15 @@ export default function DiscoverPage() {
     fetch(`${API}/api/art-forms`)
       .then((r) => r.json())
       .then((data: ArtFormData[]) => setArtForms(data))
-      .catch(() => showToast('Failed to load categories', 'error'))
+      .catch(() => showToast(t('error.categories'), 'error'))
   }, [])  // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Fetch / cache events ──────────────────────────────────────────────────
   const fetchEvents = useCallback(
     async (bustCache = false) => {
       if (!citySlug) return
-      const cacheKey = buildEventsCacheKey(citySlug, selectedCategory, dateFilter)
+      const serverFilter: DateFilter = isClientDateFilter(dateFilter) ? 'all' : dateFilter
+      const cacheKey = buildEventsCacheKey(citySlug, selectedCategory, serverFilter)
 
       if (!bustCache) {
         const cached = eventsCache.get(cacheKey)
@@ -270,7 +278,7 @@ export default function DiscoverPage() {
       try {
         const params = new URLSearchParams()
         if (selectedCategory) params.set('artForm', selectedCategory)
-        const { dateFrom, dateTo } = getDateRange(dateFilter)
+        const { dateFrom, dateTo } = getDateRange(serverFilter)
         if (dateFrom) params.set('dateFrom', dateFrom)
         if (dateTo)   params.set('dateTo',   dateTo)
 
@@ -285,11 +293,12 @@ export default function DiscoverPage() {
         setEvents(data)
         listRef.current?.scrollTo({ top: 0 })
       } catch {
-        showToast(connectionError("what's on"), 'error')
+        showToast(connectionError(t('error.what.whatsOn')), 'error')
       } finally {
         setEventsLoading(false)
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- t only words the toast; a language switch must not refetch
     [citySlug, selectedCategory, dateFilter, showToast],
   )
 
@@ -313,9 +322,9 @@ export default function DiscoverPage() {
         setVenues(data)
         setVenuesFetched(true)
       })
-      .catch(() => showToast(connectionError('venues'), 'error'))
+      .catch(() => showToast(connectionError(t('error.what.venues')), 'error'))
       .finally(() => setVenuesLoading(false))
-  }, [view, venuesFetched, citySlug, showToast])
+  }, [view, venuesFetched, citySlug, showToast])  // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { setVenuesFetched(false) }, [citySlug])
 
@@ -361,9 +370,7 @@ export default function DiscoverPage() {
         // Distinguish refusal from failure: the fix differs, and "try again"
         // is useless advice for a denied permission.
         showToast(
-          locStatus === 'denied'
-            ? 'Location is off for ArtBeat. Enable it in Settings.'
-            : 'Could not get your location.',
+          t(locStatus === 'denied' ? 'location.denied' : 'location.failed'),
           'error',
         )
         return
@@ -385,14 +392,16 @@ export default function DiscoverPage() {
       track('near_me_used', { results: rows.length })
       listRef.current?.scrollTo({ top: 0 })
     } catch {
-      showToast('Could not load what is near you.', 'error')
+      showToast(t('location.nearbyFailed'), 'error')
     } finally {
       setNearbyLoading(false)
     }
-  }, [nearMe, locate, locStatus, citySlug, showToast, clearLocation])
+  }, [nearMe, locate, locStatus, citySlug, showToast, clearLocation, t])
 
   const filteredEvents = useMemo(() => {
     let list = whatsOnList(events, showPermanent)
+    if (dateFilter === 'weekend') list = onThisWeekend(list)
+    if (dateFilter === 'closing') list = closingSoon(list)
     if (debouncedSearch.trim()) {
       const q = debouncedSearch.toLowerCase()
       list = list.filter((e) => e.title.toLowerCase().includes(q))
@@ -405,7 +414,7 @@ export default function DiscoverPage() {
         .sort((a, b) => nearbyIds.get(a.id)! - nearbyIds.get(b.id)!)
     }
     return list
-  }, [events, showPermanent, debouncedSearch, nearMe, nearbyIds])
+  }, [events, showPermanent, dateFilter, debouncedSearch, nearMe, nearbyIds])
 
   // Read by the search event above. A ref rather than state: this feeds
   // telemetry only, and making it state would re-render on every keystroke.
@@ -438,7 +447,7 @@ export default function DiscoverPage() {
 
         {/* Top row: title + city + search */}
         <div className="px-4 pt-3 pb-3 flex items-center gap-3">
-          <h1 className="text-xl font-bold text-gray-900 shrink-0">Discover</h1>
+          <h1 className="text-xl font-bold text-gray-900 shrink-0">{t('discover.title')}</h1>
           <CitySelector variant="row" />
 
           <div className="relative flex-1">
@@ -454,14 +463,14 @@ export default function DiscoverPage() {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search what's on…"
-              aria-label="Search what's on"
+              placeholder={t('discover.searchPlaceholder')}
+              aria-label={t('discover.searchLabel')}
               className="w-full pl-9 pr-9 py-2 text-sm bg-gray-100 rounded-xl border-0 focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
             {search && (
               <button
                 onClick={() => setSearch('')}
-                aria-label="Clear search"
+                aria-label={t('discover.clearSearch')}
                 className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 flex items-center justify-center text-gray-400 hover:text-gray-600"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -473,7 +482,7 @@ export default function DiscoverPage() {
         </div>
 
         {/* Category pills */}
-        <div role="group" aria-label="Filter by medium" className="flex gap-2 px-4 pb-3 overflow-x-auto scrollbar-none">
+        <div role="group" aria-label={t('discover.filterMedium')} className="flex gap-2 px-4 pb-3 overflow-x-auto scrollbar-none">
           <button
             onClick={() => setSelectedCategory(null)}
             aria-pressed={selectedCategory === null}
@@ -483,7 +492,7 @@ export default function DiscoverPage() {
                 : 'bg-transparent text-gray-600 border-gray-200 hover:border-gray-400'
             }`}
           >
-            All
+            {t('discover.allMedia')}
           </button>
           <button
             onClick={() => setShowPermanent((v) => !v)}
@@ -494,7 +503,7 @@ export default function DiscoverPage() {
                 : 'bg-transparent text-gray-600 border-gray-200 hover:border-gray-400'
             }`}
           >
-            Permanent collections
+            {t('discover.permanent')}
           </button>
           {artForms.map((cat) => {
             const active = selectedCategory === cat.slug
@@ -517,19 +526,21 @@ export default function DiscoverPage() {
         </div>
 
         {/* Date filter */}
-        <div role="group" aria-label="Filter by date" className="flex gap-1 px-4 pb-3">
+        {/* Six chips no longer fit one row at 375 px, so the row scrolls like
+            the medium pills above it. */}
+        <div role="group" aria-label={t('discover.filterDate')} className="flex gap-1 px-4 pb-3 overflow-x-auto scrollbar-none">
           {DATE_FILTERS.map(({ key, label }) => (
             <button
               key={key}
               onClick={() => setDateFilter(key)}
               aria-pressed={dateFilter === key}
-              className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-colors min-h-[36px] ${
+              className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors min-h-[44px] ${
                 dateFilter === key
                   ? 'bg-brand-600 text-white shadow-sm'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
@@ -550,18 +561,18 @@ export default function DiscoverPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
               </svg>
-              {nearbyLoading ? 'Locating…' : nearMe ? 'Near me · 5 km' : 'Near me'}
+              {t(nearbyLoading ? 'discover.locating' : nearMe ? 'discover.nearMeOn' : 'discover.nearMe')}
             </button>
             {nearMe && (
-              <span className="ml-2 text-xs text-gray-500">closest first</span>
+              <span className="ml-2 text-xs text-gray-500">{t('discover.closestFirst')}</span>
             )}
           </div>
         )}
 
         {/* Tab toggle + result count */}
         <div className="flex items-center justify-between px-4 pb-3">
-          <div role="tablist" aria-label="View mode" className="flex bg-gray-100 rounded-xl p-1 gap-1">
-            {([['onNow', "What's on"], ['venues', 'Venues']] as [ViewTab, string][]).map(([tab, label]) => (
+          <div role="tablist" aria-label={t('discover.viewMode')} className="flex bg-gray-100 rounded-xl p-1 gap-1">
+            {([['onNow', 'discover.tab.onNow'], ['venues', 'discover.tab.venues']] as [ViewTab, MessageKey][]).map(([tab, label]) => (
               <button
                 key={tab}
                 role="tab"
@@ -573,19 +584,19 @@ export default function DiscoverPage() {
                     : 'text-gray-500 hover:text-gray-700'
                 }`}
               >
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
           <p className="text-xs text-gray-400 font-medium" aria-live="polite">
             {isLoading ? (
-              <span className="animate-pulse">Loading…</span>
+              <span className="animate-pulse">{t('common.loading')}</span>
             ) : (
               <>
                 {view === 'onNow'
                   ? <span className="text-gray-700 font-bold">{exhibitionCountLabel(resultCount)}</span>
-                  : <><span className="text-gray-700 font-bold">{resultCount}</span> {`venue${resultCount !== 1 ? 's' : ''}`}</>}
-                {city ? ` in ${city.name}` : ''}
+                  : <><span className="text-gray-700 font-bold">{resultCount}</span> {tn('discover.venueWord', resultCount)}</>}
+                {city ? ` ${t('discover.inCity', { city: city.name })}` : ''}
               </>
             )}
           </p>

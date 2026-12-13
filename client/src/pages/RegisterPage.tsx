@@ -4,13 +4,15 @@ import { useAuth } from '../context/AuthContext'
 import { signInWithGoogle } from '../lib/oauth'
 import { PRIVACY_PATH } from '../lib/privacy'
 import { useTitle } from '../hooks/useTitle'
+import { useT } from '../hooks/useT'
 
 export default function RegisterPage() {
   const navigate                = useNavigate()
   const [searchParams]          = useSearchParams()
   const redirect                = searchParams.get('redirect') ?? '/favorites'
   const { register }            = useAuth()
-  useTitle('Create account')
+  const { t }                   = useT()
+  useTitle(t('common.createAccount'))
 
   const [name,     setName]     = useState('')
   const [email,    setEmail]    = useState('')
@@ -26,7 +28,7 @@ export default function RegisterPage() {
       await register(email, password, name.trim() || undefined)
       navigate(redirect, { replace: true })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Registration failed')
+      setError(err instanceof Error ? err.message : t('auth.registerFailed'))
     } finally {
       setLoading(false)
     }
@@ -36,7 +38,8 @@ export default function RegisterPage() {
     setError('')
     // See lib/oauth — native must use the system browser, web can redirect.
     const { error: oauthError } = await signInWithGoogle()
-    if (oauthError) setError(oauthError)
+    // Supabase's own wording is English and rarely actionable.
+    if (oauthError) setError(t('auth.error.google'))
   }
 
   return (
@@ -49,8 +52,8 @@ export default function RegisterPage() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z" />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Create account</h1>
-          <p className="text-sm text-gray-500 mt-1">Start saving what you want to see</p>
+          <h1 className="text-2xl font-bold text-gray-900">{t('common.createAccount')}</h1>
+          <p className="text-sm text-gray-500 mt-1">{t('auth.registerSubtitle')}</p>
         </div>
 
         {/* Google OAuth */}
@@ -65,13 +68,13 @@ export default function RegisterPage() {
             <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
             <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
           </svg>
-          Continue with Google
+          {t('auth.google')}
         </button>
 
         {/* Divider */}
         <div className="flex items-center gap-3 mb-5">
           <div className="flex-1 h-px bg-gray-200" />
-          <span className="text-xs text-gray-400 font-medium">or</span>
+          <span className="text-xs text-gray-400 font-medium">{t('auth.or')}</span>
           <div className="flex-1 h-px bg-gray-200" />
         </div>
 
@@ -85,7 +88,7 @@ export default function RegisterPage() {
 
           <div>
             <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1.5">
-              Name <span className="text-gray-400 font-normal">(optional)</span>
+              {t('auth.name')} <span className="text-gray-400 font-normal">{t('auth.optional')}</span>
             </label>
             <input
               id="name"
@@ -93,14 +96,14 @@ export default function RegisterPage() {
               autoComplete="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
+              placeholder={t('auth.namePlaceholder')}
               className="w-full h-12 px-4 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
             />
           </div>
 
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1.5">
-              Email
+              {t('auth.email')}
             </label>
             <input
               id="email"
@@ -109,14 +112,14 @@ export default function RegisterPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder={t('auth.emailPlaceholder')}
               className="w-full h-12 px-4 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
             />
           </div>
 
           <div>
             <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1.5">
-              Password
+              {t('auth.password')}
             </label>
             <input
               id="password"
@@ -126,7 +129,7 @@ export default function RegisterPage() {
               minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Min. 8 characters"
+              placeholder={t('auth.passwordPlaceholder')}
               className="w-full h-12 px-4 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
             />
           </div>
@@ -136,23 +139,23 @@ export default function RegisterPage() {
             disabled={loading}
             className="w-full h-12 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white font-semibold rounded-xl text-sm transition-colors"
           >
-            {loading ? 'Creating account…' : 'Create account'}
+            {loading ? t('auth.creating') : t('common.createAccount')}
           </button>
         </form>
 
         <p className="text-center text-sm text-gray-500 mt-6">
-          Already have an account?{' '}
+          {t('auth.haveAccount')}{' '}
           <Link
             to={`/login${redirect !== '/favorites' ? `?redirect=${encodeURIComponent(redirect)}` : ''}`}
             className="text-brand-600 font-semibold hover:underline"
           >
-            Sign in
+            {t('common.signIn')}
           </Link>
         </p>
 
         <p className="text-center text-xs text-gray-400 mt-4">
           <Link to={PRIVACY_PATH} className="hover:underline">
-            How we handle your data
+            {t('auth.dataLink')}
           </Link>
         </p>
       </div>

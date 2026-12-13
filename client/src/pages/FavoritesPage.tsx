@@ -9,6 +9,7 @@ import { useSaved } from '../context/SavedContext'
 import { useTitle } from '../hooks/useTitle'
 import { API_BASE } from '../lib/api'
 import { closingLabel, daysUntilClose, venueKindLabel } from '../lib/format'
+import { useT } from '../hooks/useT'
 
 /**
  * Saved, in two lists — which is the whole reason for having two verbs.
@@ -52,27 +53,28 @@ const API = API_BASE
 
 function SignInPrompt() {
   const navigate = useNavigate()
+  const { t } = useT()
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100dvh-4rem)] px-8 text-center">
       <svg className="w-28 h-28 mb-6 opacity-30" viewBox="0 0 120 120" fill="none" aria-hidden="true">
         <circle cx="60" cy="60" r="56" stroke="#6B7280" strokeWidth="2" strokeDasharray="6 4" />
         <path d="M60 80C60 80 30 62 30 44a18 18 0 0136 0 18 18 0 0136 0C102 62 60 80 60 80z" fill="#E5E7EB" />
       </svg>
-      <h1 className="text-xl font-bold text-gray-800 mb-2">Keep track of what you love</h1>
+      <h1 className="text-xl font-bold text-gray-800 mb-2">{t('saved.signInTitle')}</h1>
       <p className="text-sm text-gray-400 max-w-xs mb-8 leading-relaxed">
-        Sign in to follow the places you care about and save shows before they close.
+        {t('saved.signInBody')}
       </p>
       <button
         onClick={() => navigate('/login?redirect=/favorites')}
         className="w-full max-w-xs h-12 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-sm transition-colors"
       >
-        Sign in
+        {t('common.signIn')}
       </button>
       <button
         onClick={() => navigate('/register?redirect=/favorites')}
         className="w-full max-w-xs h-12 mt-3 border border-gray-200 text-gray-700 font-semibold rounded-xl text-sm hover:bg-gray-50 transition-colors"
       >
-        Create account
+        {t('common.createAccount')}
       </button>
     </div>
   )
@@ -85,29 +87,29 @@ function SignInPrompt() {
  */
 function EmptyTab({ tab }: { tab: Tab }) {
   const navigate = useNavigate()
+  const { t } = useT()
   const places = tab === 'places'
   return (
     <div className="flex flex-col items-center px-8 pt-16 pb-10 text-center">
       <span className="text-5xl mb-4 opacity-30">{places ? '🏛' : '🔖'}</span>
       <h2 className="text-base font-bold text-gray-800 mb-1.5">
-        {places ? 'No places yet' : 'Nothing on your list'}
+        {t(places ? 'saved.empty.places.title' : 'saved.empty.toSee.title')}
       </h2>
       <p className="text-sm text-gray-400 max-w-xs mb-7 leading-relaxed">
-        {places
-          ? 'Tap the heart on a museum or gallery to keep it here.'
-          : 'Bookmark a show and it will appear here, sorted by what closes first.'}
+        {t(places ? 'saved.empty.places.body' : 'saved.empty.toSee.body')}
       </p>
       <button
         onClick={() => navigate(places ? '/discover?tab=venues' : '/discover')}
         className="px-7 h-11 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-sm transition-colors"
       >
-        {places ? 'Browse venues' : "See what's on"}
+        {t(places ? 'saved.empty.places.cta' : 'saved.empty.toSee.cta')}
       </button>
     </div>
   )
 }
 
 function VenueRow({ venue }: { venue: SavedVenue }) {
+  const { lang } = useT()
   return (
     <Link
       to={`/venue/${venue.id}`}
@@ -120,7 +122,7 @@ function VenueRow({ venue }: { venue: SavedVenue }) {
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-semibold text-gray-400 mb-0.5">{venueKindLabel(venue.kind)}</p>
+        <p className="text-xs font-semibold text-gray-400 mb-0.5">{venueKindLabel(venue.kind, lang)}</p>
         <h3 className="text-sm font-bold text-gray-900 leading-snug line-clamp-1">{venue.name}</h3>
         <p className="text-xs text-gray-400 line-clamp-1">{venue.address}</p>
       </div>
@@ -132,7 +134,8 @@ function VenueRow({ venue }: { venue: SavedVenue }) {
 
 /** A bookmark row leads with time remaining — that is what it is for. */
 function ToSeeRow({ exhibition }: { exhibition: ExhibitionCardData }) {
-  const label = closingLabel(exhibition.endsOn)
+  const { lang } = useT()
+  const label = closingLabel(exhibition.endsOn, undefined, lang)
   const days  = daysUntilClose(exhibition.endsOn)
   const urgent = days !== null && days <= 14
 
@@ -175,8 +178,9 @@ export default function FavoritesPage() {
   const [showArchive, setShowArchive] = useState(false)
   const [updates, setUpdates] = useState<VenueUpdate[]>([])
   const navigate = useNavigate()
+  const { t } = useT()
 
-  useTitle('Saved', 'The places you follow and the shows you mean to catch.')
+  useTitle(t('saved.title'))
 
   const load = useCallback(async () => {
     if (!user) { setData(null); setLoading(false); return }
@@ -233,14 +237,14 @@ export default function FavoritesPage() {
           would slide up into the status bar and collide with the clock. */}
       <StatusBarScrim className="bg-gray-50" />
       <div className="px-4 pb-2" style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top, 0px))' }}>
-        <h1 className="text-2xl font-bold text-gray-900">Saved</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{t('saved.title')}</h1>
       </div>
 
       {/* Two lists, because the two verbs mean different things. */}
-      <div role="tablist" aria-label="Saved items" className="flex gap-1 mx-4 mb-3 bg-gray-100 rounded-xl p-1">
+      <div role="tablist" aria-label={t('saved.tabs')} className="flex gap-1 mx-4 mb-3 bg-gray-100 rounded-xl p-1">
         {([
-          ['toSee',  'To see', counts.toSee],
-          ['places', 'Places', counts.places],
+          ['toSee',  t('saved.tab.toSee'),  counts.toSee],
+          ['places', t('saved.tab.places'), counts.places],
         ] as const).map(([key, label, count]) => (
           <button
             key={key}
@@ -281,7 +285,7 @@ export default function FavoritesPage() {
                          fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                     </svg>
-                    Closed ({data.archived.length})
+                    {t('saved.closed', { n: data.archived.length })}
                   </button>
 
                   {showArchive && (
@@ -305,13 +309,13 @@ export default function FavoritesPage() {
                 <section className="rounded-2xl bg-brand-50 border border-brand-100 p-3">
                   <div className="flex items-center justify-between mb-2.5 px-0.5">
                     <h2 className="text-sm font-semibold text-brand-900">
-                      New at your places
+                      {t('saved.newAtPlaces')}
                     </h2>
                     <button
                       onClick={dismissUpdates}
                       className="text-xs font-medium text-brand-600 px-2 py-1 -mr-1 rounded-lg active:bg-brand-100"
                     >
-                      Mark as read
+                      {t('saved.markRead')}
                     </button>
                   </div>
                   <div className="flex flex-col gap-1">
@@ -345,7 +349,7 @@ export default function FavoritesPage() {
 
               {places.some((p) => p.venue) && (
                 <section>
-                  <SectionHeading label="Venues" count={places.filter((p) => p.venue).length} />
+                  <SectionHeading label={t('saved.venues')} count={places.filter((p) => p.venue).length} />
                   <div className="flex flex-col gap-2.5">
                     {places.filter((p) => p.venue).map((p) => (
                       <VenueRow key={p.id} venue={p.venue!} />
@@ -356,7 +360,7 @@ export default function FavoritesPage() {
 
               {places.some((p) => p.exhibition) && (
                 <section>
-                  <SectionHeading label="Permanent collections" count={places.filter((p) => p.exhibition).length} />
+                  <SectionHeading label={t('saved.permanent')} count={places.filter((p) => p.exhibition).length} />
                   <div className="grid grid-cols-2 gap-3">
                     {places.filter((p) => p.exhibition).map((p) => (
                       <ExhibitionCard key={p.id} exhibition={p.exhibition!} />

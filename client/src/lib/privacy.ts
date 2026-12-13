@@ -37,3 +37,17 @@ export const RENDER_REGION = 'Oregon, USA'
  * Verified 2026-12-13 from the Supabase project: region eu-west-1 (Ireland).
  */
 export const SUPABASE_REGION: string | null = 'Ireland, EU (eu-west-1)'
+
+/**
+ * The same regions in the policy's language (R14). English is the two
+ * constants above; Italian names the same places.
+ */
+export function privacyRegions(lang: 'it' | 'en'): { render: string; supabase: string | null } {
+  if (lang === 'it') {
+    return {
+      render:   'Oregon, Stati Uniti',
+      supabase: SUPABASE_REGION === null ? null : 'Irlanda, UE (eu-west-1)',
+    }
+  }
+  return { render: RENDER_REGION, supabase: SUPABASE_REGION }
+}

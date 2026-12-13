@@ -14,6 +14,7 @@
  */
 
 import { dateLabel, venueKindLabel, type RunKind } from './format'
+import { isLang, type Lang } from './i18n'
 
 /** Where the web app lives. Used when VITE_SHARE_BASE_URL is not set. */
 export const PUBLIC_WEB_ORIGIN = 'https://artbeat.pages.dev'
@@ -22,9 +23,28 @@ export const PUBLIC_WEB_ORIGIN = 'https://artbeat.pages.dev'
 export const PUBLIC_API_ORIGIN = 'https://artbeat-server.onrender.com'
 
 export const SITE_NAME           = 'ArtBeat'
-export const DEFAULT_TITLE       = 'ArtBeat – art exhibitions in Milan'
-export const DEFAULT_DESCRIPTION = "What's on in Milan's museums and galleries, on a map."
 export const DEFAULT_IMAGE_PATH  = '/og-default.png'
+
+/**
+ * The generic preview, per language. Italian is the default: index.html
+ * carries it, and a preview with no other clue is in Italian (Milan audience).
+ */
+export const DEFAULT_TEXT: Record<Lang, { title: string; description: string }> = {
+  it: {
+    title:       "ArtBeat – mostre d'arte a Milano",
+    description: 'Le mostre nei musei e nelle gallerie di Milano, su una mappa.',
+  },
+  en: {
+    title:       'ArtBeat – art exhibitions in Milan',
+    description: "What's on in Milan's museums and galleries, on a map.",
+  },
+}
+export const PREVIEW_DEFAULT_LANG: Lang = 'it'
+export const DEFAULT_TITLE       = DEFAULT_TEXT[PREVIEW_DEFAULT_LANG].title
+export const DEFAULT_DESCRIPTION = DEFAULT_TEXT[PREVIEW_DEFAULT_LANG].description
+
+/** Open Graph locale for a language. */
+export const OG_LOCALE: Record<Lang, string> = { it: 'it_IT', en: 'en_GB' }
 
 /**
  * How long a preview lookup may take. The API is on Render's free tier and
@@ -49,9 +69,40 @@ export function sharePath(kind: ShareKind, id: string): string {
   return `/${SHORT_PREFIX[kind]}/${encodeURIComponent(id)}`
 }
 
-/** The public link for a show or venue, on `base` (an origin). */
-export function shareUrl(base: string, kind: ShareKind, id: string): string {
-  return `${base.replace(/\/+$/, '')}${sharePath(kind, id)}`
+/**
+ * The public link for a show or venue, on `base` (an origin). With `lang`
+ * it carries `?lang=it|en`: preview crawlers rarely send Accept-Language, so
+ * the sharer's language travels in the link, and the app opens in it too.
+ */
+export function shareUrl(base: string, kind: ShareKind, id: string, lang?: Lang): string {
+  const url = `${base.replace(/\/+$/, '')}${sharePath(kind, id)}`
+  return lang ? `${url}?lang=${lang}` : url
+}
+
+/** First of it/en in an Accept-Language header, by q-value; null if neither. */
+export function langFromAcceptLanguage(header: string | null | undefined): Lang | null {
+  if (!header) return null
+  const ranked = header.split(',')
+    .map((part, i) => {
+      const [tag, ...attrs] = part.trim().split(';')
+      const q = attrs.map((a) => a.trim()).find((a) => a.startsWith('q='))
+      const weight = q ? Number(q.slice(2)) : 1
+      return { base: tag.trim().toLowerCase().split('-')[0], weight: Number.isFinite(weight) ? weight : 0, i }
+    })
+    .filter((x) => x.weight > 0)
+    .sort((a, b) => b.weight - a.weight || a.i - b.i)
+  for (const { base } of ranked) if (isLang(base)) return base
+  return null
+}
+
+/**
+ * The language of a link preview: `?lang=` if it is one we have, else the
+ * Accept-Language header, else Italian. Unknown `?lang=` values are ignored.
+ */
+export function previewLang(url: URL, acceptLanguage: string | null | undefined): Lang {
+  const q = url.searchParams.get('lang')?.trim().toLowerCase()
+  if (isLang(q)) return q
+  return langFromAcceptLanguage(acceptLanguage) ?? PREVIEW_DEFAULT_LANG
 }
 
 /**
@@ -73,6 +124,7 @@ export function escapeHtml(s: string): string {
 }
 
 export interface PageMeta {
+  lang:        Lang
   title:       string
   description: string
   /** Absolute URL. */
@@ -81,11 +133,12 @@ export interface PageMeta {
   url:         string
 }
 
-/** The tags index.html carries when nothing better is known. */
-export function defaultMeta(origin: string, url = `${origin}/`): PageMeta {
+/** The generic tags, in `lang`, when nothing better is known. */
+export function defaultMeta(origin: string, url = `${origin}/`, lang: Lang = PREVIEW_DEFAULT_LANG): PageMeta {
   return {
-    title:       DEFAULT_TITLE,
-    description: DEFAULT_DESCRIPTION,
+    lang,
+    title:       DEFAULT_TEXT[lang].title,
+    description: DEFAULT_TEXT[lang].description,
     image:       `${origin}${DEFAULT_IMAGE_PATH}`,
     url,
   }
@@ -123,7 +176,7 @@ const joinParts = (parts: (string | null | undefined)[]) =>
  * Preview for a show, from the body of GET /api/exhibitions/:id.
  * Description is "dates · venue". Null when the body is not a show.
  */
-export function exhibitionMeta(body: unknown, origin: string, url: string): PageMeta | null {
+export function exhibitionMeta(body: unknown, origin: string, url: string, lang: Lang): PageMeta | null {
   const ex = record(body)
   const title = str(ex?.title)
   if (!ex || !title) return null
@@ -133,12 +186,13 @@ export function exhibitionMeta(body: unknown, origin: string, url: string): Page
     run,
     startsOn: str(ex.startsOn),
     endsOn:   str(ex.endsOn),
-  })
+  }, lang)
   const venue = str(record(ex.venue)?.name)
 
   return {
+    lang,
     title:       clip(title, 120),
-    description: clip(joinParts([dates, venue]) || DEFAULT_DESCRIPTION),
+    description: clip(joinParts([dates, venue]) || DEFAULT_TEXT[lang].description),
     image:       imageOr(ex.imageUrl, `${origin}${DEFAULT_IMAGE_PATH}`),
     url,
   }
@@ -148,17 +202,18 @@ export function exhibitionMeta(body: unknown, origin: string, url: string): Page
  * Preview for a venue, from the body of GET /api/venues/:id.
  * Description is "kind · address". Null when the body is not a venue.
  */
-export function venueMeta(body: unknown, origin: string, url: string): PageMeta | null {
+export function venueMeta(body: unknown, origin: string, url: string, lang: Lang): PageMeta | null {
   const v = record(body)
   const name = str(v?.name)
   if (!v || !name) return null
 
-  const kind    = typeof v.kind === 'string' ? venueKindLabel(v.kind) : null
+  const kind    = typeof v.kind === 'string' ? venueKindLabel(v.kind, lang) : null
   const address = str(v.address)
 
   return {
+    lang,
     title:       clip(name, 120),
-    description: clip(joinParts([kind, address]) || DEFAULT_DESCRIPTION),
+    description: clip(joinParts([kind, address]) || DEFAULT_TEXT[lang].description),
     image:       imageOr(v.imageUrl, `${origin}${DEFAULT_IMAGE_PATH}`),
     url,
   }
@@ -179,6 +234,8 @@ export function renderMetaTags(meta: PageMeta): string {
     `<link rel="canonical" href="${u}" />`,
     `<meta property="og:site_name" content="${SITE_NAME}" />`,
     `<meta property="og:type" content="website" />`,
+    `<meta property="og:locale" content="${OG_LOCALE[meta.lang]}" />`,
+    `<meta property="og:locale:alternate" content="${OG_LOCALE[meta.lang === 'it' ? 'en' : 'it']}" />`,
     `<meta property="og:title" content="${t}" />`,
     `<meta property="og:description" content="${d}" />`,
     `<meta property="og:image" content="${i}" />`,
@@ -217,6 +274,8 @@ export interface LookupOptions {
   /** Origin the page is served from, for absolute image and page URLs. */
   origin:    string
   timeoutMs: number
+  /** Language of the preview's own words; show data stays as it is. */
+  lang:      Lang
 }
 
 /**
@@ -230,7 +289,9 @@ export async function lookupMeta(kind: ShareKind, id: unknown, opts: LookupOptio
   if (!isValidId(id)) return null
 
   const apiUrl = `${opts.apiOrigin.replace(/\/+$/, '')}/api/${API_PATH[kind]}/${id}`
-  const url    = `${opts.origin}${sharePath(kind, id)}`
+  // The language stays in og:url: crawlers that re-fetch the canonical URL
+  // must get the same language back.
+  const url    = shareUrl(opts.origin, kind, id, opts.lang)
   const ctrl   = new AbortController()
   let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -242,7 +303,9 @@ export async function lookupMeta(kind: ShareKind, id: unknown, opts: LookupOptio
     const res = await opts.fetch(apiUrl, { signal: ctrl.signal, headers: { accept: 'application/json' } })
     if (!res.ok) return null
     const body = await res.json()
-    return kind === 'exhibition' ? exhibitionMeta(body, opts.origin, url) : venueMeta(body, opts.origin, url)
+    return kind === 'exhibition'
+      ? exhibitionMeta(body, opts.origin, url, opts.lang)
+      : venueMeta(body, opts.origin, url, opts.lang)
   }
 
   try {

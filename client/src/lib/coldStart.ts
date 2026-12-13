@@ -1,4 +1,5 @@
 import { API_LIST_CACHE, FROM_CACHE_HEADER, SAVED_AT_HEADER, SAVED_MAX_AGE_MS } from './swRules'
+import { t } from './i18n'
 
 /**
  * Loading a public list when the API may be asleep.
@@ -107,9 +108,9 @@ export function isWaiting(status: ListStatus): boolean {
 /** The short note shown with the list, or null when there is nothing to say. */
 export function statusMessage(status: ListStatus): string | null {
   switch (status) {
-    case 'waking':         return 'The server is waking up. This can take up to a minute.'
-    case 'saved-updating': return 'Showing saved list — updating…'
-    case 'saved-offline':  return "Showing saved list — can't reach the server right now."
+    case 'waking':         return t('coldStart.waking')
+    case 'saved-updating': return t('coldStart.savedUpdating')
+    case 'saved-offline':  return t('coldStart.savedOffline')
     default:               return null
   }
 }
