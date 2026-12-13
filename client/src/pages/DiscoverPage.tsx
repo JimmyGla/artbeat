@@ -14,7 +14,7 @@ import { API_BASE, connectionError }  from '../lib/api'
 import { useUserLocation } from '../hooks/useUserLocation'
 import { track } from '../lib/telemetry'
 import { whatsOnList, exhibitionCountLabel } from '../lib/discoverList'
-import { onThisWeekend, closingSoon } from '../lib/dateRanges'
+import { applyDateChip } from '../lib/dateRanges'
 import { useT } from '../hooks/useT'
 import type { MessageKey } from '../lib/i18n'
 
@@ -38,7 +38,7 @@ const DATE_FILTERS: { key: DateFilter; label: MessageKey }[] = [
  * by lib/dateRanges.ts — the same module the map's chips use — so they fetch
  * what "All" fetches. The other chips still narrow on the server.
  */
-const isClientDateFilter = (f: DateFilter) => f === 'weekend' || f === 'closing'
+const isClientDateFilter = (f: DateFilter): f is 'weekend' | 'closing' => f === 'weekend' || f === 'closing'
 
 const API = API_BASE
 
@@ -400,8 +400,8 @@ export default function DiscoverPage() {
 
   const filteredEvents = useMemo(() => {
     let list = whatsOnList(events, showPermanent)
-    if (dateFilter === 'weekend') list = onThisWeekend(list)
-    if (dateFilter === 'closing') list = closingSoon(list)
+    // Same helper as the map's chips (R37), so the two screens agree.
+    if (isClientDateFilter(dateFilter)) list = applyDateChip(list, dateFilter)
     if (debouncedSearch.trim()) {
       const q = debouncedSearch.toLowerCase()
       list = list.filter((e) => e.title.toLowerCase().includes(q))
