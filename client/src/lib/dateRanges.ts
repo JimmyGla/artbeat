@@ -58,6 +58,12 @@ export function weekendRange(now: Date = new Date()): DayRange {
   return { from: saturday, to: addDays(saturday, 1) }
 }
 
+/** Today, in Milan. */
+export function todayRange(now: Date = new Date()): DayRange {
+  const today = romeDate(now)
+  return { from: today, to: today }
+}
+
 /** Today through seven days from now, in Milan. */
 export function closingSoonRange(now: Date = new Date()): DayRange {
   const today = romeDate(now)
@@ -106,4 +112,21 @@ export function closingSoon<T extends DatedItem>(items: T[], now: Date = new Dat
   return items
     .filter((e) => isClosingSoon(e, now))
     .sort((a, b) => (day(a.endsOn)! < day(b.endsOn)! ? -1 : day(a.endsOn)! > day(b.endsOn)! ? 1 : 0))
+}
+
+/**
+ * The date chips both screens can apply on the device (R37). Discover's
+ * Today / This week / This month go to the server instead; the map has no
+ * server filter, so its Today uses the same `onDuring` rule here.
+ */
+export type DateChip = 'all' | 'today' | 'weekend' | 'closing'
+
+/** `items` narrowed to `chip`. Closing soon comes soonest first. */
+export function applyDateChip<T extends DatedItem>(items: T[], chip: DateChip, now: Date = new Date()): T[] {
+  switch (chip) {
+    case 'all':     return items
+    case 'today':   { const range = todayRange(now); return items.filter((e) => isOnDuring(e, range)) }
+    case 'weekend': return onThisWeekend(items, now)
+    case 'closing': return closingSoon(items, now)
+  }
 }

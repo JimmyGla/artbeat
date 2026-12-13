@@ -19,12 +19,30 @@ import { artFormName, cityName } from '../lib/dataNames'
 import { useTitle } from '../hooks/useTitle'
 import { API_BASE, connectionError } from '../lib/api'
 import { dropEnded, isWaiting, loadList, readSavedList, statusMessage, type ListStatus } from '../lib/coldStart'
+import type { DateChip } from '../lib/dateRanges'
+import { mapEvents } from '../lib/mapFilters'
+import type { MessageKey } from '../lib/i18n'
 import {
   accentColor, admissionLabel, dateLabel, formatLabel,
   type Admission, type RunKind,
 } from '../lib/format'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
+
+/** The map's date chips (R37), same labels and rules as Discover's. */
+const DATE_CHIPS: { key: DateChip; label: MessageKey }[] = [
+  { key: 'all',     label: 'discover.date.all'     },
+  { key: 'today',   label: 'discover.date.today'   },
+  { key: 'weekend', label: 'discover.date.weekend' },
+  { key: 'closing', label: 'discover.date.closing' },
+]
+
+const EMPTY_FOR_CHIP: Record<DateChip, MessageKey> = {
+  all:     'map.empty',
+  today:   'map.empty.today',
+  weekend: 'map.empty.weekend',
+  closing: 'map.empty.closing',
+}
 
 interface ArtFormData { id: string; name: string; slug: string; color: string }
 
@@ -114,6 +132,7 @@ const MapPage = () => {
   const [filterOpen,         setFilterOpen]         = useState(false)
   const [selectedCategories, setSelectedCategories] = useState<string[]>([])
   const [freeOnly,           setFreeOnly]           = useState(false)
+  const [dateChip,           setDateChip]           = useState<DateChip>('all')
 
   // ── UI state ──────────────────────────────────────────────────────────
   const [selectedGroup, setSelectedGroup] = useState<VenueGroup | null>(null)
@@ -164,19 +183,8 @@ const MapPage = () => {
 
   // ── Derived venue groups ──────────────────────────────────────────────
   const venueGroups = useMemo<VenueGroup[]>(() => {
-    const filtered = events.filter((e) => {
-      // Events whose venue could not be resolved carry city-centre coordinates
-      // as a placeholder.  Pinning them would put a cluster on the city centre
-      // that claims to be real locations — worse than omitting them.  They are
-      // still listed in Discover.
-      if (e.venue.isPlaceholder) return false
-      // "Free" means free, not "no price recorded" — an unlisted price is not
-      // evidence of free entry.
-      if (freeOnly && e.admission !== 'FREE') return false
-      if (selectedCategories.length > 0 &&
-          !e.artForms.some((a) => selectedCategories.includes(a.slug))) return false
-      return true
-    })
+    // Venues with nothing matching get no marker at all.
+    const filtered = mapEvents(events, { chip: dateChip, freeOnly, categories: selectedCategories })
     const map = new Map<string, { events: ExhibitionData[]; venue: ExhibitionData['venue'] }>()
     filtered.forEach((event) => {
       const key = `${event.venue.name}|${event.venue.lat}|${event.venue.lng}`
@@ -184,7 +192,9 @@ const MapPage = () => {
       else               map.get(key)!.events.push(event)
     })
     return Array.from(map.entries()).map(([key, { events: evts, venue }]) => {
-      const sorted = [...evts].sort((a, b) => {
+      // Under "Closing soon" the venue leads with the show closing first,
+      // the order mapEvents already gives.
+      const sorted = dateChip === 'closing' ? evts : [...evts].sort((a, b) => {
         // A permanent collection is always on, so it leads.
         if (!a.startsOn) return -1
         if (!b.startsOn) return 1
@@ -192,7 +202,12 @@ const MapPage = () => {
       })
       return { key, venueName: venue.name, lat: venue.lat, lng: venue.lng, nextExhibition: sorted[0], exhibitionCount: evts.length }
     })
-  }, [events, selectedCategories, freeOnly])
+  }, [events, selectedCategories, freeOnly, dateChip])
+
+  // A chip change can leave the open sheet pointing at a hidden venue.
+  useEffect(() => {
+    setSelectedGroup((g) => (g && !venueGroups.some((v) => v.key === g.key) ? null : g))
+  }, [venueGroups])
 
   // ── Handlers ──────────────────────────────────────────────────────────
   // Permission handling lives in useUserLocation so this and Discover's
@@ -312,6 +327,35 @@ const MapPage = () => {
         </button>
       </div>
 
+      {/* ── DATE CHIPS (R37) ────────────────────────────────────────── */}
+      {/* The outer strip lets the map be dragged around the chips; the inner
+          row takes touches itself so it can be scrolled sideways, and is only
+          as wide as its chips (or the screen, when they overflow). */}
+      <div
+        className="absolute left-0 right-0 z-[999] pointer-events-none"
+        style={{ top: 'calc(3.75rem + env(safe-area-inset-top, 0px))' }}
+      >
+        <div
+          role="group"
+          aria-label={t('discover.filterDate')}
+          className="pointer-events-auto w-fit max-w-full flex gap-2 px-3 overflow-x-auto overscroll-x-contain scrollbar-none"
+        >
+        {DATE_CHIPS.map(({ key, label }) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setDateChip(key)}
+            aria-pressed={dateChip === key}
+            className={`shrink-0 whitespace-nowrap min-h-[44px] px-4 rounded-full shadow-md text-sm font-semibold transition-all active:scale-95 ${
+              dateChip === key ? 'bg-brand-600 text-white' : 'bg-white text-gray-700'
+            }`}
+          >
+            {t(label)}
+          </button>
+        ))}
+        </div>
+      </div>
+
       {/* ── FILTER PANEL ────────────────────────────────────────────── */}
       <div
         className="absolute left-3 right-3 z-[1000] transition-all duration-300 ease-out"
@@ -408,7 +452,7 @@ const MapPage = () => {
       {!loading && listNote && (
         <div
           className="absolute left-0 right-0 z-[999] flex justify-center px-3 pointer-events-none"
-          style={{ top: 'calc(4rem + env(safe-area-inset-top, 0px))' }}
+          style={{ top: 'calc(7rem + env(safe-area-inset-top, 0px))' }}
           role="status"
         >
           <p className="bg-white/95 rounded-full shadow-md px-3.5 py-1.5 text-xs font-medium text-gray-700 text-center">
@@ -420,8 +464,17 @@ const MapPage = () => {
       {/* ── EMPTY STATE ─────────────────────────────────────────────── */}
       {!loading && venueGroups.length === 0 && (
         <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-[1000] pointer-events-none" role="status">
-          <div className="bg-white rounded-2xl shadow-lg px-5 py-3 text-sm text-gray-500 whitespace-nowrap">
-            {t('map.empty')}
+          <div className="bg-white rounded-2xl shadow-lg px-5 py-3 text-sm text-gray-500 whitespace-nowrap flex items-center gap-3">
+            {t(EMPTY_FOR_CHIP[dateChip])}
+            {dateChip !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setDateChip('all')}
+                className="pointer-events-auto min-h-[44px] -my-2 px-3 rounded-full text-brand-600 font-semibold"
+              >
+                {t('map.showAll')}
+              </button>
+            )}
           </div>
         </div>
       )}
