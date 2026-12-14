@@ -68,7 +68,7 @@ export const en = {
   'error.what.mapData':  'map data',
   'error.categories':    'Failed to load categories',
 
-  'coldStart.waking':        'The server is waking up. This can take up to a minute.',
+  'coldStart.waking':        'Waking up the server — this can take up to a minute.',
   'coldStart.savedUpdating': 'Showing saved list — updating…',
   'coldStart.savedOffline':  "Showing saved list — can't reach the server right now.",
 
@@ -128,7 +128,11 @@ export const en = {
   'map.mediumFilters':     'Medium filters',
   'map.freeOnly':          'Free entry only',
   'map.locateMe':          'Centre map on my location',
-  'map.loading':           'Loading map data',
+  'map.loadingShows':      'Loading shows…',
+  'map.tapPinHint':        "Tap a pin to see what's on",
+  'map.dismissHint':       'Dismiss hint',
+  'map.legend':            'Legend',
+  'map.legendOther':       'Other',
   'map.empty':             'No events found in this area',
   'map.empty.today':       'Nothing on today',
   'map.empty.weekend':     'Nothing on this weekend',
@@ -209,7 +213,7 @@ export const en = {
 
   // ── First-run diagnostics notice ──────────────────────────────────────────
   'notice.label':   'Diagnostics notice',
-  'notice.text':    'ArtBeat sends anonymous diagnostics to help us fix bugs and see if people come back. No cookies, no ads.',
+  'notice.text':    'Anonymous diagnostics help us fix bugs and see if people come back. No cookies, no ads.',
   'notice.turnOff': 'Turn off',
   'notice.privacy': 'Privacy',
   'notice.ok':      'OK',

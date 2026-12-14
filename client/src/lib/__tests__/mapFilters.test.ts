@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { mapEvents, type MapItem } from '../mapFilters'
+import { mapEvents, pinLegend, type MapItem } from '../mapFilters'
 import { applyDateChip, isOnDuring, todayRange, type DateChip } from '../dateRanges'
 import { whatsOnList } from '../discoverList'
 
@@ -83,5 +83,40 @@ describe('map date chips (R37)', () => {
     expect(pinned('weekend', { freeOnly: true })).toEqual(['free-perm'])
     expect(pinned('closing', { categories: ['sculpture'] })).toEqual(['sculpture'])
     expect(pinned('today', { categories: ['nothing'] })).toEqual([])
+  })
+})
+
+describe('pinLegend (R38)', () => {
+  const painting = { slug: 'painting', name: 'Painting', color: '#E11D48' }
+  const photo    = { slug: 'photography', name: 'Photography', color: '#0EA5E9' }
+  const drawing  = { slug: 'drawing', name: 'Drawing', color: '#E11D48' } // same colour as painting
+  const FALLBACK = '#7C3AED'
+
+  it('lists each pin colour once, by the lead art form, in order of first use', () => {
+    const legend = pinLegend(
+      [{ artForms: [photo] }, { artForms: [painting, photo] }, { artForms: [photo] }],
+      FALLBACK,
+    )
+    expect(legend).toEqual([
+      { color: '#0EA5E9', form: photo },
+      { color: '#E11D48', form: painting },
+    ])
+  })
+
+  it('never repeats a swatch when two art forms share a colour', () => {
+    const legend = pinLegend([{ artForms: [painting] }, { artForms: [drawing] }], FALLBACK)
+    expect(legend.map((e) => e.color)).toEqual(['#E11D48'])
+  })
+
+  it('adds one "Other" entry at the end for pins with no art form', () => {
+    const legend = pinLegend([{ artForms: [] }, { artForms: null }, { artForms: [painting] }], FALLBACK)
+    expect(legend).toEqual([
+      { color: '#E11D48', form: painting },
+      { color: FALLBACK, form: null },
+    ])
+  })
+
+  it('is empty with no pins', () => {
+    expect(pinLegend([], FALLBACK)).toEqual([])
   })
 })

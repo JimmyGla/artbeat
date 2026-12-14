@@ -6,16 +6,22 @@ import { t } from './i18n'
  *
  * The API runs on Render's free tier, which sleeps after ~15 minutes idle; the
  * first request then takes 30–60 s. A map that sits empty for a minute looks
- * broken, so: ask the network, and if it has not answered after a couple of
- * seconds show the list saved on this device (the service worker keeps the
+ * broken, so: ask the network, and if it has not answered within a second
+ * show the list saved on this device (the service worker keeps the
  * last good copy) with a note that it is updating. If there is no saved copy,
  * say the server is waking up instead of spinning silently.
  *
  * Kept free of React and the DOM so the timing rules are unit-tested.
  */
 
-/** How long a request may take before we assume a cold start and say so. */
-export const SLOW_AFTER_MS = 2500
+/**
+ * How long a request may take before we assume a cold start and say so.
+ * Under a second (R38): within 1 s of opening, the map shows the saved list
+ * or says the server is waking up. Until then it shows skeleton pins. A warm
+ * API that is merely slow may briefly show the saved list first, which is
+ * harmless: the fresh one replaces it.
+ */
+export const SLOW_AFTER_MS = 900
 
 export type ListStatus =
   | 'loading'         // asked, nothing to show yet, not slow yet

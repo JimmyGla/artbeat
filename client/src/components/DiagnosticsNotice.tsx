@@ -20,7 +20,7 @@ export const noticeEn = {
  *
  * Telemetry sends nothing until this has been shown (lib/telemetry.ts
  * `allowed()`), so the flag is set as soon as the notice has rendered — being
- * shown is the notice. It never blocks the app: a bar above the bottom nav,
+ * shown is the notice. It never blocks the app: a thin strip above the bottom nav,
  * no accept wall, dismissed with OK or by turning diagnostics off.
  */
 export default function DiagnosticsNotice() {
@@ -47,39 +47,48 @@ export default function DiagnosticsNotice() {
     setTurnedOff(true)
   }
 
+  // A one-line strip (R38): it used to be a card with a row of buttons that
+  // covered the bottom third of the map. Now the sentence, the Privacy link
+  // and "Turn off" share small text, with OK beside them: on a 375 px wide
+  // phone it is about 3 lines, under 10% of the screen. Same choices as
+  // before, nothing hidden.
   return (
     <div
       role="region"
       aria-label={copy.label}
-      className="fixed left-0 right-0 z-[1500] px-3 pb-2"
+      className="fixed left-0 right-0 z-[1500] px-2 pb-1.5 pointer-events-none"
       style={{ bottom: 'var(--nav-h)' }}
+      data-notice="strip"
     >
-      <div className="max-w-md mx-auto bg-gray-900 text-white rounded-2xl shadow-lg px-4 py-3">
-        <p className="text-sm leading-snug">{turnedOff ? copy.off : copy.text}</p>
-        <div className="mt-2.5 flex items-center gap-2">
+      <div className="pointer-events-auto max-w-md mx-auto bg-gray-900/95 text-white rounded-xl shadow-lg pl-3 pr-1.5 py-1.5 flex items-center gap-2">
+        <p className="flex-1 min-w-0 text-xs leading-4">
+          {turnedOff ? copy.off : copy.text}{' '}
           <Link
             to={PRIVACY_PATH}
-            className="text-sm font-semibold text-white/80 underline underline-offset-2 hover:text-white mr-auto py-1"
+            className="inline-block py-1.5 -my-1.5 font-semibold text-white/80 underline underline-offset-2 hover:text-white"
           >
             {copy.privacy}
           </Link>
           {!turnedOff && (
-            <button
-              type="button"
-              onClick={turnOff}
-              className="h-9 px-3 rounded-lg text-sm font-semibold text-white border border-white/30 hover:bg-white/10"
-            >
-              {copy.turnOff}
-            </button>
+            <>
+              {' · '}
+              <button
+                type="button"
+                onClick={turnOff}
+                className="inline-block py-1.5 -my-1.5 font-semibold text-white/80 underline underline-offset-2 hover:text-white"
+              >
+                {copy.turnOff}
+              </button>
+            </>
           )}
-          <button
-            type="button"
-            onClick={() => setVisible(false)}
-            className="h-9 px-4 rounded-lg text-sm font-semibold bg-white text-gray-900 hover:bg-gray-100"
-          >
-            {copy.ok}
-          </button>
-        </div>
+        </p>
+        <button
+          type="button"
+          onClick={() => setVisible(false)}
+          className="shrink-0 h-8 px-3 rounded-lg text-xs font-semibold bg-white text-gray-900 hover:bg-gray-100"
+        >
+          {copy.ok}
+        </button>
       </div>
     </div>
   )

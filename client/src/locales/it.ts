@@ -63,7 +63,7 @@ export const it: Record<MessageKey, string> = {
   'error.what.mapData':  'la mappa',
   'error.categories':    'Impossibile caricare le categorie',
 
-  'coldStart.waking':        'Il server si sta avviando: può volerci fino a un minuto.',
+  'coldStart.waking':        'Stiamo svegliando il server: può volerci fino a un minuto.',
   'coldStart.savedUpdating': 'Elenco salvato, aggiornamento in corso…',
   'coldStart.savedOffline':  'Elenco salvato: al momento il server non risponde.',
 
@@ -123,7 +123,11 @@ export const it: Record<MessageKey, string> = {
   'map.mediumFilters':     'Filtri per disciplina',
   'map.freeOnly':          'Solo ingresso gratuito',
   'map.locateMe':          'Centra la mappa sulla mia posizione',
-  'map.loading':           'Caricamento della mappa',
+  'map.loadingShows':      'Caricamento delle mostre…',
+  'map.tapPinHint':        "Tocca un segnaposto per vedere cosa c'è",
+  'map.dismissHint':       'Chiudi il suggerimento',
+  'map.legend':            'Legenda',
+  'map.legendOther':       'Altro',
   'map.empty':             'Nessun evento in questa zona',
   'map.empty.today':       'Niente in programma oggi',
   'map.empty.weekend':     'Niente in programma questo weekend',
@@ -204,7 +208,7 @@ export const it: Record<MessageKey, string> = {
 
   // ── First-run diagnostics notice ──────────────────────────────────────────
   'notice.label':   'Avviso sui dati diagnostici',
-  'notice.text':    'ArtBeat invia dati diagnostici anonimi per aiutarci a correggere i bug e capire se le persone tornano. Niente cookie, niente pubblicità.',
+  'notice.text':    'Dati diagnostici anonimi per correggere i bug e capire se le persone tornano. Niente cookie né pubblicità.',
   'notice.turnOff': 'Disattiva',
   'notice.privacy': 'Privacy',
   'notice.ok':      'OK',

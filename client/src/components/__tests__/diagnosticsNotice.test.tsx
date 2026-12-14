@@ -5,6 +5,8 @@ import {
   track, reportError, markNoticeSeen, hasSeenNotice, NOTICE_SEEN_KEY, __resetForTests,
 } from '../../lib/telemetry'
 import DiagnosticsNotice, { noticeEn } from '../DiagnosticsNotice'
+import { it as itDict } from '../../locales/it'
+import { en } from '../../locales/en'
 
 /**
  * The first-run notice is what makes diagnostics fair: nothing may be sent,
@@ -116,5 +118,34 @@ describe('first-run notice', () => {
     expect(store.has(INSTALL_ID_KEY)).toBe(false)
     track('app_opened')
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('notice size (R38)', () => {
+  // It used to be a card with a second row of buttons covering the bottom
+  // third of the map. Layout can't be measured in Node, so this pins what
+  // keeps it under ~10% of a 375x812 screen: one row, small text, short copy.
+  // At 12 px a line holds ~45 characters beside the OK button, so the text
+  // plus "Privacy · Turn off" is 3 lines, about 64 px (~8% of 812 px).
+  it('is a single-row strip in small text', () => {
+    const html = render()
+    expect(html).toContain('data-notice="strip"')
+    expect(html).toContain('text-xs')
+    expect(html).not.toContain('mt-2.5') // the old second row of buttons
+    expect(html).not.toContain('text-sm')
+  })
+
+  it('keeps the copy short in both languages', () => {
+    for (const dict of [en, itDict]) {
+      const line = `${dict['notice.text']} ${dict['notice.privacy']} · ${dict['notice.turnOff']}`
+      expect(line.length, line).toBeLessThanOrEqual(130)
+    }
+  })
+
+  it('still says what is sent, why, and that there are no cookies or ads', () => {
+    expect(en['notice.text']).toMatch(/anonymous diagnostics/i)
+    expect(en['notice.text']).toMatch(/fix bugs/i)
+    expect(en['notice.text']).toMatch(/come back/i)
+    expect(en['notice.text']).toMatch(/no cookies, no ads/i)
   })
 })

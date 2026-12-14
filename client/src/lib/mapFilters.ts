@@ -34,3 +34,38 @@ export function mapEvents<T extends MapItem>(events: T[], f: MapFilters, now: Da
     return true
   })
 }
+
+// ─── Legend (R38) ─────────────────────────────────────────────────────────────
+
+export interface LegendArtForm { slug: string; name: string; color: string }
+
+export interface LegendEntry {
+  color: string
+  /** The art form behind the colour; null for pins with no art form. */
+  form:  LegendArtForm | null
+}
+
+/**
+ * What the pin colours mean, for the map's legend. A pin takes the colour of
+ * its lead show's first art form (`accentColor`), so the legend lists exactly
+ * those, once each, in the order the pins first use them. Pins with no art
+ * form get `fallbackColor` and one "Other" entry at the end. Colours shared by
+ * two art forms are listed under the first one only, so no swatch repeats.
+ */
+export function pinLegend(
+  leads: { artForms?: LegendArtForm[] | null }[],
+  fallbackColor: string,
+): LegendEntry[] {
+  const out: LegendEntry[] = []
+  const seen = new Set<string>()
+  let other = false
+  for (const lead of leads) {
+    const form = lead.artForms?.[0]
+    if (!form) { other = true; continue }
+    if (seen.has(form.color)) continue
+    seen.add(form.color)
+    out.push({ color: form.color, form })
+  }
+  if (other && !seen.has(fallbackColor)) out.push({ color: fallbackColor, form: null })
+  return out
+}
