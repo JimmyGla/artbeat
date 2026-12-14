@@ -3,7 +3,7 @@
 **Start here.** One page, rewritten by `/sprint-plan` (Monday) and
 `/weekly-review` (Friday). Details live in the files linked below.
 
-_Last updated: 2026-12-11 (weekly review, week 50)_
+_Last updated: 2026-12-14 (sprint plan, week 51)_
 
 ## Where we're going
 
@@ -14,24 +14,25 @@ _Last updated: 2026-12-11 (weekly review, week 50)_
 
 | Target | Goal | Now | |
 |---|---|---|---|
-| T1 Web app live & shareable | public URL, installable | PWA, share links and reminders merged; Cloudflare Pages is connected (a preview build of PR #43 deployed 7 Dec); still to confirm: production URL on a phone and `CLIENT_URL` on Render (R3b) | 🔴 |
-| T2 Weekly active users | ≥ 100 | unknown: telemetry not reachable by the team | ⚪ |
-| T3 Week-2 return rate | ≥ 25% | not measured yet (R13) | ⚪ |
-| T4 Coverage of the top 40 venues | ≥ 80% | official 25 of 49 = 51% (4 Dec); about 55% now if Brera counts (not a re-count) | 🔴 |
-| T5 Fresh data every night | 6 of 7 nights | 7 of 7 nights green (5 to 11 Dec); 0 expired of 86 shows | 🟢 |
+| T1 Web app live & shareable | public URL, installable | live: launch check said GO (13 Dec) and your phone check passed (map loads, app installs). Lighthouse not run yet (R50) | 🟢 |
+| T2 Weekly active users | ≥ 100 | unknown: launch week starts today; first reading on 21 Dec (R53, 3 min from you) | ⚪ |
+| T3 Week-2 return rate | ≥ 25% | not measured yet; R13 ships it before the first reading on 28 Dec | ⚪ |
+| T4 Coverage of the top 40 venues | ≥ 80% | official 25 of 49 = 51% (4 Dec); about 59% now by our estimate. Missing: Scala 3, Rovati 4, ADI 2 shows (R7c to R7e); civic venues wait on the Comune | 🟡 |
+| T5 Fresh data every night | 6 of 7 nights | 7 of 7 nights green (8 to 14 Dec); 0 expired of 87 shows | 🟢 |
 
 🟢 on track · 🟡 at risk · 🔴 not started / blocked · ⚪ unknown
 
 ## Launch progress
 
-`████████░░` **8 of 10** launch items done ([ROADMAP.md](ROADMAP.md), "Now")
+`██████████` **10 of 10** launch items done ([ROADMAP.md](ROADMAP.md), "Launch"). Milestone M1 met on 13 Dec. Next: M2 on 21 Dec, T4 at 80%.
 
 | Done | In progress | Next up |
 |---|---|---|
-| R1 nightly refresh · R2 auto-deploy · R3 hosting config · R4 installable app · R5 ended shows hidden · R8 share links · R9 privacy page · R10 reminders · also R6, R11, R17, R7a Brera adapter and R34 Discover opens on what's on (10 Dec) | R7b Ambrosiana adapter merged but returns 0 shows (to debug) | R3b last steps (you) · R19 scheduler setup, `DEPLOY.md` §6 (you; code merged in PR #30, not deployed) · then R16 launch smoke check · week-50 visible work R34 to R41 (plan merged in PR #42) |
+| All launch items: web app live, installable, share links, privacy page, reminders, nightly refresh on time (R19), ended shows hidden, launch check GO | PR #60 (compact Discover header) waits for your review | This week, in order: R38a map never blank on a cold start · R7e Rovati, R7c Scala, R7d ADI adapters · R13 retention metric · R43 official T4 recount |
 
 ## What happened recently
 
+- **14 Dec:** sprint plan. Launch day. The 13 Dec launch check was GO and the refresh and uptime checks now run on time. Brera (3 shows) and Ambrosiana (2) are listed. Shows without art form fell from 51 to 28. Week goal: keep launch visitors (T2, T3) and add the 11 missing shows so T4 can reach 80% by 21 Dec.
 - **11 Dec:** weekly review. Nine PRs merged on 10 Dec (Brera adapters, Ambrosiana adapter, Discover redesign start, master-list plan, civic and artaround legal notes, CI fix). No open PRs. Legal: no launch blocker. Risks: production URL unconfirmed, scheduler drifting, Ambrosiana shows 0, `artForms` gaps rose to 51.
 
 - **7 Dec:** sprint plan. Merged since last week: scrape report, coverage list, permanent-vs-temporary count, share links, reminders, and the code for an on-time scheduler (PRs #27 to #35; the scheduler is not live yet, it needs your setup in `DEPLOY.md` §6, R19). Seven agent PRs waited for you (#36 to #42); #42 and #41 have since merged.
@@ -44,8 +45,8 @@ _Last updated: 2026-12-11 (weekly review, week 50)_
 
 ## What we need from you
 
-See [CEO_INBOX.md](CEO_INBOX.md). Launch is Mon 14 Dec and one thing decides it: finish R3b (set `CLIENT_URL` on Render, open the production URL on a phone), about 15 min. Then the scheduler setup in `DEPLOY.md` §6 (~10 min), approve the week-51 outreach drafts, send two permission emails (Art Around, Comune), and approve the charter wording.
+See [CEO_INBOX.md](CEO_INBOX.md) and the "CEO this week" table in [ROADMAP.md](ROADMAP.md). About 60 min of PR reviews, starting with #60, plus: launch outreach (20 min to set up), send the Comune and Art Around emails (5 min each), a Lighthouse check (5 min), and on 21 Dec one telemetry number (3 min). Optional: check Render's build filter (3 min).
 
 ## Production right now
 
-API 🟢 up (public API host, 11 Dec) · live commit `151ec9b`, no server changes since · 86 shows, 60 venues · last data refresh 11 Dec 04:15 UTC ✅ (manual run) · one uptime check failed 11 Dec 11:00 UTC, next passed · site on pages.dev not reachable from here · Supabase and Render dashboards not checked this run
+API 🟢 up (14 Dec, 07:45 UTC) · live commit `0d46e24`; `main` is `4753140` but nothing in `server/` differs, so the API is current (why Render skipped it: R52) · 87 shows, 62 venues · last data refresh 14 Dec 04:15 UTC ✅ · uptime checks green · Render and Supabase dashboards not reachable from this run · site on pages.dev not reachable from here
