@@ -208,7 +208,7 @@ export const it: Record<MessageKey, string> = {
 
   // ── First-run diagnostics notice ──────────────────────────────────────────
   'notice.label':   'Avviso sui dati diagnostici',
-  'notice.text':    'Dati diagnostici anonimi per correggere i bug e capire se le persone tornano. Niente cookie né pubblicità.',
+  'notice.text':    'Inviamo dati anonimi per correggere i bug e capire se le persone tornano. Niente cookie né pubblicità.',
   'notice.turnOff': 'Disattiva',
   'notice.privacy': 'Privacy',
   'notice.ok':      'OK',

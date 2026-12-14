@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import {
   loadList, statusMessage, isWaiting, readSavedList, dropEnded, romeToday,
-  SLOW_AFTER_MS, type ListLoad, type ResponseLike,
+  SLOW_AFTER_MS, WAKING_AFTER_MS, type ListLoad, type ResponseLike,
 } from '../coldStart'
 import { FROM_CACHE_HEADER, SAVED_AT_HEADER } from '../swRules'
 
@@ -80,7 +80,10 @@ describe('loadList — cold API (Render waking up)', () => {
   it('says the server is waking up when nothing is saved (first visit)', async () => {
     const net = deferredFetch()
     const r = run(net.fetch, null)
-    await vi.advanceTimersByTimeAsync(SLOW_AFTER_MS)
+    // A slowish warm API is not called a cold start: still "loading" here.
+    await vi.advanceTimersByTimeAsync(WAKING_AFTER_MS - 1)
+    expect(r.statuses()).toEqual(['loading'])
+    await vi.advanceTimersByTimeAsync(1)
 
     expect(last(r.states)).toEqual({ status: 'waking', data: null })
     expect(isWaiting('waking')).toBe(true)
@@ -161,6 +164,26 @@ describe('loadList — offline', () => {
     const r = run(async () => bad, SAVED)
     await vi.advanceTimersByTimeAsync(0)
     expect(last(r.states)).toEqual({ status: 'saved-offline', data: SAVED })
+  })
+})
+
+describe('loadList — waking timer', () => {
+  it('never says "waking" after the network has answered', async () => {
+    const net = deferredFetch()
+    const r = run(net.fetch, null)
+    await vi.advanceTimersByTimeAsync(SLOW_AFTER_MS)
+    net.resolve(response(FRESH))
+    await vi.advanceTimersByTimeAsync(WAKING_AFTER_MS * 2)
+    expect(r.statuses()).toEqual(['loading', 'fresh'])
+  })
+
+  it('stays silent after cancel between the two timers', async () => {
+    const net = deferredFetch()
+    const r = run(net.fetch, null)
+    await vi.advanceTimersByTimeAsync(SLOW_AFTER_MS)
+    r.cancel()
+    await vi.advanceTimersByTimeAsync(WAKING_AFTER_MS * 2)
+    expect(r.statuses()).toEqual(['loading'])
   })
 })
 

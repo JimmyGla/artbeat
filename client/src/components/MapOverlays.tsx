@@ -58,6 +58,10 @@ export function isPinHintDone(): boolean { return hintDone }
 /** For tests. */
 export function __resetPinHint(): void { hintDone = false }
 
+/**
+ * Small controls below get a 44 px hit area (WCAG 2.5.5) from an invisible
+ * ::after box (marked data-hit), so they look as small as before.
+ */
 export function TapPinHint({ onDismiss }: { onDismiss: () => void }) {
   const { t } = useT()
   return (
@@ -67,7 +71,8 @@ export function TapPinHint({ onDismiss }: { onDismiss: () => void }) {
         type="button"
         onClick={onDismiss}
         aria-label={t('map.dismissHint')}
-        className="w-8 h-8 -my-1 flex items-center justify-center rounded-full hover:bg-white/10"
+        data-hit="44"
+        className="relative w-8 h-8 -my-1 flex items-center justify-center rounded-full hover:bg-white/10 after:absolute after:-inset-1.5 after:content-['']"
       >
         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -108,7 +113,8 @@ export function MapLegend({ entries, defaultOpen = false }: { entries: LegendEnt
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="map-legend-list"
-        className="flex items-center gap-1.5 bg-white/95 rounded-full shadow-md pl-2.5 pr-3 min-h-[36px] text-xs font-semibold text-gray-700 active:scale-95 transition-transform"
+        data-hit="44"
+        className="relative flex items-center gap-1.5 bg-white/95 rounded-full shadow-md pl-2.5 pr-3 min-h-[36px] text-xs font-semibold text-gray-700 active:scale-95 transition-transform after:absolute after:-inset-y-1 after:inset-x-0 after:content-['']"
       >
         <span className="flex -space-x-1" aria-hidden="true">
           {entries.slice(0, 4).map((e) => (

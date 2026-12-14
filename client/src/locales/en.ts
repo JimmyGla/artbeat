@@ -213,7 +213,7 @@ export const en = {
 
   // ── First-run diagnostics notice ──────────────────────────────────────────
   'notice.label':   'Diagnostics notice',
-  'notice.text':    'Anonymous diagnostics help us fix bugs and see if people come back. No cookies, no ads.',
+  'notice.text':    'We send anonymous diagnostics to fix bugs and see if people come back. No cookies, no ads.',
   'notice.turnOff': 'Turn off',
   'notice.privacy': 'Privacy',
   'notice.ok':      'OK',

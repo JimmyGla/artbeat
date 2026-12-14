@@ -125,8 +125,8 @@ describe('notice size (R38)', () => {
   // It used to be a card with a second row of buttons covering the bottom
   // third of the map. Layout can't be measured in Node, so this pins what
   // keeps it under ~10% of a 375x812 screen: one row, small text, short copy.
-  // At 12 px a line holds ~45 characters beside the OK button, so the text
-  // plus "Privacy · Turn off" is 3 lines, about 64 px (~8% of 812 px).
+  // At 12 px a line holds ~35 characters beside the two buttons, so the text
+  // plus "Privacy" is 3-4 lines (measured 60-76 px in Chrome at 375x812).
   it('is a single-row strip in small text', () => {
     const html = render()
     expect(html).toContain('data-notice="strip"')
@@ -135,15 +135,25 @@ describe('notice size (R38)', () => {
     expect(html).not.toContain('text-sm')
   })
 
+  it('gives Privacy, Turn off and OK each a 44 px hit area without a taller strip', () => {
+    const html = render()
+    expect(html.match(/data-hit="44"/g)).toHaveLength(3)
+    expect(html).not.toMatch(/min-h-\[44px\]/) // visual height stays 32 px
+    // "Turn off" is a button as prominent as OK, not a text link.
+    expect(html).toMatch(/<button[^>]*border[^>]*>Turn off<\/button>/)
+    expect(html).toMatch(/<button[^>]*>OK<\/button>/)
+  })
+
   it('keeps the copy short in both languages', () => {
     for (const dict of [en, itDict]) {
-      const line = `${dict['notice.text']} ${dict['notice.privacy']} · ${dict['notice.turnOff']}`
-      expect(line.length, line).toBeLessThanOrEqual(130)
+      const line = `${dict['notice.text']} ${dict['notice.privacy']}`
+      expect(line.length, line).toBeLessThanOrEqual(115)
     }
   })
 
   it('still says what is sent, why, and that there are no cookies or ads', () => {
-    expect(en['notice.text']).toMatch(/anonymous diagnostics/i)
+    expect(en['notice.text']).toMatch(/we send anonymous diagnostics/i)
+    expect(itDict['notice.text']).toMatch(/^Inviamo dati anonimi/)
     expect(en['notice.text']).toMatch(/fix bugs/i)
     expect(en['notice.text']).toMatch(/come back/i)
     expect(en['notice.text']).toMatch(/no cookies, no ads/i)

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { loadList, SLOW_AFTER_MS, type ListLoad, type ListStatus, type ResponseLike } from '../../lib/coldStart'
+import { loadList, SLOW_AFTER_MS, WAKING_AFTER_MS, type ListLoad, type ListStatus, type ResponseLike } from '../../lib/coldStart'
 import { setLang } from '../../lib/i18n'
 import { en } from '../../locales/en'
 import { it as itDict } from '../../locales/it'
@@ -12,8 +12,8 @@ import {
 /**
  * R38: the map is never blank on a cold API. The API (Render free tier)
  * sleeps and can take a minute to answer; within 1 s the map must show the
- * saved shows or skeleton pins with a friendly "waking up" line, never a bare
- * spinner. MapPage needs Leaflet and a real browser, so this drives the same
+ * saved shows or skeleton pins with "Loading shows…", never a bare spinner;
+ * after ~2.5 s with nothing saved, a friendly "waking up" line. MapPage needs Leaflet and a real browser, so this drives the same
  * loadList → overlay path it uses, with a mocked slow API.
  */
 
@@ -55,13 +55,20 @@ describe('map on a cold API (mocked slow API)', () => {
     expect(html).not.toContain('animate-spin')
   })
 
-  it('first visit: within 1 s, skeleton pins and a friendly "waking up" line', async () => {
+  it('first visit: skeleton pins and "Loading shows…" within 1 s, then a friendly "waking up" line', async () => {
     expect(SLOW_AFTER_MS).toBeLessThan(1000)
     const now = start(null)
     await vi.advanceTimersByTimeAsync(1000)
 
+    expect(now().status).toBe('loading')
+    let html = overlay(now().status)
+    expect(html).toContain(SKELETON)
+    expect(html).toContain(en['map.loadingShows'])
+    expect(html).not.toContain('animate-spin')
+
+    await vi.advanceTimersByTimeAsync(WAKING_AFTER_MS - 1000)
     expect(now().status).toBe('waking')
-    const html = overlay(now().status)
+    html = overlay(now().status)
     expect(html).toContain(SKELETON)
     expect(html).toMatch(/waking up/i)
     expect(html).toContain('role="status"')
@@ -98,6 +105,7 @@ describe('"Tap a pin" hint', () => {
     const html = renderToStaticMarkup(<TapPinHint onDismiss={() => {}} />)
     expect(html).toContain('Tocca un segnaposto')
     expect(html).toContain(`aria-label="${itDict['map.dismissHint']}"`)
+    expect(html).toContain('data-hit="44"') // 32 px × with a 44 px hit box
   })
 
   it('is done for the rest of the session once a pin is tapped, without storing anything', () => {
@@ -123,6 +131,7 @@ describe('legend', () => {
     expect(html).toContain('aria-expanded="false"')
     expect(html).toContain('Legend')
     expect(html).toContain('background-color:#E11D48')
+    expect(html).toContain('data-hit="44"') // 36 px pill with a 44 px hit box
     expect(html).not.toContain('Photography')
   })
 
