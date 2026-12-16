@@ -5,6 +5,7 @@ Owned by `product-manager`. Each task fits one Claude Code session and says how
 
 Status: `ready` · `in-progress (PR link)` · `review (PR link)` · `blocked (why)` · `done (PR link)` · `ceo` (needs the CEO, not code)
 
+> 2026-12-16 (week 51): R54 to R57 added from `reports/2026-w51-data.md`; R54 (withdrawn shows never restored, hides Castello's only temporary show) is the first `ready` task.
 > **Re-verified 2026-12-14 (week 51, launch day).** Checked against `gh api repos/jimmygla/artbeat/pulls`, `git log origin/main` (`4753140`) and the live API. `/health` 200, live commit `0d46e24`; `git diff 0d46e24 origin/main -- server/` is empty, so the API runs current server code. `/ready` 200. `/api/cities/milan/exhibitions`: 87 entries, 0 past their end date, 28 without `artForms`. One open agent PR: #60 (R35).
 > Marked done this week: **R3b** (CEO phone check 13 Dec: map loads with data, PWA installs; `reports/2026-12-13-launch-check-web.md`), **R16** (launch check 13 Dec: CORS for pages.dev confirmed, `/privacy` live with controller, SRE GO), **R19** (refresh dispatched at 04:15:15 UTC on 11 to 14 Dec, uptime about every 30 min since 12 Dec, Actions history), **R34** (#44, merged 10 Dec), **R7b** (#40, merged 10 Dec; Ambrosiana returns 2 shows on 12 to 14 Dec). PR #39 (R7g) and #37 (R7f) are merged; both now wait only on the CEO's emails.
 > **M1 met on 13 Dec** (launch check GO). No Lighthouse run is recorded yet (R50). Next milestone: **M2 on 21 Dec, T4 at 80%**. T4 is officially 51% (4 Dec count), indicatively 59%; R7c, R7d and R7e add exactly the 11 shows the gap needs (`reports/2026-w51-metrics.md`). T2 and T3 are unknown: the first cohort starts today.
@@ -58,6 +59,17 @@ All launch blockers are done. Kept for the record.
 | R1 | Nightly refresh green on its schedule | 3 consecutive green scheduled runs | Actions history | done (7 of 7 nights 8 to 14 Dec) |
 | R2 | Render auto-deploy; live API = `main` | live `/health.commit` has no `server/` diff with `main` | `curl /health` + `git diff <live> origin/main -- server/` | done (14 Dec: live `0d46e24`, no `server/` diff with `4753140`; why the commit lags is R52) |
 | R5 | Hide shows past their end date | none with `endsOn < today` | server test + live check | done (14 Dec: 0 expired of 87) |
+
+## Data correctness — week 2026-w51 (added 2026-12-16)
+
+From the w51 data-health run (`reports/2026-w51-data.md`). **R54 ranks ahead of everything below the launch blockers.** It is the cheapest show-count gain this week: a bug hides Castello Sforzesco's only temporary show (Cattaneo, ~500k visits/yr), plus Nanda Vigo (Sant'Ambrogio) and Sol Levante (Matalon). SOIL (MUDEC) and Schifano (Citterio) are next, at `missedRuns` 2. R55 to R57 are small and follow in order. IDs continue after R53 (the highest on the unmerged w51 branch).
+
+| ID | Task (size) | Done when | Verified by | Status |
+|---|---|---|---|---|
+| R54 | `reconcile`: when a healthy source lists an automatically withdrawn row again, clear `withdrawnAt`; deliberate hides (Brera's Olmi row) get their own new nullable marker column, added first and backfilled for Olmi, so they stay hidden (add-before-remove: new column only, nothing dropped in this release). Test first (S) | after the next nightly, Cattaneo, Nanda Vigo and Sol Levante appear in `/api/cities/milan/exhibitions` and Olmi does not | `reconcile` unit test (auto-withdrawn row seen again is restored; deliberately hidden row stays hidden; unhealthy source restores nothing) + CI + live `/exhibitions` check after the nightly | ready |
+| R55 | `refresh-data.yml` gate: skip the fallback cron when a successful refresh already ran today (UTC) or in the last 23 h (today 20 h, which let a 20-h-late cron crawl every source twice on 16 Dec); `reconcile` counts at most one miss per row per UTC day (XS) | a late cron after a 04:15 dispatch prints "Skipped"; no source is crawled twice on the same UTC day | `reconcile` unit test for same-day runs + Actions history over the next 7 nights | ready (after R54: same file) |
+| R56 | Ambrosiana returned 0 links on 11 Dec and on 16 Dec 04:15 (four hours after a run that found 3), with no error. Find the cause (timeout, empty render, rate limit after an earlier crawl) without raising request rates; fix it or document it. Pairs with R49 (WARN on 0-row sources) (S) | 7 nights in a row with Ambrosiana rows, or the cause documented in `coverage.md` with a fix task | Actions logs (per-source report) + fixture test if the parser changes | ready |
+| R57 | Placeholder venues: "Piero Dorazio, Geometrie cromatiche" sits at the placeholder "Galleria Lombardi Roma" (arte.it), and a "Milan" placeholder holds 2 hidden rows. Resolve the real venue from the arte.it page, or leave it unconfirmed and hidden from the map; never guess (XS) | 0 visible rows at placeholder venues (`isPlaceholder`) | server test on the venue mapping + live `/exhibitions` check after the nightly | ready |
 
 ## Visible work (from w50; remaining rows)
 
