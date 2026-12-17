@@ -6,23 +6,14 @@ CEO, in one place, so a week's decisions take one sitting.
 Each item: what's asked · the team's recommendation · **what happens if you
 don't answer** · time it takes you.
 
-_Last rewritten: 2026-12-11 (week 50)._
+_Last rewritten: 2026-12-11 (week 50). Updated 2026-12-14 (sprint plan): items 1 and 2 are done; new items below._
 
 ## Open
 
 Most important first. Launch is Mon 14 Dec.
 
-1. **Finish the web launch (R3b), ~15 min, before Monday.** Set `CLIENT_URL`
-   on Render to the production pages.dev URL, then open that URL on a phone and
-   check the map loads with data and the privacy page opens. The team can't
-   reach pages.dev or the API host from its sandbox, so T1 is unconfirmed.
-   · Recommend: do it this weekend; then tell the team the URL so the smoke check (R16) and the growth drafts can run.
-   · **Default:** launch slips until it is done. · 15 min.
-2. **Scheduler setup (R19), `DEPLOY.md` §6, ~10 min.** Without it the nightly
-   refresh runs at 13:00 to 20:00 UTC instead of 04:15, and the 30-minute
-   uptime check runs every 8 to 12 hours (one failed uptime run on 11 Dec, 11:00 UTC; the next passed). Also add a free external pinger on `/health`.
-   · Recommend: do it with item 1.
-   · **Default:** schedules keep drifting; nothing breaks. · 10 min.
+1. **Done 14 Dec:** web launch (R3b) and scheduler (R19) are finished; thank you.
+2. **Small checks this week (see ROADMAP "CEO this week"):** Lighthouse on pages.dev (R50, 5 min) · Render build filter (R52, 3 min, optional) · telemetry line on 21 Dec (R53, 3 min). Defaults: T1 stays "met on your word", T2 stays unknown.
 3. **Week-51 outreach: approve and send (drafts ready).** Plan in
    `company/growth/launch-plan-w51.md`: (a) 10 to 20 personal WhatsApp messages Mon to Wed; (b) at most one community post per day from Tue (r/milano, one student group, one expat group); (c) 5 gallery emails Thu to Fri, after we check each listing. All need item 1 first.
    · Recommend: approve (a) now; send (b) and (c) yourself once the URL works and a WhatsApp link preview is checked.
