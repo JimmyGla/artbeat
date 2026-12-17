@@ -28,7 +28,7 @@ _Last updated: 2026-12-14 (sprint plan, week 51)_
 
 | Done | In progress | Next up |
 |---|---|---|
-| All launch items: web app live, installable, share links, privacy page, reminders, nightly refresh on time (R19), ended shows hidden, launch check GO | PR #60 (compact Discover header) waits for your review | This week, in order: R38a map never blank on a cold start · R7e Rovati, R7c Scala, R7d ADI adapters · R13 retention metric · R43 official T4 recount |
+| All launch items: web app live, installable, share links, privacy page, reminders, nightly refresh on time (R19), ended shows hidden, launch check GO | Nothing open; #60, #62 and #63 merged on 17 Dec | This week, in order: R54 restore wrongly withdrawn shows · R7e Rovati, R7c Scala, R7d ADI adapters · R13 retention metric · R43 official T4 recount |
 
 ## What happened recently
 
@@ -45,7 +45,7 @@ _Last updated: 2026-12-14 (sprint plan, week 51)_
 
 ## What we need from you
 
-See [CEO_INBOX.md](CEO_INBOX.md) and the "CEO this week" table in [ROADMAP.md](ROADMAP.md). About 60 min of PR reviews, starting with #60, plus: launch outreach (20 min to set up), send the Comune and Art Around emails (5 min each), a Lighthouse check (5 min), and on 21 Dec one telemetry number (3 min). Optional: check Render's build filter (3 min).
+See [CEO_INBOX.md](CEO_INBOX.md) and the "CEO this week" table in [ROADMAP.md](ROADMAP.md). PR reviews as they come (about 10 min each), plus: launch outreach (20 min to set up), send the Comune and Art Around emails (5 min each), a Lighthouse check (5 min), and on 21 Dec one telemetry number (3 min). Optional: check Render's build filter (3 min).
 
 ## Production right now
 
