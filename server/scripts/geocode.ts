@@ -15,26 +15,29 @@ let lastCall = 0
 
 export interface Coords { lat: number; lng: number }
 
-export async function geocode(address: string, cityHint = 'Milan, Italy'): Promise<Coords | null> {
-  if (!address || address.trim().length < 8) return null
+/** One Nominatim result. `address` is there because every call asks for it. */
+export interface NominatimHit {
+  lat: string
+  lon: string
+  /** What kind of place was matched: "city", "town", "quarter", "place"… */
+  addresstype?: string
+  address?: Record<string, string>
+  geojson?: { type: string; coordinates: unknown }
+}
 
+/** Top hit for a search, rate-limited. Null when nothing matched or the call failed. */
+export async function searchNominatim(params: Record<string, string>): Promise<NominatimHit | null> {
   const wait = MIN_INTERVAL_MS - (Date.now() - lastCall)
   if (wait > 0) await new Promise((r) => setTimeout(r, wait))
   lastCall = Date.now()
 
   try {
-    const query = encodeURIComponent(`${address}, ${cityHint}`)
-    const res = await fetch(`${NOMINATIM}?q=${query}&format=json&limit=1`, {
+    const query = new URLSearchParams({ ...params, format: 'json', limit: '1', addressdetails: '1' })
+    const res = await fetch(`${NOMINATIM}?${query}`, {
       headers: { 'User-Agent': 'ArtBeat-Scraper/1.0 (+https://github.com/artbeat)' },
     })
     if (!res.ok) return null
-
-    const data = (await res.json()) as Array<{ lat: string; lon: string }>
-    if (!data.length) return null
-
-    const lat = parseFloat(data[0].lat)
-    const lng = parseFloat(data[0].lon)
-    return isNaN(lat) || isNaN(lng) ? null : { lat, lng }
+    return ((await res.json()) as NominatimHit[])[0] ?? null
   } catch {
     return null
   }
@@ -42,16 +45,18 @@ export async function geocode(address: string, cityHint = 'Milan, Italy'): Promi
 
 // ─── Venue geocoding with fallbacks ──────────────────────────────────────────
 //
-// `geocode` appends "Milan, Italy" to everything, which broke every venue
-// outside the city ("…, Vimercate, Milan, Italy" finds nothing), and it takes
-// Nominatim's first hit on trust. Listing sites also write addresses Nominatim
-// cannot parse ("Via A. Manzoni 45"). So for scraped venues: try the address,
-// then the venue's own name, and accept a hit only when it lies in the town
-// the address names. Without that check, "Via Manzoni 45, Milano" lands in
-// Vignate, 15 km away.
+// Nominatim's first hit cannot be taken on trust: "Milano" also names the
+// province, so "Via Manzoni 12, 20121 Milano" matches a Via Manzoni 12 in
+// Cusano Milanino. Listing sites also write addresses it cannot parse ("Via A.
+// Manzoni 45"). So: try the address, then the venue's own name, and accept a
+// hit only when it lies in the town the address names.
+//
+// There is deliberately no unchecked address lookup here. There used to be
+// one, and it put Museo Poldi Pezzoli 9 km and Villa Necchi Campiglio 13 km
+// from where they are.
 
 /** Fold "Milan" into "milano", accents and case, for comparing town names. */
-function normTown(s: string): string {
+export function normTown(s: string): string {
   const t = s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim()
   return t === 'milan' ? 'milano' : t
 }
@@ -92,25 +97,11 @@ export function inTown(address: Record<string, string> | undefined, town: string
 
 export async function geocodeVenue(venue: { name: string; address: string }): Promise<Coords | null> {
   for (const { query, town } of venueGeocodeQueries(venue)) {
-    const wait = MIN_INTERVAL_MS - (Date.now() - lastCall)
-    if (wait > 0) await new Promise((r) => setTimeout(r, wait))
-    lastCall = Date.now()
-
-    try {
-      const url = `${NOMINATIM}?q=${encodeURIComponent(query)}&format=json&limit=1&addressdetails=1`
-      const res = await fetch(url, {
-        headers: { 'User-Agent': 'ArtBeat-Scraper/1.0 (+https://github.com/artbeat)' },
-      })
-      if (!res.ok) continue
-      const data = (await res.json()) as Array<{ lat: string; lon: string; address?: Record<string, string> }>
-      const hit = data[0]
-      if (!hit || !inTown(hit.address, town)) continue
-      const lat = parseFloat(hit.lat)
-      const lng = parseFloat(hit.lon)
-      if (!isNaN(lat) && !isNaN(lng)) return { lat, lng }
-    } catch {
-      // try the next query
-    }
+    const hit = await searchNominatim({ q: query })
+    if (!hit || !inTown(hit.address, town)) continue
+    const lat = parseFloat(hit.lat)
+    const lng = parseFloat(hit.lon)
+    if (!isNaN(lat) && !isNaN(lng)) return { lat, lng }
   }
   return null
 }

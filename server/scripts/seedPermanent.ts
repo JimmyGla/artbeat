@@ -18,7 +18,7 @@ import * as dotenv from 'dotenv'
 import * as path from 'path'
 import * as fs from 'fs'
 import { MILAN_VENUES, normalizeForMatch } from './venues'
-import { geocode } from './geocode'
+import { geocodeVenue } from './geocode'
 import { setArtForms } from './artFormTags'
 import { ensureMilanCity } from './milanCity'
 
@@ -75,7 +75,7 @@ export async function seedPermanentCollections(prisma: PrismaClient, dry = false
       )
       if (!known) { unmatchedVenues.push(c.venue); continue }
 
-      const coords = dry ? null : await geocode(known.address)
+      const coords = dry ? null : await geocodeVenue(known)
       if (!dry && !coords) {
         // No coordinates means no honest pin. Record it rather than placing one.
         unmatchedVenues.push(`${c.venue} (geocoding failed)`)
@@ -96,6 +96,20 @@ export async function seedPermanentCollections(prisma: PrismaClient, dry = false
         console.log(`  + venue  ${known.name}`)
       }
       if (dry) continue
+    } else if (venue.isPlaceholder && !dry) {
+      // Listed but not on the map: its location failed before, or the nightly
+      // location check took it down. Try again from the curated address.
+      const known = MILAN_VENUES.find(
+        (v) => normalizeForMatch(v.name) === normalizeForMatch(c.venue),
+      )
+      const coords = known && await geocodeVenue(known)
+      if (coords) {
+        venue = await prisma.venue.update({
+          where: { id: venue.id },
+          data:  { address: known.address, lat: coords.lat, lng: coords.lng, isPlaceholder: false },
+        })
+        console.log(`  ✓ located  ${known.name}`)
+      }
     }
 
     const data = {

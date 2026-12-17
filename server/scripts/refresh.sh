@@ -65,6 +65,8 @@ fi
 run_stage "seed permanent"      npm run --silent db:seed-permanent     || FAILED=1
 run_stage "reconcile"           npm run --silent db:reconcile          || FAILED=1
 run_stage "repair venues"       npm run --silent db:repair-venues       || FAILED=1
+# Pins found outside the town their address names, in the job output too.
+grep '⚠ ALERT venue location' "$LOG" || true
 run_stage "repair descriptions" npm run --silent db:repair-descriptions || FAILED=1
 run_stage "tag art forms"       npm run --silent db:tag-art-forms       || FAILED=1
 run_stage "audit"               npm run --silent db:audit              || FAILED=1
