@@ -101,7 +101,6 @@ export const en = {
   'discover.date.month':        'This month',
   'discover.date.all':          'All',
   'discover.nearMe':            'Near me',
-  'discover.nearMeOn':          'Near me · 5 km',
   'discover.locating':          'Locating…',
   'discover.closestFirst':      'closest first',
   'discover.viewMode':          'View mode',
@@ -116,6 +115,12 @@ export const en = {
   'discover.empty.onNow.body':  'Try adjusting your filters or search term, or check back later — listings change weekly.',
   'discover.empty.venues.title': 'No venues found',
   'discover.empty.venues.body':  'No venues match your current search. Try a different city or clear your filters.',
+  'discover.quickFilters':      'Quick filters',
+  'discover.filters.when':      'When',
+  'discover.filters.nearMeHint': 'Within 5 km, closest first',
+  'discover.filters.clear':     'Clear filters',
+  'discover.filters.show':      'Show {what}',
+  'discover.filters.close':     'Close filters',
 
   // ── Map ───────────────────────────────────────────────────────────────────
   'map.title':             'Map',
