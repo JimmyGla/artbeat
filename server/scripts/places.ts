@@ -35,6 +35,8 @@ export interface Place {
   websiteNote: string | null
   /** Confirmed from the place's own site (R59); null until then, never guessed. */
   address: string | null
+  /** What the master list itself says about the location: a lead for R59, never an address. */
+  addressHint: string | null
   /** Tracking-table ids marked `duplicate` and merged into this row. */
   mergedIds: string[]
 }

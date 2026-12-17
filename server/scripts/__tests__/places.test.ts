@@ -123,6 +123,13 @@ describe('places.json registry (R58)', () => {
     // R59 fills addresses from the places' own sites; until then they are null.
     for (const p of places) {
       if (p.address !== null) expect(p.address.trim(), p.masterId).not.toBe('')
+      if (p.addressHint !== null) expect(p.addressHint.trim(), p.masterId).not.toBe('')
     }
+  })
+
+  it('keeps what the list says about a location as a hint, not an address', () => {
+    const merini = byId.get('ML-037') as Place
+    expect(merini.address).toBeNull()
+    expect(merini.addressHint).toContain('via Magolfa 30')
   })
 })
