@@ -10,7 +10,9 @@
  *   2. re-resolves their events offline, by matching the curated venue list
  *      against each event's stored title and description — no network, no
  *      re-crawling the sources;
- *   3. geocodes any venue it newly creates or promotes.
+ *   3. geocodes any venue it newly creates or promotes;
+ *   4. checks every pin lies in the town its address names, and moves or hides
+ *      the ones that do not (see venueLocation.ts).
  *
  * Idempotent: safe to run repeatedly.  Run with `npm run db:repair-venues`.
  */
@@ -19,7 +21,8 @@ import { PrismaClient, VenueType } from '@prisma/client'
 import * as dotenv from 'dotenv'
 import * as path from 'path'
 import { matchKnownVenue, isUsableVenueName, inferVenueKind } from './venues'
-import { geocode } from './geocode'
+import { geocodeVenue } from './geocode'
+import { recheckVenueLocations } from './venueLocation'
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') })
 
@@ -54,7 +57,7 @@ async function main() {
     where:  { venue: { isPlaceholder: true } },
     select: {
       id: true, title: true, description: true,
-      venue: { select: { cityId: true, city: { select: { name: true } } } },
+      venue: { select: { cityId: true } },
     },
   })
 
@@ -74,7 +77,7 @@ async function main() {
     })
 
     if (!venue || venue.isPlaceholder) {
-      const coords = await geocode(match.address, `${ev.venue.city.name}, Italy`)
+      const coords = await geocodeVenue(match)
 
       if (venue) {
         venue = await prisma.venue.update({
@@ -127,10 +130,23 @@ async function main() {
     }
   }
 
+  // ── 4. Check pins against their stated town ───────────────────────────────
+  let relocated = 0
+  let hidden = 0
+  for (const city of cities) {
+    const result = await recheckVenueLocations(prisma, city)
+    relocated += result.moved.length
+    hidden    += result.hidden.length
+  }
+  // A hidden venue has left the map and needs a person to look at its address.
+  // It is a placeholder from now on, so this fails one run, not every run.
+  if (hidden) process.exitCode = 1
+
   console.log('\n─────────────────────────────────────────')
   console.log(`  Re-homed events     : ${moved}`)
   console.log(`  Still unlocated     : ${stillUnknown}`)
   console.log(`  Venue types inferred: ${retyped}`)
+  console.log(`  Pins moved / hidden : ${relocated} / ${hidden}`)
   console.log('─────────────────────────────────────────')
   console.log('\nUnlocated events remain visible in Discover but are withheld')
   console.log('from the map. Re-run the scraper to resolve more of them.')
