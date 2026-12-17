@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { mapEvents, pinLegend, type MapItem } from '../mapFilters'
+import { mapEvents, NO_FORM_COLOR, pinLegend, type MapItem } from '../mapFilters'
 import { applyDateChip, isOnDuring, todayRange, type DateChip } from '../dateRanges'
 import { whatsOnList } from '../discoverList'
 
@@ -90,7 +90,7 @@ describe('pinLegend (R38)', () => {
   const painting = { slug: 'painting', name: 'Painting', color: '#E11D48' }
   const photo    = { slug: 'photography', name: 'Photography', color: '#0EA5E9' }
   const drawing  = { slug: 'drawing', name: 'Drawing', color: '#E11D48' } // same colour as painting
-  const FALLBACK = '#7C3AED'
+  const FALLBACK = NO_FORM_COLOR
 
   it('lists each pin colour once, by the lead art form, in order of first use', () => {
     const legend = pinLegend(
@@ -113,6 +113,16 @@ describe('pinLegend (R38)', () => {
     expect(legend).toEqual([
       { color: '#E11D48', form: painting },
       { color: FALLBACK, form: null },
+    ])
+  })
+
+  it('does not call pins with no art form paintings', () => {
+    // Painting's live colour, which is also accentColor's default.
+    const livePainting = { ...painting, color: '#7C3AED' }
+    const legend = pinLegend([{ artForms: [livePainting] }, { artForms: [] }], NO_FORM_COLOR)
+    expect(legend).toEqual([
+      { color: '#7C3AED', form: livePainting },
+      { color: NO_FORM_COLOR, form: null },
     ])
   })
 

@@ -20,7 +20,7 @@ import { useTitle } from '../hooks/useTitle'
 import { API_BASE, connectionError } from '../lib/api'
 import { dropEnded, isWaiting, loadList, readSavedList, type ListStatus } from '../lib/coldStart'
 import type { DateChip } from '../lib/dateRanges'
-import { mapEvents, pinLegend } from '../lib/mapFilters'
+import { mapEvents, NO_FORM_COLOR, pinLegend } from '../lib/mapFilters'
 import {
   MapLegend, MapLoadingLayer, MapStatusLine, TapPinHint, isPinHintDone, markPinHintDone,
 } from '../components/MapOverlays'
@@ -210,7 +210,7 @@ const MapPage = () => {
 
   // What the pin colours mean (R38): only the colours on the map right now.
   const legend = useMemo(
-    () => pinLegend(venueGroups.map((g) => g.nextExhibition), accentColor(null)),
+    () => pinLegend(venueGroups.map((g) => g.nextExhibition), NO_FORM_COLOR),
     [venueGroups],
   )
 
@@ -301,7 +301,7 @@ const MapPage = () => {
           <Marker
             key={group.key}
             position={[group.lat, group.lng]}
-            icon={venueIcon(accentColor(group.nextExhibition.artForms))}
+            icon={venueIcon(accentColor(group.nextExhibition.artForms, NO_FORM_COLOR))}
             eventHandlers={{ click: () => handlePinClick(group) }}
           />
         ))}
@@ -537,7 +537,7 @@ const MapPage = () => {
             ) : (
               <div
                 className="w-full h-28 mt-2 flex items-center justify-center"
-                style={{ backgroundColor: accentColor(selectedGroup.nextExhibition.artForms) + '18' }}
+                style={{ backgroundColor: accentColor(selectedGroup.nextExhibition.artForms, NO_FORM_COLOR) + '18' }}
                 aria-hidden="true"
               >
                 <span className="text-5xl select-none">🎨</span>
@@ -549,8 +549,8 @@ const MapPage = () => {
               <span
                 className="inline-block text-xs font-semibold px-2.5 py-1 rounded-full mb-2"
                 style={{
-                  backgroundColor: accentColor(selectedGroup.nextExhibition.artForms) + '20',
-                  color:           accentColor(selectedGroup.nextExhibition.artForms),
+                  backgroundColor: accentColor(selectedGroup.nextExhibition.artForms, NO_FORM_COLOR) + '20',
+                  color:           accentColor(selectedGroup.nextExhibition.artForms, NO_FORM_COLOR),
                 }}
               >
                 {selectedGroup.nextExhibition.artForms[0] ? artFormName(selectedGroup.nextExhibition.artForms[0], lang) : formatLabel(selectedGroup.nextExhibition.format, lang)}

@@ -37,6 +37,12 @@ export function mapEvents<T extends MapItem>(events: T[], f: MapFilters, now: Da
 
 // ─── Legend (R38) ─────────────────────────────────────────────────────────────
 
+/**
+ * Pins whose show has no art form. A dark slate that no art form uses: with
+ * Painting's purple (accentColor's default) the legend would call them paintings.
+ */
+export const NO_FORM_COLOR = '#334155'
+
 export interface LegendArtForm { slug: string; name: string; color: string }
 
 export interface LegendEntry {
