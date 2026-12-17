@@ -18,9 +18,12 @@ import { useT } from '../hooks/useT'
 import { artFormName, cityName } from '../lib/dataNames'
 import { useTitle } from '../hooks/useTitle'
 import { API_BASE, connectionError } from '../lib/api'
-import { dropEnded, isWaiting, loadList, readSavedList, statusMessage, type ListStatus } from '../lib/coldStart'
+import { dropEnded, isWaiting, loadList, readSavedList, type ListStatus } from '../lib/coldStart'
 import type { DateChip } from '../lib/dateRanges'
-import { mapEvents } from '../lib/mapFilters'
+import { mapEvents, NO_FORM_COLOR, pinLegend } from '../lib/mapFilters'
+import {
+  MapLegend, MapLoadingLayer, MapStatusLine, TapPinHint, isPinHintDone, markPinHintDone,
+} from '../components/MapOverlays'
 import type { MessageKey } from '../lib/i18n'
 import {
   accentColor, admissionLabel, dateLabel, formatLabel,
@@ -126,7 +129,6 @@ const MapPage = () => {
   const [artForms,   setArtForms]   = useState<ArtFormData[]>([])
   const [listStatus, setListStatus] = useState<ListStatus>('loading')
   const loading = isWaiting(listStatus)
-  const listNote = statusMessage(listStatus)
 
   // ── Filters ───────────────────────────────────────────────────────────
   const [filterOpen,         setFilterOpen]         = useState(false)
@@ -137,6 +139,7 @@ const MapPage = () => {
   // ── UI state ──────────────────────────────────────────────────────────
   const [selectedGroup, setSelectedGroup] = useState<VenueGroup | null>(null)
   const [userLocation,  setUserLocation]  = useState<[number, number] | null>(null)
+  const [pinHintDone,   setPinHintDone]   = useState(isPinHintDone)
   const { locate, status: locStatus } = useUserLocation()
 
   // ── Draggable bottom sheet ────────────────────────────────────────────
@@ -152,7 +155,8 @@ const MapPage = () => {
   // ── Fetch events ──────────────────────────────────────────────────────
   // The API sleeps when idle (Render free tier) and can take a minute to
   // answer. loadList shows the list saved on this device meanwhile, or says
-  // the server is waking up, so the map is never just empty. See coldStart.ts.
+  // the server is waking up, so the map is never just empty: skeleton pins
+  // until then (R38). See coldStart.ts.
   useEffect(() => {
     if (!citySlug) return
     setEvents([])
@@ -204,6 +208,12 @@ const MapPage = () => {
     })
   }, [events, selectedCategories, freeOnly, dateChip])
 
+  // What the pin colours mean (R38): only the colours on the map right now.
+  const legend = useMemo(
+    () => pinLegend(venueGroups.map((g) => g.nextExhibition), NO_FORM_COLOR),
+    [venueGroups],
+  )
+
   // A chip change can leave the open sheet pointing at a hidden venue.
   useEffect(() => {
     setSelectedGroup((g) => (g && !venueGroups.some((v) => v.key === g.key) ? null : g))
@@ -229,11 +239,17 @@ const MapPage = () => {
     setSelectedCategories((prev) => prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug])
   }, [])
 
+  const dismissPinHint = useCallback(() => {
+    markPinHintDone()
+    setPinHintDone(true)
+  }, [])
+
   const handlePinClick = useCallback((group: VenueGroup) => {
+    dismissPinHint()
     setSelectedGroup(group)
     setSheetDragY(0)
     setFilterOpen(false)
-  }, [])
+  }, [dismissPinHint])
 
   const closeSheet = useCallback(() => {
     setSelectedGroup(null)
@@ -285,7 +301,7 @@ const MapPage = () => {
           <Marker
             key={group.key}
             position={[group.lat, group.lng]}
-            icon={venueIcon(accentColor(group.nextExhibition.artForms))}
+            icon={venueIcon(accentColor(group.nextExhibition.artForms, NO_FORM_COLOR))}
             eventHandlers={{ click: () => handlePinClick(group) }}
           />
         ))}
@@ -432,32 +448,30 @@ const MapPage = () => {
         © OpenStreetMap
       </a>
 
-      {/* ── LOADING OVERLAY ─────────────────────────────────────────── */}
-      {loading && (
-        <div
-          className="absolute inset-0 z-[500] flex flex-col items-center justify-center gap-3 bg-white/50 backdrop-blur-sm px-8"
-          role="status"
-          aria-label={listNote || t('map.loading')}
-        >
-          <div className="w-9 h-9 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
-          {listNote && (
-            <p className="bg-white rounded-2xl shadow-lg px-4 py-2.5 text-sm text-gray-700 text-center max-w-xs">
-              {listNote}
-            </p>
-          )}
-        </div>
-      )}
+      {/* ── LOADING: skeleton pins, no blocking overlay (R38) ─────────── */}
+      <MapLoadingLayer status={listStatus} />
 
-      {/* ── SAVED-LIST NOTE (cold or unreachable API) ───────────────── */}
-      {!loading && listNote && (
+      {/* ── STATUS LINE + "TAP A PIN" HINT ──────────────────────────── */}
+      {/* Under the date chips. The status says "Loading shows…", then that
+          the server is waking up or the list shown is the saved one. */}
+      <div
+        className="absolute left-0 right-0 z-[999] flex flex-col items-center gap-1.5 px-3 pointer-events-none"
+        style={{ top: 'calc(7rem + env(safe-area-inset-top, 0px))' }}
+      >
+        <MapStatusLine status={listStatus} />
+        {!loading && !pinHintDone && venueGroups.length > 0 && !selectedGroup && (
+          <TapPinHint onDismiss={dismissPinHint} />
+        )}
+      </div>
+
+      {/* ── LEGEND ──────────────────────────────────────────────────── */}
+      {/* High enough to clear the first-run diagnostics strip (~60 px). */}
+      {!selectedGroup && (
         <div
-          className="absolute left-0 right-0 z-[999] flex justify-center px-3 pointer-events-none"
-          style={{ top: 'calc(7rem + env(safe-area-inset-top, 0px))' }}
-          role="status"
+          className="absolute left-3 z-[999] pointer-events-none"
+          style={{ bottom: 'calc(var(--nav-h) + 5rem)' }}
         >
-          <p className="bg-white/95 rounded-full shadow-md px-3.5 py-1.5 text-xs font-medium text-gray-700 text-center">
-            {listNote}
-          </p>
+          <MapLegend entries={legend} />
         </div>
       )}
 
@@ -523,7 +537,7 @@ const MapPage = () => {
             ) : (
               <div
                 className="w-full h-28 mt-2 flex items-center justify-center"
-                style={{ backgroundColor: accentColor(selectedGroup.nextExhibition.artForms) + '18' }}
+                style={{ backgroundColor: accentColor(selectedGroup.nextExhibition.artForms, NO_FORM_COLOR) + '18' }}
                 aria-hidden="true"
               >
                 <span className="text-5xl select-none">🎨</span>
@@ -535,8 +549,8 @@ const MapPage = () => {
               <span
                 className="inline-block text-xs font-semibold px-2.5 py-1 rounded-full mb-2"
                 style={{
-                  backgroundColor: accentColor(selectedGroup.nextExhibition.artForms) + '20',
-                  color:           accentColor(selectedGroup.nextExhibition.artForms),
+                  backgroundColor: accentColor(selectedGroup.nextExhibition.artForms, NO_FORM_COLOR) + '20',
+                  color:           accentColor(selectedGroup.nextExhibition.artForms, NO_FORM_COLOR),
                 }}
               >
                 {selectedGroup.nextExhibition.artForms[0] ? artFormName(selectedGroup.nextExhibition.artForms[0], lang) : formatLabel(selectedGroup.nextExhibition.format, lang)}

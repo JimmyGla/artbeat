@@ -119,3 +119,29 @@ export function SkeletonList({ count = 4 }: { count?: number }) {
     </div>
   )
 }
+
+// ─── SkeletonPins — placeholder pins over the map (R38) ──────────────────────
+
+/** Where the placeholder pins sit, as % of the map: loosely a city centre. */
+const PIN_SPOTS: [left: number, top: number][] = [
+  [48, 46], [38, 40], [58, 38], [44, 58], [62, 54], [30, 52], [54, 66], [70, 44],
+]
+
+/**
+ * Grey pulsing pins painted over the map while the show list loads, so a cold
+ * API never leaves a bare map. Decorative and untouchable: the map under it
+ * still pans and zooms, and screen readers get the status line instead.
+ */
+export function SkeletonPins({ className = '' }: { className?: string }) {
+  return (
+    <div className={`absolute inset-0 pointer-events-none ${className}`} aria-hidden="true" data-skeleton="map-pins">
+      {PIN_SPOTS.map(([left, top]) => (
+        <div
+          key={`${left}-${top}`}
+          className="absolute w-7 h-7 -ml-3.5 -mt-3.5 rounded-full bg-gray-300 border-[3px] border-white shadow animate-pulse"
+          style={{ left: `${left}%`, top: `${top}%` }}
+        />
+      ))}
+    </div>
+  )
+}
