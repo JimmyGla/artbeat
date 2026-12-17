@@ -256,7 +256,13 @@ model Exhibition {
   /// Set once a healthy source has stopped listing this repeatedly — the show
   /// was pulled or cancelled. Excluded from listings, kept for history rather
   /// than deleted, because the alternative is losing data to a scraper bug.
+  /// Cleared by reconcile when the source lists the show again.
   withdrawnAt DateTime?
+
+  /// Set by hand, together with `withdrawnAt`, to hide a show on purpose even
+  /// though its source still lists it. No script sets or clears it. Listings
+  /// filter on `withdrawnAt`; this only stops that from being cleared.
+  hiddenAt DateTime?
 
   /// Deprecated — read `format`. Dropped next release.
   price      Float?
