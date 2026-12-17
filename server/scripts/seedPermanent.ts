@@ -126,7 +126,6 @@ export async function seedPermanentCollections(prisma: PrismaClient, dry = false
       sourceName:  CURATED_SOURCE,
       lastSeenAt:  new Date(),
       missedRuns:  0,
-      withdrawnAt: null,
     }
 
     const existing = await prisma.exhibition.findFirst({
@@ -140,7 +139,11 @@ export async function seedPermanentCollections(prisma: PrismaClient, dry = false
     }
 
     const row = existing
-      ? await prisma.exhibition.update({ where: { id: existing.id }, data })
+      // A collection hidden on purpose stays hidden, though it is still in the file.
+      ? await prisma.exhibition.update({
+          where: { id: existing.id },
+          data:  existing.hiddenAt ? data : { ...data, withdrawnAt: null },
+        })
       : await prisma.exhibition.create({ data })
 
     existing ? updated++ : created++

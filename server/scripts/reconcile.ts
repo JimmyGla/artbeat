@@ -8,6 +8,8 @@
  *      *working* source was probably pulled. One missing because the source
  *      returned zero links proves nothing — that is a scraper failure wearing
  *      the same shape. Only the first counts, and only after several runs.
+ *      A withdrawn show its source lists again is restored, unless a person
+ *      hid it (`hiddenAt`).
  *
  *   2. Cross-source duplicates. Identity is `sourceUrl`, so the same show
  *      listed on arte.it *and* the museum's own site becomes two rows. Merge on
@@ -26,6 +28,7 @@ import * as dotenv from 'dotenv'
 import * as path from 'path'
 import * as fs from 'fs'
 import { clusterShows } from './dedupe'
+import { absenceCounts, shouldRestore, type SourceHealth } from './takedowns'
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') })
 
@@ -37,15 +40,6 @@ const MISSES_BEFORE_WITHDRAWN = 3
 
 const HEALTH_FILE = path.resolve(__dirname, '../logs/last-run-sources.json')
 
-interface SourceHealth {
-  label: string
-  linkCount: number
-  events: number
-  /** The listing hit the per-source cap, so we saw a page, not everything. */
-  capped?: boolean
-  ranAt: string
-}
-
 function readHealth(): SourceHealth[] | null {
   try {
     return JSON.parse(fs.readFileSync(HEALTH_FILE, 'utf8')) as SourceHealth[]
@@ -56,14 +50,26 @@ function readHealth(): SourceHealth[] | null {
 
 // ─── 1. Takedowns ─────────────────────────────────────────────────────────────
 
+/** Runs before mergeDuplicates, so a restored row is merged with any twin it has. */
+async function restoreWithdrawn(health: SourceHealth[]) {
+  console.log(`\n── Restored`)
+
+  const rows = await prisma.exhibition.findMany({
+    where:  { withdrawnAt: { not: null } },
+    select: { id: true, title: true, sourceName: true, lastSeenAt: true, withdrawnAt: true, hiddenAt: true },
+  })
+  const back = rows.filter((r) => shouldRestore(r, health))
+
+  for (const r of back) {
+    if (!DRY) await prisma.exhibition.update({ where: { id: r.id }, data: { withdrawnAt: null, missedRuns: 0 } })
+    console.log(`   ↩ listed again by ${r.sourceName}: ${r.title.slice(0, 52)}`)
+  }
+  console.log(`   restored ${back.length} of ${rows.length} withdrawn`)
+}
+
 async function detectTakedowns(health: SourceHealth[]) {
-  // Absence is only evidence when the source both worked AND showed us its
-  // whole programme. A capped listing is a slice: when the scraper stopped at
-  // its link cap, a show past the cut would otherwise look withdrawn within
-  // three runs even though it is still open.
-  const usable = (h: SourceHealth) => h.linkCount > 0 && h.events > 0 && !h.capped
-  const healthy = health.filter(usable).map((h) => h.label)
-  const skipped = health.filter((h) => !usable(h))
+  const healthy = health.filter(absenceCounts).map((h) => h.label)
+  const skipped = health.filter((h) => !absenceCounts(h))
     .map((h) => `${h.label}${h.capped ? ' (listing truncated)' : ' (no events)'}`)
 
   console.log(`\n── Takedowns`)
@@ -246,6 +252,7 @@ async function main() {
     console.log('   (the scraper writes logs/last-run-sources.json; run it first)')
   } else {
     await detectTakedowns(health)
+    await restoreWithdrawn(health)
   }
 
   await mergeDuplicates()
