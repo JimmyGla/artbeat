@@ -72,6 +72,11 @@ run_stage "audit"               npm run --silent db:audit              || FAILED
 # Surface the audit table in the job output, not just the log file.
 sed -n '/ArtBeat data audit/,$p' "$LOG" | head -40
 
+# Named alerts (venues with no current shows, shows without art forms) sit
+# below the table, past the head above; print them in full. Warnings only.
+ALERTS="$(sed -n '/^Audit alerts — /,/^$/p' "$LOG")"
+if [ -n "$ALERTS" ]; then echo "$ALERTS"; fi
+
 if [ "$FAILED" -ne 0 ]; then
   log "REFRESH FAILED — see $LOG"
   exit 1

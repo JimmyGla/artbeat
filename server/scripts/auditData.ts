@@ -11,6 +11,8 @@ import { PrismaClient } from '@prisma/client'
 import * as dotenv from 'dotenv'
 import * as path from 'path'
 import { countRunsByVenue, formatRunBreakdown } from './runBreakdown'
+import { findAlerts, formatAlerts } from './auditAlerts'
+import { stillOn } from '../src/lib/eventFilters'
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') })
 
@@ -122,6 +124,23 @@ async function main() {
     console.log(`   sources              ${spread((e) => e.sourceName ?? '(none)')}`)
     console.log()
     formatRunBreakdown(countRunsByVenue(events.map((e) => ({ venue: e.venue.name, run: e.run })))).forEach((l) => console.log(l))
+    console.log()
+
+    // Named alerts over what the app shows right now (`stillOn`). Warnings
+    // only: they never fail the run.
+    const current = stillOn(now)
+    const venues = await prisma.venue.findMany({
+      where:  { cityId: city.id, isPlaceholder: false },
+      select: { name: true, _count: { select: { exhibitions: { where: current } } } },
+    })
+    const shows = await prisma.exhibition.findMany({
+      where:  { ...current, venue: { cityId: city.id } },
+      select: { title: true, venue: { select: { name: true } }, _count: { select: { artForms: true } } },
+    })
+    formatAlerts(city.name, findAlerts(
+      venues.map((v) => ({ venue: v.name, currentShows: v._count.exhibitions })),
+      shows.map((s) => ({ title: s.title, venue: s.venue.name, artFormCount: s._count.artForms })),
+    )).forEach((l) => console.log(l))
     console.log()
   }
 
