@@ -24,7 +24,7 @@ Goal: keep first-time visitors from the launch push (T2, T3), and reach T4 80% b
 | 5 | R13 | Retention metric in `telemetry:report`: of the installs first seen in week N, how many send an event in week N+1 (aggregate counts only) (S). Telemetry keeps 90 days and stores `installId`, so the 14 Dec cohort can be read once this ships; needed before the first week-2 reading on 28 Dec | the report prints "week-2 return: x of y installs (z%)" for each complete cohort | server test with seeded events across two weeks | ready |
 | 6 | R43 | Re-count T4 against the venues' own sites, including R7c to R7e once live, so the M2 number is official. Civic venues count only if R7g gives permission | `coverage.md` "On site" column dated 18 to 21 Dec and a T4 figure stated | `/data-health` from a session that can reach the venue sites | ready (after R7c to R7e are live; the planning sandbox is blocked from the venue sites, so if the nightly one is too, this becomes a CEO-started local session, see R43 in the CEO list) |
 
-Stretch, in order, if the above are done or waiting on review: **R49** (flag sources that return 0 rows), **R42a** (art forms in our own adapters), **R36** (cards as links, after #60 merges), **R38b** (rest of R38).
+Stretch, in order, if the above are done or waiting on review: **R49** (flag sources that return 0 rows), **R42a** (art forms in our own adapters), **R36** (cards as links; #60 is merged), **R38b** (rest of R38).
 
 Adapter fixtures need the venue's HTML. If the build session cannot reach the venue site, the task stops and says so in its PR or report; it does not write an adapter without a fixture.
 
@@ -34,7 +34,7 @@ Minutes are estimates. Defaults apply if you do nothing.
 
 | ID | What | Minutes | Default if no answer |
 |---|---|---|---|
-| — | Review and merge PR #60 (R35), then the week's PRs as they come (each sized for 10 min) | ~10 per PR, 60 total | the PR limit stops new work at 3 open |
+| — | Review and merge the week's PRs as they come (#60 merged 17 Dec) (each sized for 10 min) | ~10 per PR, 60 total | the PR limit stops new work at 3 open |
 | — | Launch-week outreach, `company/growth/launch-plan-w51.md` (inbox #3) | 20 setup, then ~15 a day | nothing is posted; T2 stays near zero |
 | R7g | Send the Comune di Milano bot request, `company/legal/R7g-comune-milano-request.md` (PR #39 already merged) | 5 | Castello, Novecento, GAM stay out of ArtBeat and T4 |
 | R7f | Send the Art Around email, `company/legal/R7f-artaround.md` | 5 | gallery shows stay out |
@@ -78,8 +78,8 @@ From the designer's review of the live app at 375x812. R44 (below) may replace p
 | ID | Task (size) | Done when | Verified by | Status |
 |---|---|---|---|---|
 | R34 | Discover opens on what's on: temporary shows first, permanent behind a chip; count matches what's shown (S) | first screen shows only temporary shows; count matches | client test + phone check | done (#44, merged 2026-12-10) |
-| R35 | Compact Discover header: one row of quick chips; Filters sheet; header hides on scroll; placeholder fits; 44 px targets (S) | sticky header under ~200 px at 375x812; filters still work | client test + phone screenshot | review (#60) |
-| R36 | Cards are real links (`<a href>` to `/exhibition/:id`); Save is its own 44 px target and doesn't navigate (S). Helps sharing and R15 | a card is an `<a href>` in the DOM; Save toggles without leaving the list | client test (role link, href) + phone check | ready (after #60 merges: same files) |
+| R35 | Compact Discover header: one row of quick chips; Filters sheet; header hides on scroll; placeholder fits; 44 px targets (S) | sticky header under ~200 px at 375x812; filters still work | client test + phone screenshot | done (#60, merged 2026-12-17) |
+| R36 | Cards are real links (`<a href>` to `/exhibition/:id`); Save is its own 44 px target and doesn't navigate (S). Helps sharing and R15 | a card is an `<a href>` in the DOM; Save toggles without leaving the list | client test (role link, href) + phone check | ready |
 | R38 | Map never blank on a cold API. **Split 2026-12-14** into R38a (this week, #1) and R38b | — | — | split |
 | R38b | Map polish from R38: "Tap a pin" hint, pin labels or a small legend, diagnostics notice shrunk to a non-blocking strip under ~10% of the screen (S) | on 375x812 the notice covers under 10% and the hint and legend show on first open | client test + phone screenshot | ready (after R38a) |
 | R39 | Compact map pin sheet: thumbnail, title, dates, price, distance, Save and "View details" in view (sheet under ~40% of the screen) (S) | on 375x812 dates, price and "View details" are in view; Save works | client test + phone screenshot | ready (after R38b) |
