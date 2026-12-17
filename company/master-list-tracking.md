@@ -7,7 +7,8 @@ silently dropped: every line of the master list has one row here, with a
 status, and the task that closes it.
 
 Checked 2026-12-04 against the production API
-(`/api/cities/milan/venues`, 59 venues) and the code on `main`.
+(`/api/cities/milan/venues`, 59 venues) and the code on `main`. Compared by name
+again on 2026-12-17 (62 venues): Ambrosiana and Stecca3 have gone live since.
 
 ## Status key
 
@@ -22,8 +23,7 @@ Kinds are `VenueKind` values. `PUBLIC_ART` and `ARCHITECTURE` do not exist yet
 (added by R20). `EVENT` rows are dated fairs and prizes, not places (R28, R29).
 
 **Waves.** Wave 1 (R21, R22, R23: Musei, Case Museo, Fondazioni, Centri)
-reuses today's kinds and the existing Venues tab, so it can go live before
-the 14 Dec launch. Wave 2 (R26a-c, R27a-d: galleries, churches,
+reuses today's kinds and the existing Venues tab, so it goes live first. Wave 2 (R26a-c, R27a-d: galleries, churches,
 architecture, public and street art, shops) goes live only after R25 gives
 the client a places layer and a group filter, so ~270 extra places cannot
 bury the shows. The seeder holds wave 2 back (R21).
@@ -41,22 +41,22 @@ row): Armani/Silos, Casa Museo Spazio Tadini, Acquario Civico, Biblioteca
 Braidense, MIC, Museo Scienza e Tecnologia, Osservatorio Prada and about 20
 other venues scraped from listings. They stay.
 
-## Totals (2026-12-04)
+## Totals (2026-12-17)
 
 | Section | Rows in list | Unique places | In ArtBeat | Planned | Blocked | Duplicates merged |
 |---|---|---|---|---|---|---|
-| Musei | 30 | 28 | 15 | 13 | 0 | 2 |
+| Musei | 30 | 28 | 16 | 12 | 0 | 2 |
 | Case Museo | 9 | 7 | 3 | 4 | 0 | 2 |
 | Fondazioni e archivi | 42 | 40 | 6 | 34 | 0 | 2 |
 | Gallerie | 145 | 145 | 6 | 139 | 0 | 0 |
-| Centri culturali e spazi indipendenti | 29 | 29 | 3 | 26 | 0 | 0 |
+| Centri culturali e spazi indipendenti | 29 | 29 | 4 | 25 | 0 | 0 |
 | Chiese con arte | 46 | 46 | 2 | 44 | 0 | 0 |
 | Fiere e Premi | 15 | 14 | 0 | 14 | 0 | 1 |
 | Architetture | 38 | 35 | 2 | 33 | 0 | 3 |
 | Arte in città | 22 | 22 | 0 | 21 | 1 | 0 |
 | Street Art | 7 | 7 | 0 | 7 | 0 | 0 |
 | Negozi con opere d’arte | 4 | 4 | 0 | 4 | 0 | 0 |
-| **Total** | **387** | **377** | **37** | **339** | **1** | **10** |
+| **Total** | **387** | **377** | **39** | **337** | **1** | **10** |
 
 Of the `planned` rows, the fairs and prizes (14 unique) are dated events, not
 places. Places only: see the per-section tables.
@@ -68,7 +68,7 @@ places. Places only: see the per-section tables.
 | ID | Place | Kind | Status | Task | Note |
 |---|---|---|---|---|---|
 | ML-001 | Museo del Novecento | MUSEUM | in ArtBeat | - | live as "Museo del Novecento" |
-| ML-002 | Pinacoteca Ambrosiana | MUSEUM | planned | R21 |  |
+| ML-002 | Pinacoteca Ambrosiana | MUSEUM | in ArtBeat | - | live as "Pinacoteca Ambrosiana" (R7b, seen 17 Dec) |
 | ML-003 | Pinacoteca di Brera | MUSEUM | in ArtBeat | - | live as "Pinacoteca di Brera" |
 | ML-004 | Palazzo Reale | MUSEUM | in ArtBeat | - | live as "Palazzo Reale" |
 | ML-005 | Museo civico Archeologico | MUSEUM | planned | R21 |  |
@@ -332,7 +332,7 @@ places. Places only: see the per-section tables.
 | ML-243 | Fucine Vulcano | OTHER | planned | R23 |  |
 | ML-244 | Fondazione CASVA | OTHER | planned | R23 |  |
 | ML-245 | Raccolta delle Stampe Achille Bertarelli | OTHER | planned | R23 |  |
-| ML-246 | Stecca3 | OTHER | planned | R23 |  |
+| ML-246 | Stecca3 | OTHER | in ArtBeat | - | live as "Stecca3" (seen 17 Dec) |
 | ML-247 | MARS Milan Artist Run Space | OTHER | planned | R23 |  |
 | ML-248 | FuturDome | OTHER | planned | R23 |  |
 | ML-249 | Spazio Cabinet | OTHER | planned | R23 |  |

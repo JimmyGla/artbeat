@@ -3,6 +3,27 @@
 Newest first. One entry per decision: date, decision, why, who decided. Agents
 append here when the CEO answers something in `CEO_INBOX.md`.
 
+## 2026-12-17 — Her list comes first
+
+- **Decision:** the master list (`company/luoghi.md`) is the scraper's starting
+  point and the top of the roadmap, right after the fix for wrongly withdrawn
+  shows (R54).
+- **Why:** the CEO asked for everything on the list to be in ArtBeat on 4 Dec.
+  By 17 Dec 39 of its 377 places were (10%), and no server code used the list.
+  The work had been split into R20 to R33, held until after launch, then queued
+  again behind the top-40 coverage target (T4) without asking the CEO.
+- **What it means:**
+  - New tasks R58 (the list as data), R61 (crawl rules), R59 (addresses from each
+    site) and R60 (shows from each site). "Now" in `ROADMAP.md` has the order.
+  - It replaces the 2026-12-10 order below.
+  - Progress is reported weekly as "N of 377 live", with a reason for each place
+    still missing.
+  - M2 (T4 at 80% by 21 Dec) is expected to slip. The charter is unchanged until
+    the CEO sets a new date (`CEO_INBOX.md`).
+  - Unchanged: robots.txt and terms are respected, and addresses, dates and
+    opening hours are never guessed.
+- **Decided by:** CEO.
+
 ## 2026-12-04 — Save shows without an account
 
 - **Decision:** the heart works with no account: saved shows are stored on

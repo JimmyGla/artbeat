@@ -3,7 +3,7 @@
 **Start here.** One page, rewritten by `/sprint-plan` (Monday) and
 `/weekly-review` (Friday). Details live in the files linked below.
 
-_Last updated: 2026-12-14 (sprint plan, week 51)_
+_Last updated: 2026-12-14 (sprint plan, week 51); plan reordered 2026-12-17_
 
 ## Where we're going
 
@@ -24,14 +24,15 @@ _Last updated: 2026-12-14 (sprint plan, week 51)_
 
 ## Launch progress
 
-`██████████` **10 of 10** launch items done ([ROADMAP.md](ROADMAP.md), "Launch"). Milestone M1 met on 13 Dec. Next: M2 on 21 Dec, T4 at 80%.
+`██████████` **10 of 10** launch items done ([ROADMAP.md](ROADMAP.md), "Launch"). Milestone M1 met on 13 Dec. Next: her list, 39 of 377 places live (17 Dec). M2 (T4 at 80% by 21 Dec) is expected to slip.
 
 | Done | In progress | Next up |
 |---|---|---|
-| All launch items: web app live, installable, share links, privacy page, reminders, nightly refresh on time (R19), ended shows hidden, launch check GO | Nothing open; #60, #62 and #63 merged on 17 Dec | This week, in order: R54 restore wrongly withdrawn shows · R7e Rovati, R7c Scala, R7d ADI adapters · R13 retention metric · R43 official T4 recount |
+| All launch items: web app live, installable, share links, privacy page, reminders, nightly refresh on time (R19), ended shows hidden, launch check GO | Nothing open; #60, #62 and #63 merged on 17 Dec | Her list first: R54 restore wrongly withdrawn shows · R58 the list as data, R61 crawl rules · R20 new place types · R59 addresses · R21 put places in the app · R60 shows from their sites. Then R13 retention, and the Scala, Rovati and ADI adapters |
 
 ## What happened recently
 
+- **17 Dec:** CEO decision: her list comes first (`DECISIONS.md`). Merged: compact Discover header (#60), map never blank (#62), data alerts (#63), three wrong map pins fixed (#64).
 - **14 Dec:** sprint plan. Launch day. The 13 Dec launch check was GO and the refresh and uptime checks now run on time. Brera (3 shows) and Ambrosiana (2) are listed. Shows without art form fell from 51 to 28. Week goal: keep launch visitors (T2, T3) and add the 11 missing shows so T4 can reach 80% by 21 Dec.
 - **11 Dec:** weekly review. Nine PRs merged on 10 Dec (Brera adapters, Ambrosiana adapter, Discover redesign start, master-list plan, civic and artaround legal notes, CI fix). No open PRs. Legal: no launch blocker. Risks: production URL unconfirmed, scheduler drifting, Ambrosiana shows 0, `artForms` gaps rose to 51.
 
