@@ -25,6 +25,10 @@ Most important first. Launch is Mon 14 Dec.
    · Recommend: approve.
    · **Default:** the charter keeps the old wording; the plan still runs. · 2 min.
 
+6. **New date for M2 (added 17 Dec).** With her list first, T4 at 80% by 21 Dec will almost certainly be missed.
+   · Recommend: move M2 to 31 Jan 2027, and add "places from her list live, N of 377" next to T4. The 28 Feb deadline for all targets stays.
+   · **Default:** the charter keeps 21 Dec and the weekly review reports it as missed. · 2 min.
+
 ## Waiting (defaults apply, no action needed)
 
 - **Telemetry numbers (T2, T3):** still unmeasured; run `npm run telemetry:report` in `server/` weekly if you can (3 min). Default: both stay "unknown".
