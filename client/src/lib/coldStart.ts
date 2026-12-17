@@ -6,20 +6,32 @@ import { t } from './i18n'
  *
  * The API runs on Render's free tier, which sleeps after ~15 minutes idle; the
  * first request then takes 30–60 s. A map that sits empty for a minute looks
- * broken, so: ask the network, and if it has not answered after a couple of
- * seconds show the list saved on this device (the service worker keeps the
+ * broken, so: ask the network, and if it has not answered within a second
+ * show the list saved on this device (the service worker keeps the
  * last good copy) with a note that it is updating. If there is no saved copy,
  * say the server is waking up instead of spinning silently.
  *
  * Kept free of React and the DOM so the timing rules are unit-tested.
  */
 
-/** How long a request may take before we assume a cold start and say so. */
-export const SLOW_AFTER_MS = 2500
+/**
+ * How long a request may take before we show the saved list. Under a second
+ * (R38): within 1 s of opening, the map shows the saved shows, or skeleton
+ * pins with "Loading shows…". A warm API that is merely slow may briefly show
+ * the saved list first, which is harmless: the fresh one replaces it.
+ */
+export const SLOW_AFTER_MS = 900
+
+/**
+ * With nothing saved, how long before we say the server is waking up. Later
+ * than SLOW_AFTER_MS so a warm but slowish API never claims a cold start;
+ * until then the status stays 'loading' ("Loading shows…").
+ */
+export const WAKING_AFTER_MS = 2500
 
 export type ListStatus =
   | 'loading'         // asked, nothing to show yet, not slow yet
-  | 'waking'          // slow and nothing saved: "the server is waking up"
+  | 'waking'          // very slow and nothing saved: "the server is waking up"
   | 'saved-updating'  // slow; showing the saved copy while the network catches up
   | 'saved-offline'   // the network failed; showing the saved copy
   | 'fresh'           // the network answered
@@ -52,10 +64,12 @@ export function loadList<T>(
   deps:     LoadDeps,
   onChange: (state: ListLoad<T>) => void,
   slowAfterMs = SLOW_AFTER_MS,
+  wakingAfterMs = WAKING_AFTER_MS,
 ): () => void {
   let settled   = false
   let cancelled = false
   let shown: T | null = null
+  let wakeTimer: ReturnType<typeof setTimeout> | undefined
 
   const emit = (state: ListLoad<T>) => { if (!cancelled) onChange(state) }
   const read = async (): Promise<T | null> => {
@@ -72,13 +86,17 @@ export function loadList<T>(
       shown = saved
       emit({ status: 'saved-updating', data: saved })
     } else {
-      emit({ status: 'waking', data: null })
+      // Nothing saved: keep "Loading shows…" until the request is really slow.
+      wakeTimer = setTimeout(() => {
+        if (!settled && !cancelled) emit({ status: 'waking', data: null })
+      }, Math.max(0, wakingAfterMs - slowAfterMs))
     }
   }, slowAfterMs)
 
   const fail = async () => {
     settled = true
     clearTimeout(timer)
+    clearTimeout(wakeTimer)
     const saved = shown ?? await read()
     emit(saved !== null ? { status: 'saved-offline', data: saved } : { status: 'failed', data: null })
   }
@@ -90,6 +108,7 @@ export function loadList<T>(
       try { data = (await res.json()) as T } catch { return fail() }
       settled = true
       clearTimeout(timer)
+      clearTimeout(wakeTimer)
       // The service worker answers from the device when the network failed;
       // it tags that answer so we don't present it as current.
       emit({ status: res.headers.get(FROM_CACHE_HEADER) ? 'saved-offline' : 'fresh', data })
@@ -97,7 +116,7 @@ export function loadList<T>(
     fail,
   )
 
-  return () => { cancelled = true; clearTimeout(timer) }
+  return () => { cancelled = true; clearTimeout(timer); clearTimeout(wakeTimer) }
 }
 
 /** True while there is nothing to show yet. */
