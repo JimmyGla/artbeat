@@ -6,43 +6,46 @@ CEO, in one place, so a week's decisions take one sitting.
 Each item: what's asked · the team's recommendation · **what happens if you
 don't answer** · time it takes you.
 
-_Last rewritten: 2026-12-11 (week 50). Updated 2026-12-14 (sprint plan): items 1 and 2 are done; new items below._
+_Last rewritten: 2026-12-18 (week 51 review)._
 
 ## Open
 
-Most important first. Launch is Mon 14 Dec.
+Most important first. Max 5; the rest wait.
 
-1. **Done 14 Dec:** web launch (R3b) and scheduler (R19) are finished; thank you.
-2. **Small checks this week (see ROADMAP "CEO this week"):** Lighthouse on pages.dev (R50, 5 min) · Render build filter (R52, 3 min, optional) · telemetry line on 21 Dec (R53, 3 min). Defaults: T1 stays "met on your word", T2 stays unknown.
-3. **Week-51 outreach: approve and send (drafts ready).** Plan in
-   `company/growth/launch-plan-w51.md`: (a) 10 to 20 personal WhatsApp messages Mon to Wed; (b) at most one community post per day from Tue (r/milano, one student group, one expat group); (c) 5 gallery emails Thu to Fri, after we check each listing. All need item 1 first.
-   · Recommend: approve (a) now; send (b) and (c) yourself once the URL works and a WhatsApp link preview is checked.
-   · **Default:** nothing is sent. · 20 min.
-4. **Two permission emails from you.** Art Around (draft `company/legal/R7f-artaround.md`, ~34 gallery shows we lack) and the Comune di Milano bot request (`company/legal/R7g-comune-milano-request.md`; PR #39 found no permitted feed). Castello, Novecento, GAM are blocked until the Comune answers, which holds T4 down.
-   · Recommend: send both next week; no reply is expected before launch.
-   · **Default:** both stay out. · 10 min.
-5. **Charter wording (carried from 4 Dec).** Mission becomes "Be the app people in Milan open to decide what art to see: which exhibition this week, and which museums, galleries, churches and public works are worth a visit." T1 to T5 unchanged.
-   · Recommend: approve.
-   · **Default:** the charter keeps the old wording; the plan still runs. · 2 min.
+1. **Merge the two open PRs, #66 first.** #66 (R54) brings back 5 shows the nightly wrongly hid, including Castello's only temporary show (Cattaneo), SOIL at MUDEC and Schifano at Citterio. #67 (R58) is her list as `places.json` (377 rows); it changes nothing live. Both pass CI and are mergeable. Merging #66 deploys the API.
+   · Recommend: merge #66 today or tomorrow, #67 after a skim. · **Default:** both stay open and 5 shows stay hidden; the PR limit stops new work at 3. · 10 min each.
+2. **Week-52 outreach (21 to 27 Dec), drafts ready.** Plan `company/growth/launch-plan-w52.md`: (a) 10 to 20 WhatsApp messages Mon to Wed, (b) two community posts on 26 and 27 Dec if each group's rules allow, (c) two stories. Gallery emails move to 7 Jan and student groups to about 11 Jan, because of the holidays. Launch week showed 10 stored telemetry events in 4 days, so outreach is the main lever for T2.
+   · Recommend: approve and send (a) first. · **Default:** nothing is sent. · 20 min, then about 10 a day.
+3. **Two permission emails (carried from 11 Dec).** Art Around (`company/legal/R7f-artaround.md`) and the Comune di Milano (`company/legal/R7g-comune-milano-request.md`). Castello, Novecento and GAM stay out until the Comune answers.
+   · Recommend: send both before the holidays. · **Default:** both stay out. · 10 min.
+4. **Two 2-minute approvals.** (a) New date for M2: 31 Jan 2027, plus "places from her list live, N of 377" next to T4 (21 Dec at 80% will be missed: no PR exists for Scala, ADI or Rovati). (b) Charter mission wording: "Be the app people in Milan open to decide what art to see: which exhibition this week, and which museums, galleries, churches and public works are worth a visit."
+   · Recommend: approve both. · **Default:** the charter keeps 21 Dec and the old wording; the review reports M2 as missed. · 4 min.
+5. **Count first visits?** Today nothing is sent until the user has seen the diagnostics notice, so a first open is never recorded. T2 undercounts and the T3 cohort misses one-time visitors. The fix is a telemetry change; the telemetry schema is a privacy boundary, so `legal-privacy` reviews it and the privacy page changes with it.
+   · Recommend: yes, as a small task (R62) reviewed by `legal-privacy`. · **Default:** not built; T2 stays an undercount and is reported as such. · 3 min.
 
-6. **New date for M2 (added 17 Dec).** With her list first, T4 at 80% by 21 Dec will almost certainly be missed.
-   · Recommend: move M2 to 31 Jan 2027, and add "places from her list live, N of 377" next to T4. The 28 Feb deadline for all targets stays.
-   · **Default:** the charter keeps 21 Dec and the weekly review reports it as missed. · 2 min.
+## Small checks (from ROADMAP "CEO this week")
+
+- Mon 21 Dec: `npm run telemetry:report -- 7` in `server/`, paste only the "Distinct installs" line (R53, 3 min). Default: T2 stays "unknown".
+- Lighthouse on pages.dev (R50, 5 min). Default: T1 stays "met on your word".
+- Render build filter (R52, 3 min, optional).
 
 ## Waiting (defaults apply, no action needed)
 
-- **Telemetry numbers (T2, T3):** still unmeasured; run `npm run telemetry:report` in `server/` weekly if you can (3 min). Default: both stay "unknown".
-- **Metro-area rule (R33):** places outside the Milan comune stay `blocked` in `master-list-tracking.md`.
+- **Metro-area rule (R33):** places outside the Milan comune stay `blocked`.
 - **Nominatim contact:** the team uses `https://github.com/JimmyGla/artbeat`.
-- **Phone-check the PWA (PR #24)**: fold into item 1.
+- **Social-only sites:** four places on her list give only an Instagram page. Proposed rule in R61: the crawler never visits social networks; `data-editor` enters those addresses by hand or skips them as "social-only". Applies unless you object.
 
 ## Being watched (no action yet)
 
-- **Ambrosiana adapter (R7b):** merged, but the 11 Dec refresh log shows 0 events from it and no Ambrosiana venue in the API. Engineer task next week, along with `skipImage: true` for it (legal note).
-- **Shows without `artForms`:** 22 on 7 Dec, 51 on 11 Dec; cause not checked yet (R42).
-- **Live API commit** is still `151ec9b`; later `main` commits touch no server code, so no redeploy was expected.
+- **R13 retention metric** must merge by 27 Dec for the 28 Dec reading.
+- **Ambrosiana** returned 0 links on 16 and 17 Dec (3 shows stayed visible); the run report counts that as success (R49).
+- **28 of 89 shows without `artForms`.**
+- **Venue sites are blocked from the agents' sandbox**, so R59, R60, R43 and the Scala, ADI and Rovati adapters need a session that can reach them.
 
 ## Answered
+
+- 2026-12-17 — Her list comes first (R58 to R61): done, see `DECISIONS.md`.
+- 2026-12-14 — Web launch (R3b) and scheduler (R19): done; launch check GO 13 Dec.
 
 
 - 2026-12-04 — Save shows without an account (decision A): yes, local-first saves; sign-in sync later (R41).
