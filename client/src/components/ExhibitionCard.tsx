@@ -34,6 +34,8 @@ const VENUE_KIND_ICON: Record<string, string> = {
   HISTORIC_BUILDING: '🏰',
   FOUNDATION:        '◈',
   THEATER:           '🎭',
+  PUBLIC_ART:        '🗿',
+  ARCHITECTURE:      '🏢',
   OTHER:             '📍',
 }
 
