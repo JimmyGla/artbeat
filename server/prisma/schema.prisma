@@ -28,7 +28,9 @@ enum VenueType {
 /// THEATER is not in the original list, but the app models PERFORMANCE events
 /// and the scraper's venue allowlist already classifies Teatro alla Scala —
 /// filing it under OTHER would throw that away. OUTDOOR was dropped: nothing
-/// used it, and public spaces fit OTHER.
+/// used it, and public spaces fit OTHER. PUBLIC_ART (a mural, a sculpture in a
+/// square) and ARCHITECTURE (a modern building worth seeing) came later, for
+/// the master list of places.
 enum VenueKind {
   MUSEUM
   GALLERY
@@ -39,6 +41,8 @@ enum VenueKind {
   FOUNDATION
   THEATER
   OTHER
+  PUBLIC_ART
+  ARCHITECTURE
 }
 
 /// Whether something is always on, or runs for a period.
@@ -61,6 +65,7 @@ enum ExhibitionFormat {
   WORKSHOP
   TALK
   SCREENING
+  FAIR
 }
 
 /// Free and "we could not read a price" are different facts. Collapsing both

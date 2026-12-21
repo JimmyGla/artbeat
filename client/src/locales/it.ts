@@ -45,6 +45,8 @@ export const it: Record<MessageKey, string> = {
   'venueKind.HISTORIC_BUILDING': 'Edificio storico',
   'venueKind.FOUNDATION':        'Fondazione',
   'venueKind.THEATER':           'Teatro',
+  'venueKind.PUBLIC_ART':        'Arte pubblica',
+  'venueKind.ARCHITECTURE':      'Architettura',
   'venueKind.OTHER':             'Luogo',
 
   'eventFormat.EXHIBITION':  'Mostra',
@@ -53,6 +55,7 @@ export const it: Record<MessageKey, string> = {
   'eventFormat.WORKSHOP':    'Laboratorio',
   'eventFormat.TALK':        'Incontro',
   'eventFormat.SCREENING':   'Proiezione',
+  'eventFormat.FAIR':        'Fiera',
   'eventFormat.other':       'Evento',
 
   // ── Loading and errors ────────────────────────────────────────────────────

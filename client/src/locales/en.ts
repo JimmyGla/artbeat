@@ -50,6 +50,8 @@ export const en = {
   'venueKind.HISTORIC_BUILDING': 'Historic building',
   'venueKind.FOUNDATION':        'Foundation',
   'venueKind.THEATER':           'Theatre',
+  'venueKind.PUBLIC_ART':        'Public art',
+  'venueKind.ARCHITECTURE':      'Architecture',
   'venueKind.OTHER':             'Venue',
 
   'eventFormat.EXHIBITION':  'Exhibition',
@@ -58,6 +60,7 @@ export const en = {
   'eventFormat.WORKSHOP':    'Workshop',
   'eventFormat.TALK':        'Talk',
   'eventFormat.SCREENING':   'Screening',
+  'eventFormat.FAIR':        'Fair',
   'eventFormat.other':       'Event',
 
   // ── Loading and errors ────────────────────────────────────────────────────

@@ -116,7 +116,7 @@ export function isClosingSoon(endsOn: string | null, now: Date = new Date()): bo
 
 const VENUE_KINDS = [
   'MUSEUM', 'GALLERY', 'HOUSE_MUSEUM', 'ARTIST_RESIDENCY', 'CHURCH',
-  'HISTORIC_BUILDING', 'FOUNDATION', 'THEATER', 'OTHER',
+  'HISTORIC_BUILDING', 'FOUNDATION', 'THEATER', 'PUBLIC_ART', 'ARCHITECTURE', 'OTHER',
 ] as const
 
 export function venueKindLabel(kind: string, lang: Lang = getLang()): string {
@@ -124,7 +124,7 @@ export function venueKindLabel(kind: string, lang: Lang = getLang()): string {
   return translate(lang, `venueKind.${known}` as MessageKey)
 }
 
-const EVENT_FORMATS = ['EXHIBITION', 'OPENING', 'PERFORMANCE', 'WORKSHOP', 'TALK', 'SCREENING'] as const
+const EVENT_FORMATS = ['EXHIBITION', 'OPENING', 'PERFORMANCE', 'WORKSHOP', 'TALK', 'SCREENING', 'FAIR'] as const
 
 export function formatLabel(format: string, lang: Lang = getLang()): string {
   const key = (EVENT_FORMATS as readonly string[]).includes(format) ? format : 'other'

@@ -19,7 +19,8 @@ export interface VenueCardData {
 
 const VENUE_KIND_ICON: Record<string, string> = {
   MUSEUM: '🏛', GALLERY: '🖼', HOUSE_MUSEUM: '🏡', ARTIST_RESIDENCY: '🎨',
-  CHURCH: '⛪', HISTORIC_BUILDING: '🏰', FOUNDATION: '◈', THEATER: '🎭', OTHER: '📍',
+  CHURCH: '⛪', HISTORIC_BUILDING: '🏰', FOUNDATION: '◈', THEATER: '🎭',
+  PUBLIC_ART: '🗿', ARCHITECTURE: '🏢', OTHER: '📍',
 }
 
 const VENUE_KIND_COLOR: Record<string, string> = {
@@ -31,6 +32,8 @@ const VENUE_KIND_COLOR: Record<string, string> = {
   HISTORIC_BUILDING: '#B45309',
   FOUNDATION:        '#DB2777',
   THEATER:           '#EC4899',
+  PUBLIC_ART:        '#15803D',
+  ARCHITECTURE:      '#4338CA',
   OTHER:             '#6B7280',
 }
 
