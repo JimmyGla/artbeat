@@ -4,6 +4,14 @@ Owner: `data-editor`. Checked 2026-12-04 from a machine with network access.
 Replaces the 2026-12-01 sandbox draft, in which nothing on the venues' own sites
 could be checked.
 
+## Refresh 2026-12-23 (week 52, unattended run)
+
+Full report: `reports/2026-w52-data.md`. API re-counted: 89 visible (74
+temporary, 15 permanent), live commit `cc61963`. Venue side still not
+re-checked (proxy refuses venue hosts). T4 indicative unchanged at 59% (29 / 49);
+official stays 51%. Seven wrongly withdrawn shows are still hidden until R54
+(#66) merges, including Castello Sforzesco's only one.
+
 ## Refresh 2026-12-16 (week 51, unattended run)
 
 Full report: `reports/2026-w51-data.md`.
