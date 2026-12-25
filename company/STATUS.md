@@ -3,7 +3,7 @@
 **Start here.** One page, rewritten by `/sprint-plan` (Monday) and
 `/weekly-review` (Friday). Details live in the files linked below.
 
-_Last updated: 2026-12-21 (sprint plan, week 52)_
+_Last updated: 2026-12-25 (weekly review, week 52)_
 
 ## Where we're going
 
@@ -15,8 +15,8 @@ _Last updated: 2026-12-21 (sprint plan, week 52)_
 | Target | Goal | Now | |
 |---|---|---|---|
 | T1 Web app live & shareable | public URL, installable | live: launch check GO (13 Dec), your phone check passed. Not verifiable from our sandbox; Lighthouse not run yet (R50) | 🟢 |
-| T2 Weekly active users | ≥ 100 | unknown: first full week after launch. Needs your 3-minute telemetry line today (R53) | ⚪ |
-| T3 Week-2 return rate | ≥ 25% | not measured: R13 must merge by 27 Dec for the first reading on 28 Dec | ⚪ |
+| T2 Weekly active users | ≥ 100 | unknown: only 1 telemetry row was added in the last 7 days, so use is near zero or sending is broken. Needs your 5-minute check (inbox item 3) | ⚪ |
+| T3 Week-2 return rate | ≥ 25% | not measured: R13 has not started and its 27 Dec deadline will likely pass; the data stays readable later | ⚪ |
 | T4 Coverage of the top 40 venues | ≥ 80% | official 51% (4 Dec), about 59% now (29 of 49); 11 shows short. The 21 Dec goal (M2) is missed: her list came first. Scala 3, ADI 4, Rovati 4 still missing | 🟡 |
 | T5 Fresh data every night | 6 of 7 nights | workflow green 7 of 7 (15 to 21 Dec), 0 expired of 87 shows. But Ambrosiana returned nothing on 3 nights and nobody was alerted (R49, R56) | 🟢 |
 
@@ -34,6 +34,7 @@ _Last updated: 2026-12-21 (sprint plan, week 52)_
 
 ## What happened recently
 
+- **25 Dec:** weekly review. Nothing merged since 17 Dec; six PRs wait (#66 to #71). Production healthy. New: the app shows wrong ticket prices on arte.it shows (proposed fix R67). Telemetry shows almost no use. Details: `reports/2026-w52-review.md`.
 - **21 Dec:** sprint plan. Production healthy, uptime 362 of 362 checks. Goal M2 (80% coverage) missed because her list came first; a new date is waiting on you. Telemetry still unread, so T2 and T3 are unknown.
 - **17 Dec:** CEO decision: her list comes first (`DECISIONS.md`). Merged: compact Discover header (#60), map never blank (#62), data alerts (#63), three wrong map pins fixed (#64).
 - **14 Dec:** sprint plan. Launch day. The 13 Dec launch check was GO and the refresh and uptime checks now run on time. Brera (3 shows) and Ambrosiana (2) are listed. Shows without art form fell from 51 to 28. Week goal: keep launch visitors (T2, T3) and add the 11 missing shows so T4 can reach 80% by 21 Dec.
