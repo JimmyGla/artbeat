@@ -6,7 +6,9 @@ CEO, in one place, so a week's decisions take one sitting.
 Each item: what's asked · the team's recommendation · **what happens if you
 don't answer** · time it takes you.
 
-_Last rewritten: 2026-12-25 (week 52 review). Nothing has merged since 17 Dec._
+_Last rewritten: 2026-12-25 (week 52 review); sprint plan 28 Dec added the note below. Nothing has merged since 17 Dec._
+
+> **28 Dec update:** the false-price bug (item 2) is confirmed on 59 of 63 priced temporary shows and is task R67, ranked right after R54. #67 and #69 conflict with neighbouring PRs only in `ROADMAP.md`; the team will drop their roadmap edits. Merge order: #66, #71, then the rest.
 
 ## Open
 
