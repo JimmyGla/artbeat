@@ -90,6 +90,19 @@ All launch blockers are done. Kept for the record.
 | R2 | Render auto-deploy; live API = `main` | live `/health.commit` has no `server/` diff with `main` | `curl /health` + `git diff <live> origin/main -- server/` | done (14 Dec: live `0d46e24`, no `server/` diff with `4753140`; why the commit lags is R52) |
 | R5 | Hide shows past their end date | none with `endsOn < today` | server test + live check | done (14 Dec: 0 expired of 87) |
 
+## Top 3 data gaps — week 2026-w53 (added 2026-12-30)
+
+From `reports/2026-w53-data.md`, ranked by visits × missing shows. Only R69 is
+new: R62 to R68 are already used on the unmerged w51-review, w52 and w53
+branches. These rows don't move anything ahead of the CEO's list in "Now".
+
+| Gap | ID | Task (size) | Done when | Verified by | Status |
+|---|---|---|---|---|---|
+| 1. Hidden shows: 9 at busy venues (Castello, MUDEC, Prada, Brera, Citterio, Fabbrica...) | R54 | Merge #66. It restores the 5 that arte.it lists today, including Castello's only temporary show | see R54 in "Now" | see R54 in "Now" | review (#66, CI green, merges clean) |
+| 1, second half | R69 | `reconcile`: a missing show counts as missed only from its opening day (`startsOn`); before that it is never flagged or withdrawn. arte.it lists upcoming shows on and off: 8 shows were withdrawn before opening, and the 4 whose opening day has passed are all listed again. #66 does not cover the other 4 until arte.it lists them again: SOIL (MUDEC), Schifano (Citterio), Guyton (Prada), Ciacciofera (Braidense). Don't restore those 4 blindly: only when a source lists them or a person confirms them on the venue's page. Trade-off: a show cancelled before opening stays listed until 3 misses after its opening day. Test first (S) | no row is withdrawn before its `startsOn`; each of the 4 is visible again or has a stated reason | `reconcile` unit test (upcoming row missing 3 times stays; open row missing 3 times is withdrawn) + live `/exhibitions` check after the nightly | ready (after R54, before R55: same file) |
+| 2. Scala 3, ADI 4, Rovati 4: 11 shows on their sites on 4 Dec, 0 in ArtBeat | R7c, R7d, R7e | The three adapters, already in "Now". They are exactly what T4 needs for 80% (40 of 49) | see their rows | see their rows | see their rows (each needs the venue's HTML for its fixture) |
+| 3. No venue site has been read since 4 Dec, and 8 of the 15 busiest have never been countable | R43, R7g | R43: re-count T4 from a session that can reach the venue sites. R7g: the CEO sends the Comune request | see their rows | see their rows | see their rows |
+
 ## Data correctness — week 2026-w51 (added 2026-12-16)
 
 From the w51 data-health run (`reports/2026-w51-data.md`). On 28 Dec, 10 shows with a future end date are hidden: Olmi on purpose, the other 9 not checked one by one. R54 (#66) restores those their source still lists. R55 to R57 are small.
