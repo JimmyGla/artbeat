@@ -3,7 +3,7 @@
 **Start here.** One page, rewritten by `/sprint-plan` (Monday) and
 `/weekly-review` (Friday). Details live in the files linked below.
 
-_Last updated: 2026-12-28 (sprint plan, week 53)_
+_Last updated: 2027-01-01 (weekly review, week 53)_
 
 ## Where we're going
 
@@ -15,10 +15,10 @@ _Last updated: 2026-12-28 (sprint plan, week 53)_
 | Target | Goal | Now | |
 |---|---|---|---|
 | T1 Web app live & shareable | public URL, installable | live: launch check GO (13 Dec), your phone check passed. Not verifiable from our sandbox; Lighthouse not run yet (R50) | 🟢 |
-| T2 Weekly active users | ≥ 100 | unknown: at most 1 install recorded in the last 7 days, so use is near zero or sending is broken. Needs your 5-minute check (inbox item 3) | ⚪ |
+| T2 Weekly active users | ≥ 100 | unknown: at most 3 installs recorded 25 Dec to 1 Jan, so use is near zero or sending is broken. Needs your 5-minute check (inbox item 3) | ⚪ |
 | T3 Week-2 return rate | ≥ 25% | not measured: R13 missed 27 Dec and moves below her list; the 14 Dec data stays readable until about 14 Mar | ⚪ |
 | T4 Coverage of the top 40 venues | ≥ 80% | official 51% (4 Dec), about 59% now (29 of 49), flat; 11 shows short (Scala 3, ADI 4, Rovati 4). M2 missed; new date 31 Jan awaits you | 🟡 |
-| T5 Fresh data every night | 6 of 7 nights | workflow green 7 of 7 nights, 0 expired of 86 shows. But Ambrosiana returned nothing on 2 of the last 7 nights (R49, R56) | 🟢 |
+| T5 Fresh data every night | 6 of 7 nights | workflow green 7 of 7 nights, 0 expired of 88 shows; all sources returned rows 7 of 7 nights (Ambrosiana's earlier gaps are unexplained, R49, R56) | 🟢 |
 
 🟢 on track · 🟡 at risk · 🔴 not started / blocked · ⚪ unknown
 
@@ -34,6 +34,7 @@ _Last updated: 2026-12-28 (sprint plan, week 53)_
 
 ## What happened recently
 
+- **1 Jan:** weekly review. Still nothing merged since 17 Dec (15 days); seven PRs wait. Wrong prices now on 61 of 65 priced shows and also outside arte.it. Two uptime checks failed this morning (HTTP 429), then recovered. Outreach drafts for 4 to 10 Jan are ready. Details: `reports/2026-w53-review.md`.
 - **28 Dec:** sprint plan. Production healthy. Nothing merged since 17 Dec, so the code-PR limit (3) blocks new work. New: R67 (59 of 63 priced shows show the day of the month as the price) and R68 (27 list entries without id). Details: `reports/2026-w53-metrics.md`.
 - **25 Dec:** weekly review. Nothing merged since 17 Dec; six PRs wait (#66 to #71). Production healthy. New: the app shows wrong ticket prices on arte.it shows (proposed fix R67). Telemetry shows almost no use. Details: `reports/2026-w52-review.md`.
 - **21 Dec:** sprint plan. Production healthy, uptime 362 of 362 checks. Goal M2 (80% coverage) missed because her list came first; a new date is waiting on you. Telemetry still unread, so T2 and T3 are unknown.
@@ -51,7 +52,7 @@ _Last updated: 2026-12-28 (sprint plan, week 53)_
 
 ## What we need from you
 
-About 50 minutes, see [CEO_INBOX.md](CEO_INBOX.md) and "CEO this week" in [ROADMAP.md](ROADMAP.md):
+About 1 hour, see [CEO_INBOX.md](CEO_INBOX.md) and "CEO this week" in [ROADMAP.md](ROADMAP.md):
 - **Merge #66 first** (restores 9 hidden shows, deploys the API), then check `/health` (10 min). Do it well before 05:15 Milan time.
 - **Telemetry check** on your phone plus the report line (5 min).
 - Merge #71, then #67 and #69 once their `ROADMAP.md` conflicts are fixed, then #68 and #70 (25 min).
@@ -60,4 +61,4 @@ About 50 minutes, see [CEO_INBOX.md](CEO_INBOX.md) and "CEO this week" in [ROADM
 
 ## Production right now
 
-API 🟢 up (28 Dec, 07:33 UTC) · /ready ok · live commit `cc61963`; `main` is `edb2c24` but only `company/` files differ, so the API is current · 86 shows, 64 venues · last data refresh 28 Dec 04:15 UTC ✅ · uptime and refresh green 8 of 8 recent runs (GitHub's schedule runs late) · Render and Supabase dashboards not reachable from this run · site on pages.dev not reachable from here
+API 🟢 up (1 Jan, 16:00 UTC) · /ready ok · live commit `cc61963`; `main` is `edb2c24` but only `company/` files differ, so the API is current · 88 shows · last data refresh 1 Jan 04:15 UTC ✅ · uptime: 2 failures on 1 Jan (06:30, 07:00 UTC, HTTP 429), all other checks green · Render and Supabase dashboards not reachable from this run · site on pages.dev not reachable from here
