@@ -12,6 +12,64 @@ re-checked (proxy refuses venue hosts). T4 indicative unchanged at 59% (29 / 49)
 official stays 51%. Seven wrongly withdrawn shows are still hidden until R54
 (#66) merges, including Castello Sforzesco's only one.
 
+## Refresh 2026-12-30 (week 53, unattended run)
+
+Full report: `reports/2026-w53-data.md`.
+
+- **ArtBeat side re-counted today** from the production API (live commit
+  `cc61963`; `/ready` says the database is up). 86 visible entries: 71
+  temporary (67 open today, 4 upcoming) and 15 permanent. 64 venues, 49 with at
+  least one visible entry. By source: arte.it 55, curated 15, triennale 6,
+  ambrosiana 3, pinacotecabrera 3, palazzocitterio 3, bibliotecabraidense 1.
+- **Venue side NOT re-checked.** The egress proxy refused all 15 hosts tried
+  (HTTP 403), once each. "On site" is still the 2026-12-04 reading, now 26 days
+  old, so T4 is **indicative** and the official figure stays 51%.
+- Rows changed in the top-40 table are marked "w53". Rows marked "w51" did not
+  change since.
+
+### T4, indicative (2026-12-04 denominator, ArtBeat counted 2026-12-30)
+
+Same method as w51: temporary shows open today, capped at the on-site count.
+
+| Sample | In ArtBeat / on site | % | w51 |
+|---|---|---|---|
+| All 21 countable rows of the 12-04 baseline | 29 / 49 | **59.2%** | 59.2% |
+| Top-15 sample (same venues as w50 and w51) | 27 / 41 | **65.9%** | 65.9% |
+| The 15 busiest by the ranking below: only 7 can be counted | 21 / 21 | 100% (7 of 15 venues) | same |
+
+80% of 49 needs 40, so still **11 more**: Scala 3, ADI 4, Rovati 4. If R42c
+rules out Brera's two multi-year displays, T4 is 27 / 49 = 55.1%.
+
+### The 15 busiest venues: temporary vs permanent (30 Dec)
+
+| # | Venue | On site (12-04) | Temp open (+ upcoming) | Perm | Gap | Source / health |
+|---|---|---|---|---|---|---|
+| 1 | Museo del Duomo | 1 | 1 | 0 | 0 | arte.it |
+| 2 | MUDEC | n/v | 2 | 1 | n/v | arte.it. SOIL (opens 21 Jan) hidden since 17 Dec |
+| 3 | Triennale | 4 | 5 (+1) | 1 | 0 | triennale |
+| 4 | Museo Scienza e Tecnologia | n/v | 0 | 1 | n/v | curated only |
+| 5 | Palazzo Reale | 5 | 5 | 0 | 0 | arte.it |
+| 6 | Pinacoteca di Brera | 3 | 3 | 1 | 0 | pinacotecabrera. arte.it also lists Hayez (22 Dec to 31 Mar), hidden |
+| 7 | Castello Sforzesco | n/v (403) | **0** | 1 | **at least 1** | arte.it lists Cattaneo, hidden (R54) |
+| 8 | Pinacoteca Ambrosiana | 2 | 3 | 0 | 0 | ambrosiana. 0 links on 17, 19, 22 and 24 Dec; fine 25 to 30 Dec |
+| 9 | Gallerie d'Italia | 3 | 3 | 0 | 0 | arte.it |
+| 10 | Palazzo Citterio | 3 | 3 | 1 | 0 | palazzocitterio. Schifano (opens 29 Jan) hidden since 17 Dec |
+| 11 | Museo del Novecento | n/v (403) | 1 | 1 | n/v | arte.it |
+| 12 | Fondazione Prada | n/v | 2 | 1 | n/v | arte.it. Osservatorio 1 more. Guyton (opens 21 Jan) hidden since 24 Dec. Da Corte ends 31 Dec |
+| 13 | Pirelli HangarBicocca | n/v | 2 | 1 | n/v | arte.it |
+| 14 | Fabbrica del Vapore | n/v (403) | 4 | 0 | **at least 1** | arte.it lists Rotella (19 Dec to 28 Mar), hidden (R54) |
+| 15 | GAM | n/v (403) | 1 | 1 | n/v | arte.it |
+
+### Hidden shows with a future end date: 10
+
+- **5 are open and arte.it listed them last night.** #66 (R54) restores them:
+  Cattaneo (Castello), Rotella (Fabbrica), Hayez (Brera), Nanda Vigo
+  (Sant'Ambrogio), Sol Levante (Matalon).
+- **4 have not opened, and arte.it doesn't list them now.** #66 alone does not
+  restore them until arte.it lists them again: SOIL (MUDEC), Schifano
+  (Citterio), Guyton (Prada), Ciacciofera (Braidense). See R69.
+- **1 is hidden on purpose:** Brera's Olmi display.
+
 ## Refresh 2026-12-16 (week 51, unattended run)
 
 Full report: `reports/2026-w51-data.md`.
@@ -238,19 +296,19 @@ has no named rules anywhere).
 | # | Venue | Own site (loads) | Current-shows page | On site | ArtBeat | Gap | Source | robots.txt / note |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Museo del Duomo | duomomilano.it | duomomilano.it/duomottocento-mostra-museo-del-duomo/ (home page links the one show) | 1 | 1 | 0 | arte.it | Yoast, allow all |
-| 2 | MUDEC | mudec.it (robots only) | not fetched | n/v (one request only) | 2 +P (w51: Chamekh; Matisse listed as WORKSHOP; SOIL opens 21 Jan but is 1 run from auto-withdrawal) | n/v | arte.it; direct "none" | robots.txt now served: `*` with `Crawl-delay: 20`, no disallow. Earlier pages were behind a Cloudflare challenge (sources.ts). Ask `legal-privacy` before any retry |
+| 2 | MUDEC | mudec.it (robots only) | not fetched | n/v (one request only) | 2 +P (w51: Chamekh; Matisse listed as WORKSHOP; w53: SOIL, opens 21 Jan, was withdrawn on 17 Dec and is hidden, see R69) | n/v | arte.it; direct "none" | robots.txt now served: `*` with `Crawl-delay: 20`, no disallow. Earlier pages were behind a Cloudflare challenge (sources.ts). Ask `legal-privacy` before any retry |
 | 3 | Triennale Milano | triennale.org | triennale.org/program/mostre (renders in browser; shows read from the page payload) | 4 | 5 +P (w51: Tilche opened 11 Dec; Hugh Hayden upcoming, no end date) | 0 (capped at 4) | triennale + curated | robots.txt path serves the app (no rules) |
 | 4 | Museo Nazionale Scienza e Tecnologia | museoscienza.org | (Angular app) | n/v: browser-only page | 0 +P | n/v | none | robots.txt path serves the app (no rules) |
 | 5 | Palazzo Reale | palazzorealemilano.it | /mostre/mostre-in-corso | 5 | 5 | 0 | arte.it | allow all |
 | 6 | Pinacoteca di Brera | pinacotecabrera.org | /mostre-ed-eventi/mostre/ | 3 (12-04) | 3 +P (w51, R7a adapter; 2 of the 3 run 2025 to 2027, see R42c) | 0 | pinacotecabrera | Yoast, allow all |
-| 7 | Castello Sforzesco | milanocastello.it | blocked | n/v: 403 | 0 +P (w51: arte.it lists "Enrico Cattaneo", 11 Dec to 2 May, but the row is stuck withdrawn and hidden, see R54) | **at least 1** | arte.it (row hidden) | **403 to our bot on robots.txt** (Comune di Milano Azure gateway). Treat as no permission |
-| 8 | Pinacoteca Ambrosiana | ambrosiana.it | /eventi/tutti-gli-eventi/ (type "Mostra") | 2 | 2 (+1 upcoming 22 Dec) (w51, R7b adapter) | 0 | ambrosiana (0 links on 11 Dec and in the 16 Dec 04:15 run) | allow all except `/wp-content/immagini-opere/` |
+| 7 | Castello Sforzesco | milanocastello.it | blocked | n/v: 403 | 0 +P (w51: arte.it lists "Enrico Cattaneo", 11 Dec to 2 May, but the row is stuck withdrawn and hidden, see R54; w53: unchanged) | **at least 1** | arte.it (row hidden) | **403 to our bot on robots.txt** (Comune di Milano Azure gateway). Treat as no permission |
+| 8 | Pinacoteca Ambrosiana | ambrosiana.it | /eventi/tutti-gli-eventi/ (type "Mostra") | 2 | 3 (w53: Tramaturgie opened 22 Dec; R7b adapter) | 0 (capped at 2) | ambrosiana (w53: 0 links on 17, 19, 22 and 24 Dec, rows on 25 to 30 Dec) | allow all except `/wp-content/immagini-opere/` |
 | 9 | Gallerie d'Italia (Milano) | gallerieditalia.com/it/milano/ | /it/milano/mostre-e-iniziative/ | 3 | 3 | 0 | arte.it | allows listings; disallows ticket and search paths |
-| 10 | Palazzo Citterio | palazzocitterio.org | /mostre-ed-eventi/mostre/ | 3 | 3 (+Schifano upcoming, 1 run from auto-withdrawal) +P | 0 | palazzocitterio (R7a) + arte.it | Yoast, allow all (same site build as Brera) |
+| 10 | Palazzo Citterio | palazzocitterio.org | /mostre-ed-eventi/mostre/ | 3 | 3 +P (w53: Schifano, opens 29 Jan, was withdrawn on 17 Dec and is hidden, see R69) | 0 | palazzocitterio (R7a) + arte.it | Yoast, allow all (same site build as Brera) |
 | 11 | Museo del Novecento | museodelnovecento.org | blocked | n/v: 403 | 1 +P | n/v | arte.it | 403 (Comune gateway) |
-| 12 | Fondazione Prada (+ Osservatorio) | fondazioneprada.org (robots only) | not fetched | n/v (one request only) | 2 +P (w51: Da Corte, Global Antiquity; Guyton opens 21 Jan; Osservatorio 1) | n/v | arte.it; direct "none" | robots allows all but `/wp-admin/`; the site still answers our bot "you have been blocked" on /project/ (sources.ts) |
+| 12 | Fondazione Prada (+ Osservatorio) | fondazioneprada.org (robots only) | not fetched | n/v (one request only) | 2 +P (w51: Da Corte, Global Antiquity; Osservatorio 1; w53: Guyton, opens 21 Jan, was withdrawn on 24 Dec and is hidden, see R69) | n/v | arte.it; direct "none" | robots allows all but `/wp-admin/`; the site still answers our bot "you have been blocked" on /project/ (sources.ts) |
 | 13 | Pirelli HangarBicocca | pirellihangarbicocca.org | not reached | n/v: timeout (2 tries) | 2 +P | n/v | arte.it | not reached (connection timed out, twice) |
-| 14 | Fabbrica del Vapore | fabbricadelvapore.org | blocked | n/v: 403 | 3 | n/v | arte.it | 403 (Comune gateway) |
+| 14 | Fabbrica del Vapore | fabbricadelvapore.org | blocked | n/v: 403 | 4 (w53: The Chanting Mothers added; Rotella hidden, see R54) | **at least 1** | arte.it | 403 (Comune gateway) |
 | 15 | GAM | gam-milano.com | blocked | n/v: 403 | 1 +P | n/v | arte.it | 403 (Comune gateway) |
 | 16 | PAC (named gap) | pacmilano.it | /mostre/mostre-in-corso/ | 1 | 1 | 0, **settled** | arte.it | allow all except `/wp-admin/` |
 | 17 | Museo Diocesano | museodiocesano.it | /mostre/ | 3 | 2 +P | **1** | arte.it | allow all except filter query strings |
@@ -260,7 +318,7 @@ has no named rules anywhere).
 | 21 | Museo Teatrale alla Scala | museoscala.org | /it/mostre.html ("Mostre in corso") | 3 | 0 | **3** | none | allow all except `/api/`, `/web/` |
 | 22 | Villa Necchi Campiglio (FAI) | fondoambiente.it/luoghi/villa-necchi-campiglio | same page | 0 (last show ended 18 Oct) | 0 +P | 0 | arte.it | allow all except `/laravel/`, `/wordpress/` |
 | 23 | Museo Bagatti Valsecchi | museobagattivalsecchi.org | /en/exhibitions (renders in browser; home page links the one show) | 1 | 1 +P | 0 | arte.it | Cloudflare content-signals preamble, no rules or signals set |
-| 24 | Armani/Silos | armanisilos.com | not read | n/v: redirect loop without cookies | 1 | n/v | arte.it | allow all |
+| 24 | Armani/Silos | armanisilos.com | not read | n/v: redirect loop without cookies | 0 (w53: Armani Privé ended 20 Dec) | n/v | arte.it | allow all |
 | 25 | Museo della Permanente | lapermanente.it | /category/mostre/ | 3 | 1 | **2** | arte.it | Yoast, allow all |
 | 26 | Fondazione Luigi Rovati | fondazioneluigirovati.org | /it/appuntamenti-e-mostre/mostre/ | 4 | 0 | **4** | none | allow all, `Crawl-delay: 3` |
 | 27 | MUNAF Museo Nazionale di Fotografia (Cinisello Balsamo) | munaf.it | /mostre/ | 2 at the museum (+2 touring elsewhere) | 1 | **1** | arte.it | no standard rules (one `ATmap:` line) |
@@ -276,7 +334,7 @@ has no named rules anywhere).
 | 37 | Fondazione ICA Milano | icamilano.it | /it/mostre | 2 | 0 | **2** | none | Drupal default, listings allowed |
 | 38 | Massimo De Carlo | massimodecarlo.com | /exhibitions (current) | 1 in Milan | 0 | **1** | none | allow all (blocks MJ12bot only) |
 | 39 | Lia Rumma | liarumma.com | /mostre | n/v: HTTP 500 (artaround lists 1) | 0 | n/v | none | no robots.txt (404) |
-| 40 | Giò Marconi | giomarconi.com | /en/exhibitions/current | 1 | 0 (venue exists with 0 shows, see R18) | **1** | none | allow all |
+| 40 | Giò Marconi | giomarconi.com | /en/exhibitions/current | 1 | 0 (w53: Butzer opens 14 Jan) | **1** | none | allow all |
 
 ### The five named gaps, settled
 
@@ -446,6 +504,9 @@ Brocantage and Milano Fashion&Jewels are trade fairs and out of scope.
 
 ## Proposed roadmap tasks (for `product-manager`)
 
+> **w53 addition** (proposed in `reports/2026-w53-data.md`; R62 to R68 are taken on unmerged branches):
+> - **R69:** don't withdraw a show before its opening day.
+>
 > **w51 additions** (proposed in `reports/2026-w51-data.md`, IDs after R53):
 > - **R54:** restore auto-withdrawn rows when their source lists them again, and keep deliberate suppressions such as Brera's Olmi row apart.
 > - **R55:** make the refresh gate stop a second full crawl on the same day.

@@ -3,7 +3,7 @@
 **Start here.** One page, rewritten by `/sprint-plan` (Monday) and
 `/weekly-review` (Friday). Details live in the files linked below.
 
-_Last updated: 2026-12-25 (weekly review, week 52)_
+_Last updated: 2027-01-01 (weekly review, week 53)_
 
 ## Where we're going
 
@@ -15,25 +15,27 @@ _Last updated: 2026-12-25 (weekly review, week 52)_
 | Target | Goal | Now | |
 |---|---|---|---|
 | T1 Web app live & shareable | public URL, installable | live: launch check GO (13 Dec), your phone check passed. Not verifiable from our sandbox; Lighthouse not run yet (R50) | 🟢 |
-| T2 Weekly active users | ≥ 100 | unknown: only 1 telemetry row was added in the last 7 days, so use is near zero or sending is broken. Needs your 5-minute check (inbox item 3) | ⚪ |
-| T3 Week-2 return rate | ≥ 25% | not measured: R13 has not started and its 27 Dec deadline will likely pass; the data stays readable later | ⚪ |
-| T4 Coverage of the top 40 venues | ≥ 80% | official 51% (4 Dec), about 59% now (29 of 49); 11 shows short. The 21 Dec goal (M2) is missed: her list came first. Scala 3, ADI 4, Rovati 4 still missing | 🟡 |
-| T5 Fresh data every night | 6 of 7 nights | workflow green 7 of 7 (15 to 21 Dec), 0 expired of 87 shows. But Ambrosiana returned nothing on 3 nights and nobody was alerted (R49, R56) | 🟢 |
+| T2 Weekly active users | ≥ 100 | unknown: at most 3 installs recorded 25 Dec to 1 Jan, so use is near zero or sending is broken. Needs your 5-minute check (inbox item 3) | ⚪ |
+| T3 Week-2 return rate | ≥ 25% | not measured: R13 missed 27 Dec and moves below her list; the 14 Dec data stays readable until about 14 Mar | ⚪ |
+| T4 Coverage of the top 40 venues | ≥ 80% | official 51% (4 Dec), about 59% now (29 of 49), flat; 11 shows short (Scala 3, ADI 4, Rovati 4). M2 missed; new date 31 Jan awaits you | 🟡 |
+| T5 Fresh data every night | 6 of 7 nights | workflow green 7 of 7 nights, 0 expired of 88 shows; all sources returned rows 7 of 7 nights (Ambrosiana's earlier gaps are unexplained, R49, R56) | 🟢 |
 
 🟢 on track · 🟡 at risk · 🔴 not started / blocked · ⚪ unknown
 
 ## Launch progress
 
-`██████████` **10 of 10** launch items done (web launched 13 Dec; milestone M1 met). Her list: 39 of 377 places live (17 Dec). The week 52 "Now" list has 15 items, 0 done, 3 in review.
+`██████████` **10 of 10** launch items done (web launched 13 Dec; milestone M1 met). Her list: 39 of 377 places live (17 Dec; the total rises, 27 entries had no id, R68). Week 53 "Now" list: 15 items, 0 done, 3 PRs in review.
 
 | Done | In progress | Next up |
 |---|---|---|
-| All launch items; map never blank (R38a) | In review, ready to merge: #66 restore wrongly hidden shows (R54), #67 the list as data (R58), #69 crawl rules (R61), #68 week 51 review | R13 retention (build now, must merge by 27 Dec) · R20 new place types · R63 polite fetch module · R24 · R64 geocoder user agent · then R59a address crawler, R21, R55, R49; after that the Scala, Rovati and ADI adapters |
+| All launch items; map never blank (R38a) | In review, ready to merge: #66 restore wrongly hidden shows (R54), #67 the list as data (R58), #69 crawl rules (R61), #71 new place types (R20), #68 and #70 docs. Nothing has merged since 17 Dec | R67 wrong prices (live bug) · R63 polite fetch module · R24 · R64 · R68 · R59a/b addresses · R21 · R60 · R66 · then R13 retention and the Scala, Rovati, ADI adapters |
 
-**Week goal:** merge the foundations of her list (R54, R58, R61), get retention measured by 27 Dec, and have the address crawler ready.
+**Week goal:** clear the merge queue, get false prices out of the app (R67), and put the polite fetcher (R63) in review.
 
 ## What happened recently
 
+- **1 Jan:** weekly review. Still nothing merged since 17 Dec (15 days); seven PRs wait. Wrong prices now on 61 of 65 priced shows and also outside arte.it. Two uptime checks failed this morning (HTTP 429), then recovered. Outreach drafts for 4 to 10 Jan are ready. Details: `reports/2026-w53-review.md`.
+- **28 Dec:** sprint plan. Production healthy. Nothing merged since 17 Dec, so the code-PR limit (3) blocks new work. New: R67 (59 of 63 priced shows show the day of the month as the price) and R68 (27 list entries without id). Details: `reports/2026-w53-metrics.md`.
 - **25 Dec:** weekly review. Nothing merged since 17 Dec; six PRs wait (#66 to #71). Production healthy. New: the app shows wrong ticket prices on arte.it shows (proposed fix R67). Telemetry shows almost no use. Details: `reports/2026-w52-review.md`.
 - **21 Dec:** sprint plan. Production healthy, uptime 362 of 362 checks. Goal M2 (80% coverage) missed because her list came first; a new date is waiting on you. Telemetry still unread, so T2 and T3 are unknown.
 - **17 Dec:** CEO decision: her list comes first (`DECISIONS.md`). Merged: compact Discover header (#60), map never blank (#62), data alerts (#63), three wrong map pins fixed (#64).
@@ -50,13 +52,13 @@ _Last updated: 2026-12-25 (weekly review, week 52)_
 
 ## What we need from you
 
-About 2 hours, see [CEO_INBOX.md](CEO_INBOX.md) and "CEO this week" in [ROADMAP.md](ROADMAP.md):
-- **Today (3 min):** run the telemetry report and paste the "Distinct installs" line (R53).
-- **Merge** #66 first (restores 5 hidden shows), then #67, #69, #68 (about 35 min), and the R13 PR by 23 Dec.
-- Lighthouse run (5 min, R50); Comune and Art Around emails (10 min); new M2 date and a few answers from #68 (27 min).
-- Decide whether agents may press "Run" on two read-only crawl workflows (2 min; recommended yes).
-- Optional: confirm Render's build filter and the external scheduler are intended (3 min).
+About 1 hour, see [CEO_INBOX.md](CEO_INBOX.md) and "CEO this week" in [ROADMAP.md](ROADMAP.md):
+- **Merge #66 first** (restores 9 hidden shows, deploys the API), then check `/health` (10 min). Do it well before 05:15 Milan time.
+- **Telemetry check** on your phone plus the report line (5 min).
+- Merge #71, then #67 and #69 once their `ROADMAP.md` conflicts are fixed, then #68 and #70 (25 min).
+- Approve M2 to 31 Jan, the mission wording and R62 (5 min).
+- Optional: Lighthouse (R50), Render build filter, the two permission emails.
 
 ## Production right now
 
-API 🟢 up (21 Dec) · live commit `cc61963`; `main` is `edb2c24` but only `company/` files differ, so the API is current · /ready ok · 87 shows, 63 venues · last data refresh 21 Dec 04:15 UTC ✅ · uptime checks green · Render and Supabase dashboards not reachable from this run · site on pages.dev not reachable from here
+API 🟢 up (1 Jan, 16:00 UTC) · /ready ok · live commit `cc61963`; `main` is `edb2c24` but only `company/` files differ, so the API is current · 88 shows · last data refresh 1 Jan 04:15 UTC ✅ · uptime: 2 failures on 1 Jan (06:30, 07:00 UTC, HTTP 429), all other checks green · Render and Supabase dashboards not reachable from this run · site on pages.dev not reachable from here
